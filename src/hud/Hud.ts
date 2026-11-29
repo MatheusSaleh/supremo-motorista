@@ -20,6 +20,8 @@ export interface HudFrame {
   cameraYaw: number;
   pointerLocked: boolean;
   paused: boolean;
+  /** Algum menu da carreira aberto (menu principal, capítulo, Oficina...). */
+  menu?: boolean;
   mode: HudMode;
   car: { speedKmh: number; turbo: number; turboActive: boolean } | null;
   /** Dica contextual (ex.: tecla E + "Entrar no carro") ou mensagem temporária. */
@@ -66,6 +68,8 @@ export class Hud {
   private readonly turboBar: HTMLElement;
   private mode: HudMode | null = null;
   private lastPrompt = '';
+  /** Tecla do aviso atual (E, O...): no toque, tocar no aviso equivale a apertá-la. */
+  private promptKey: string | null = null;
   private lastSpeed = -1;
   private fpsFrames = 0;
   private fpsTime = 0;
@@ -125,15 +129,20 @@ export class Hud {
     this.speed = q('speed');
     this.turboBar = q('turbo');
 
-    this.minimap = new Minimap(level, window.innerWidth < 600 ? 130 : 190);
+    // Toque: minimapa menor (a tela do celular deitado tem ~390 px de altura).
+    const shortSide = Math.min(window.innerWidth, window.innerHeight);
+    const minimapSize = touch ? (shortSide < 500 ? 104 : 150) : window.innerWidth < 600 ? 130 : 190;
+    this.minimap = new Minimap(level, minimapSize);
+    root.style.setProperty('--minimap', `${minimapSize}px`); // painéis do canto se alinham ao lado dele
     if (touch) {
       root.classList.add('touch');
       root.appendChild(touch.element);
+      this.prompt.addEventListener('click', () => this.promptKey && touch.tap(`Key${this.promptKey}`));
     }
     root.appendChild(this.minimap.element);
 
     this.rideHud = new RideHud(root, onAcceptRide, touch !== null);
-    this.pauseMenu = new PauseMenu(settings, callbacks);
+    this.pauseMenu = new PauseMenu(settings, callbacks, touch !== null);
     root.appendChild(this.pauseMenu.element);
     window.addEventListener('resize', this.onResize);
   }
@@ -160,6 +169,7 @@ export class Hud {
     this.pauseMenu.visible = f.paused;
     this.lockHint.hidden = f.pointerLocked || f.paused || this.touch !== null;
     this.touch?.setMode(f.mode);
+    this.touch?.setActive(!f.paused && !f.menu);
     // Dirigindo, o minimapa mostra uma área maior (transição suave).
     const radius = f.mode === 'driving' ? 340 : 160;
     this.minimap.viewRadius += (radius - this.minimap.viewRadius) * Math.min(1, f.dt * 3);
@@ -178,6 +188,8 @@ export class Hud {
       this.lastPrompt = promptHtml;
       this.prompt.innerHTML = promptHtml;
       this.prompt.hidden = promptHtml === '';
+      this.promptKey = (f.prompt && !f.paused && f.prompt.key) || null;
+      this.prompt.classList.toggle('tappable', this.touch !== null && this.promptKey !== null);
     }
 
     // Clima/horário (texto já pronto; só toca no DOM quando muda).

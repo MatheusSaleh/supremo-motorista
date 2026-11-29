@@ -1,6 +1,7 @@
 // Preferências do jogador (qualidade gráfica etc.), salvas no localStorage.
 
 import type { Volumes } from '../audio/AudioSystem';
+import { isMobile } from './platform';
 
 export type QualityPreset = 'baixa' | 'media' | 'alta' | 'ultra' | 'personalizada';
 
@@ -39,9 +40,12 @@ const STORAGE_KEY = 'esplanada3d.settings.v1';
 
 export function defaultSettings(): Settings {
   // Telas de alta densidade custam caro; começa no médio e o jogador sobe se quiser.
+  // Celular/tablet: começa no Baixo (sem sombras, menos tráfego, carros leves). O iOS fecha a aba quando
+  // a página passa do limite de memória; mas resolução 100% (no Baixo é 75%), senão a tela pequena borra.
+  const mobile = isMobile;
   return {
-    quality: 'media',
-    ...QUALITY_PRESETS.media,
+    quality: mobile ? 'baixa' : 'media',
+    ...(mobile ? { ...QUALITY_PRESETS.baixa, resolution: 1 } : QUALITY_PRESETS.media),
     showFps: false,
     minimapRotate: true,
     realWorld: true,
@@ -59,7 +63,7 @@ export function loadSettings(): Settings {
       const saved = JSON.parse(raw) as Partial<Settings>;
       const merged = { ...base, ...saved, audio: { ...base.audio, ...saved.audio } };
       // Configurações salvas antes dos campos novos: completa com o preset escolhido.
-      const preset = merged.quality !== 'personalizada' ? QUALITY_PRESETS[merged.quality] : QUALITY_PRESETS.media;
+      const preset = merged.quality !== 'personalizada' ? QUALITY_PRESETS[merged.quality] : base;
       merged.shadowRange = saved.shadowRange ?? preset.shadowRange;
       merged.drawDistance = saved.drawDistance ?? preset.drawDistance;
       return merged;

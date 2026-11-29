@@ -1,6 +1,7 @@
 // Menu de pausa com ajustes de qualidade. Só manipula Settings; quem aplica é o Game (via onChange).
 import { config } from '../config';
 import { desktop } from '../core/desktop';
+import { isIOS, isStandalone } from '../core/platform';
 import { t } from '../core/i18n';
 import { QUALITY_PRESETS, type QualityPreset, type Settings } from '../core/Settings';
 import type { MultiplayerInfo } from '../net/Multiplayer';
@@ -56,6 +57,7 @@ export class PauseMenu {
   constructor(
     private settings: Settings,
     private readonly cb: PauseMenuCallbacks,
+    touch = false,
   ) {
     const el = document.createElement('div');
     el.className = 'hud-pause';
@@ -127,10 +129,10 @@ export class PauseMenu {
           <p class="hud-note" data-ref="onlineStatus">${t('online.status.off')}</p>
           <p class="hud-note">${t('online.note')}</p>
         </section>
-        <section data-panel="controls" class="hud-controls-grid" hidden>
+        <section data-panel="controls" class="hud-controls-grid" hidden>${touch ? touchHelp() : `
           <div><h3>${t('pause.controls.onFoot')}</h3><ul class="hud-keys">${controlsList('onFoot')}</ul></div>
           <div><h3>${t('pause.controls.driving')}</h3><ul class="hud-keys">${controlsList('driving')}</ul></div>
-          <p class="hud-keys"><kbd>Esc</kbd> ${t('pause.controls.pauseToggle')}</p>
+          <p class="hud-keys"><kbd>Esc</kbd> ${t('pause.controls.pauseToggle')}</p>`}
         </section>
       </div>`;
     this.element = el;
@@ -268,6 +270,14 @@ export class PauseMenu {
       input.value = String(Math.round(s.audio[input.dataset.vol as 'master'] * 100));
     }
   }
+}
+
+/** Aba Controles no celular/tablet: gestos em vez de teclas. */
+function touchHelp(): string {
+  const items = (['stick', 'look', 'buttons', 'prompt', 'radio'] as const).map((k) => `<li>${t(`touch.help.${k}`)}</li>`).join('');
+  // Safari do iPhone não tem tela cheia: a saída é instalar o jogo na tela de início.
+  const install = isIOS && !isStandalone() ? `<p class="hud-note">${t('touch.help.installIOS')}</p>` : '';
+  return `<div style="grid-column:1/-1"><ul class="hud-keys hud-touch-help">${items}</ul>${install}</div>`;
 }
 
 /** Nome da GPU que o WebGL está usando (ex.: "NVIDIA GeForce RTX 3060"), sem o prefixo ANGLE. */

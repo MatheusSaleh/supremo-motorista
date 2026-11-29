@@ -33,6 +33,9 @@ export interface LoopHandle {
   stop(fadeSeconds?: number): void;
 }
 
+/** Eventos que contam como gesto do usuário para liberar o áudio (inclui os que o iOS exige). */
+export const UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
+
 export class AudioSystem {
   readonly listener = new THREE.AudioListener();
   readonly ctx: AudioContext;
@@ -43,7 +46,13 @@ export class AudioSystem {
   private readonly duck: GainNode;
   private readonly buffers = new Map<SoundId, AudioBuffer[]>();
   private volumes: Volumes = { master: 0.8, vehicle: 1, sfx: 1, ambient: 0.8, ui: 0.8, music: 0.6, muted: false };
-  private readonly unlock = () => void this.ctx.resume();
+  private readonly unlock = () => {
+    if (this.ctx.state !== 'running') void this.ctx.resume().catch(() => undefined);
+  };
+  /** iOS: o contexto fica "interrupted" depois de uma ligação ou de voltar do segundo plano. */
+  private readonly onVisible = () => {
+    if (!document.hidden) this.unlock();
+  };
 
   constructor() {
     this.ctx = this.listener.context;
@@ -62,7 +71,9 @@ export class AudioSystem {
       return g;
     };
     this.buses = { vehicle: bus(this.duck), sfx: bus(this.duck), ambient: bus(this.ambientFilter), ui: bus(this.master), music: bus(this.duck) };
-    for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, this.unlock);
+    // O Safari do iOS só aceita liberar o áudio em touchend/click (pointerdown não conta como gesto).
+    for (const ev of UNLOCK_EVENTS) window.addEventListener(ev, this.unlock);
+    document.addEventListener('visibilitychange', this.onVisible);
   }
 
   /** Carrega todos os sons do manifesto. Falhas viram aviso (o jogo segue sem aquele som). */
@@ -174,7 +185,8 @@ export class AudioSystem {
   }
 
   dispose(): void {
-    for (const ev of ['pointerdown', 'keydown'] as const) window.removeEventListener(ev, this.unlock);
+    for (const ev of UNLOCK_EVENTS) window.removeEventListener(ev, this.unlock);
+    document.removeEventListener('visibilitychange', this.onVisible);
     this.listener.removeFromParent();
     void this.ctx.close();
   }
