@@ -130,6 +130,15 @@ export const config = {
       freeLookTime: 1.2, // s sem mexer o mouse até a câmera voltar para trás do carro
       fovBoost: 12, // graus extras em velocidade máxima
     },
+    // Dentro de prédios (docs/PLANO-INTERIORES.md): câmera mais perto, sem olhar muito de cima (teto) e
+    // um pouco mais aberta. A colisão com paredes e teto aproxima mais ainda nos corredores.
+    indoor: {
+      distance: 3.6,
+      maxPitch: 0.7,
+      fov: 66,
+      targetHeight: 1.45,
+      collisionPadding: 0.35,
+    },
   },
 
   // Sombras on/off, resolução e tamanho do shadow map ficam em Settings (menu de pausa).

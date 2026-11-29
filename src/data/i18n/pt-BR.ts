@@ -5,6 +5,7 @@ import { careerPtBR } from './pt-BR.career';
 import { cidadePtBR } from './pt-BR.cidade';
 import { environmentPtBR } from './pt-BR.environment';
 import { factionsPtBR } from './pt-BR.factions';
+import { interiorsPtBR } from './pt-BR.interiors';
 import { netPtBR } from './pt-BR.net';
 import { ridesPtBR } from './pt-BR.rides';
 import { vehiclesPtBR } from './pt-BR.vehicles';
@@ -24,6 +25,7 @@ export const ptBR = {
   ...campaignPtBR,
   ...netPtBR,
   ...cidadePtBR,
+  ...interiorsPtBR,
   'game.title': 'Supremo Motorista',
   'game.subtitle': 'Transporte Oficial do Tribunal',
 
@@ -66,7 +68,7 @@ export const ptBR = {
   'controls.camera': 'câmera',
   'controls.zoom': 'zoom',
   'controls.pause': 'pausar',
-  'controls.enterCar': 'entrar no carro',
+  'controls.enterCar': 'entrar (carro, porta, elevador)',
   'controls.drive': 'acelerar / ré',
   'controls.steer': 'esterçar',
   'controls.handbrake': 'freio de mão',

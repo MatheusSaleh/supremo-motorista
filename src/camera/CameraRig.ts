@@ -21,6 +21,8 @@ export class CameraRig {
 
   /** Multiplicador da distância no modo perseguição (scroll). */
   chaseZoom = 1;
+  /** Dentro de um prédio: distância e pitch limitados (cfg.camera.indoor). */
+  indoor = false;
 
   private currentDistance: number;
   private lookIdle = Infinity; // tempo desde o último movimento do mouse
@@ -86,6 +88,16 @@ export class CameraRig {
     this.smoothTarget.copy(this.camera.position);
   }
 
+  /**
+   * Recomeça do zero no próximo update (sem suavizar a partir da posição antiga): usado ao atravessar uma
+   * porta de interior, quando o Josué é teleportado para longe.
+   */
+  snap(yaw?: number): void {
+    if (yaw !== undefined) this.yaw = yaw;
+    this.initialized = false;
+    this.currentDistance = 0.5;
+  }
+
   /** Direção "para frente" da câmera projetada no chão (XZ), normalizada. */
   forward(out: THREE.Vector3): THREE.Vector3 {
     return out.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
@@ -100,7 +112,15 @@ export class CameraRig {
     let distance = this.distance;
     let height = c.targetHeight;
     let fov = c.fov;
-    if (chase) {
+    let padding = c.collisionPadding;
+    if (this.indoor) {
+      const ind = c.indoor;
+      distance = Math.min(distance, ind.distance);
+      this.pitch = Math.min(this.pitch, ind.maxPitch);
+      height = ind.targetHeight;
+      fov = ind.fov;
+      padding = ind.collisionPadding;
+    } else if (chase) {
       const ch = c.chase;
       if (this.lookIdle > ch.freeLookTime) {
         this.yaw = wrapAngle(dampAngle(this.yaw, chase.heading + Math.PI, ch.yawDamping, dt));
@@ -130,9 +150,9 @@ export class CameraRig {
     // Colisão: se algo estiver entre o alvo e a câmera, aproxima na hora; afasta suavemente.
     let allowed = distance;
     this.raycaster.set(this.smoothTarget, this.dir);
-    this.raycaster.far = distance + c.collisionPadding;
+    this.raycaster.far = distance + padding;
     const hit = this.raycaster.intersectObjects(this.colliders(this.smoothTarget, this.dir, this.raycaster.far) as THREE.Object3D[], false)[0];
-    if (hit) allowed = Math.max(c.minDistance * 0.25, hit.distance - c.collisionPadding);
+    if (hit) allowed = Math.max(c.minDistance * 0.25, hit.distance - padding);
 
     if (allowed < this.currentDistance) this.currentDistance = allowed;
     else this.currentDistance += (allowed - this.currentDistance) * damp(c.zoomDamping, dt);

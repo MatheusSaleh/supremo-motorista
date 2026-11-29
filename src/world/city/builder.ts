@@ -2,7 +2,7 @@
 // (para árvores/postes não nascerem dentro de prédios e pistas), pontos de interesse, endereços e placas.
 import * as THREE from 'three';
 import { createRng } from '../../core/random';
-import type { AddressPoint, Landmark } from '../Level';
+import type { AddressPoint, Landmark, LevelDoor } from '../Level';
 import { canvasTexture, createMaterials, type Materials } from './materials';
 import { ROAD } from './layout';
 
@@ -63,6 +63,8 @@ export class CityBuilder {
   readonly landmarks: Landmark[] = [];
   readonly addresses: AddressPoint[] = [];
   readonly signs: SignSpec[] = [];
+  /** Portas de prédios com interior (y relativo ao chão; o relevo é somado em createCity). */
+  readonly doors: LevelDoor[] = [];
   /** Árvores em posições escolhidas (cinturões das quadras, alamedas); plantadas antes dos bosques. */
   readonly treeSpots: { x: number; z: number; s: number }[] = [];
 

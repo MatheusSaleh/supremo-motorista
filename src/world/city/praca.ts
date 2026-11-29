@@ -74,6 +74,7 @@ function buildPalace(b: CityBuilder, g: THREE.Object3D, s: { x: number; z: numbe
     // Faixa no topo para distinguir o Tribunal (sem símbolos reais).
     const band = b.box(g, 0.4, 2.2, s.d * 0.6, m.yellow, s.x + facing * (s.w / 2 + 3.3), s.h - 2.6, s.z);
     band.userData.noCollision = true;
+    buildAnexoDoor(b, g, s, facing);
   }
 }
 
@@ -160,4 +161,32 @@ export function garageSpawns(index: number): { player: THREE.Vector3; playerYaw:
     playerYaw: Math.atan2(x - px, 0),
     fleet: SPOTS.map((dx) => ({ position: new THREE.Vector3(x + dx, 0.06, carZ), yaw: carYaw })),
   };
+}
+
+/**
+ * Porta do Anexo de Protocolo (interior jogável, docs/PLANO-INTERIORES.md) na fachada de vidro voltada para
+ * a praça, entre duas colunas, com um degrau para subir na plataforma.
+ */
+function buildAnexoDoor(b: CityBuilder, g: THREE.Object3D, s: { x: number; z: number; w: number; d: number; h: number }, facing: number): void {
+  const m = b.mats;
+  const z = s.z + 5; // entre as colunas (uma a cada 10 m, uma delas bem no centro)
+  const glassX = s.x + facing * ((s.w - 10) / 2); // face do volume de vidro
+  const platformEdge = s.x + facing * ((s.w + 6) / 2);
+  // Moldura e folha escura da porta, levemente à frente do vidro.
+  const frame = b.box(g, 0.2, 2.9, 2.6, m.metal, glassX + facing * 0.1, 0.6 + 1.45, z);
+  frame.userData.noCollision = true;
+  const leaf = b.box(g, 0.1, 2.6, 2.2, m.asphaltSolid, glassX + facing * 0.22, 0.6 + 1.3, z);
+  leaf.userData.noCollision = true;
+  // Degrau (a plataforma tem 0,6 m: dois passos de 0,3 m).
+  b.box(g, 1.2, 0.3, 3, m.white, platformEdge + facing * 0.6, 0.15, z);
+  b.doors.push({
+    id: 'tribunal-anexo',
+    x: glassX + facing * 1.1,
+    y: 0.6,
+    z,
+    yaw: facing > 0 ? Math.PI / 2 : -Math.PI / 2,
+    space: 'anexo-terreo',
+    spawn: 'entrada',
+    nameKey: 'interior.name.anexo',
+  });
 }

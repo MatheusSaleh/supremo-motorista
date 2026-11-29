@@ -39,6 +39,7 @@ import { AMBIENT_DENSITY, AmbientTraffic, type TrafficObstacle } from '../ambien
 import { Pedestrians, type CarThreat } from '../ambient/Pedestrians';
 import { SeatedDriver } from '../player/SeatedDriver';
 import { World } from '../world/World';
+import { InteriorManager, type ActivePortal } from '../world/interiors/InteriorManager';
 import { createCity } from '../world/city';
 import { levelFromGLTF, type GarageSlot, type Level } from '../world/Level';
 import { createTestArena } from '../world/testArena';
@@ -93,6 +94,8 @@ export class Game {
   /** Vida na cidade (M6): tráfego ambiente e pedestres (só na cidade, com grafo de ruas). */
   readonly traffic: AmbientTraffic | null;
   readonly pedestrians: Pedestrians | null;
+  /** Interiores de bolso (docs/PLANO-INTERIORES.md): portas, elevadores e a cena de dentro dos prédios. */
+  readonly interiors: InteriorManager;
   private readonly trafficObstacles: TrafficObstacle[] = [];
   private readonly pedThreats: CarThreat[] = [];
   private territory: Territory | null = null;
@@ -330,7 +333,7 @@ export class Game {
       // O navegador solta o pointer lock ao apertar Esc: tratamos como pausa.
       if (!locked && !this.paused && !this.modal) this.setPaused(true);
     };
-    this.cameraRig = new CameraRig(this.camera, cfg, (o, d, far) => this.world.cameraCandidates(o, d, far));
+    this.cameraRig = new CameraRig(this.camera, cfg, (o, d, far) => (this.interiors.inside ? this.interiors.cameraMeshes : this.world.cameraCandidates(o, d, far)));
     this.cameraRig.yaw = level.spawnYaw + Math.PI; // começa atrás do jogador
 
     this.hud = new Hud(
@@ -346,6 +349,12 @@ export class Game {
       touch ? new TouchControls(this.input, () => this.setPaused(!this.paused)) : null,
       () => this.rides.accept(),
     );
+    // Interiores: a tela preta da troca de cena fica por baixo do resto do HUD (avisos continuam visíveis).
+    const fadeEl = document.createElement('div');
+    fadeEl.className = 'screen-fade';
+    fadeEl.hidden = true;
+    hudRoot.prepend(fadeEl);
+    this.interiors = new InteriorManager(this.physics, level.doors ?? [], this.world.scene, fadeEl);
     // Sons de interface: botões e controles do HUD/menu (delegação de eventos).
     hudRoot.addEventListener('click', (e) => {
       const button = (e.target as HTMLElement).closest('button');
@@ -515,6 +524,7 @@ export class Game {
     this.pursuers.dispose();
     this.traffic?.dispose();
     this.pedestrians?.dispose();
+    this.interiors.dispose();
     this.atmosphere.dispose();
     this.rides.dispose();
     this.net.dispose();
@@ -548,14 +558,16 @@ export class Game {
     this.ambientAudio.update(this.camera.position, this.atmosphere.night, this.atmosphere.rainLevel);
     this.updateEnvironment(dt);
 
-    this.world.update(this.localPlayer.position, this.camera.position);
+    const focus = this.cityFocus;
+    this.world.update(focus, this.camera.position);
     const driving = this.mode === 'driving';
-    const focus = driving ? this.car.position : this.localPlayer.position;
+    const anchor = this.interiors.anchor;
     this.hud.update({
       ride: this.rides.view(focus),
       bubbleAt: this.bubbleScreenPosition(),
       dt,
-      player: this.localPlayer.state,
+      // Dentro de um prédio, o minimapa mostra o Josué na porta por onde entrou.
+      player: anchor ? { ...this.localPlayer.state, x: anchor.x, y: anchor.y, z: anchor.z } : this.localPlayer.state,
       cameraYaw: this.cameraRig.yaw,
       pointerLocked: this.input.pointerLocked,
       paused: this.paused,
@@ -573,7 +585,7 @@ export class Game {
       },
       others: [...this.pursuers.actors(), ...this.net.actors()],
     });
-    this.renderer.render(this.world.scene, this.camera);
+    this.renderer.render(this.interiors.inside ? this.interiors.scene : this.world.scene, this.camera);
 
     this.input.endFrame();
     this.hooks.end?.();
@@ -587,8 +599,9 @@ export class Game {
     // Na câmera interna o mouse só move o olhar (não gira a câmera externa).
     if (!(this.mode === 'driving' && this.cockpit)) this.cameraRig.handleInput(mouse.x, mouse.y, this.input.consumeWheel());
     else this.input.consumeWheel();
-    if (this.input.consumePressed('KeyE')) {
-      if (this.mode === 'onFoot') this.tryEnterCar();
+    this.interiors.update(dt);
+    if (this.input.consumePressed('KeyE') && !this.interiors.busy) {
+      if (this.mode === 'onFoot') this.interact();
       else this.tryExitCar();
     }
     if (this.input.consumePressed('Enter') || this.input.consumePressed('NumpadEnter')) this.rides.accept();
@@ -598,6 +611,11 @@ export class Game {
       if (this.input.consumePressed('KeyR')) this.car.resetInPlace();
       if (this.input.consumePressed('KeyC')) this.setCockpit(!this.cockpit);
       this.carAudio.horn(dt, this.input.isDown('KeyH'));
+    } else if (this.interiors.busy) {
+      // Atravessando uma porta (tela preta): parado.
+      this.intent.x = this.intent.z = 0;
+      this.intent.run = false;
+      this.input.consumePressed('Space');
     } else {
       this.readMoveIntent();
       if (this.input.consumePressed('Space')) this.localPlayer.requestJump();
@@ -619,7 +637,7 @@ export class Game {
     // 2) Física em passo fixo
     this.net.beforePhysics();
     this.pursuers.beforePhysics();
-    this.updateAmbientTraffic(dt, driving);
+    this.updateAmbientTraffic(dt);
     this.physics.gravity = { x: 0, y: -this.cfg.physics.gravity, z: 0 };
     this.accumulator += dt;
     let steps = 0;
@@ -719,7 +737,8 @@ export class Game {
         (car.turboActive ? FLAG.TURBO : 0) |
         (this.input.isDown('KeyH') ? FLAG.HORN : 0);
     } else {
-      const p = this.localPlayer.position;
+      // Dentro de um prédio, os outros veem o Josué na porta (interior compartilhado só na fase I6).
+      const p = this.interiors.anchor ?? this.localPlayer.position;
       const q = this.localPlayer.avatar.root.quaternion;
       s.x = p.x;
       s.y = p.y;
@@ -761,6 +780,60 @@ export class Game {
     this.atmosphere.attachCar(car, this.allCars);
     const p = car.position;
     Object.assign(this.safeCar, { x: p.x, y: this.groundAt(p.x, p.z), z: p.z, yaw: car.heading });
+  }
+
+  /** E a pé: porta/elevador ao alcance tem prioridade; senão, o carro mais próximo. */
+  private interact(): void {
+    const portal = this.interiors.nearPortal(this.localPlayer.position);
+    if (portal) this.usePortal(portal);
+    else if (!this.interiors.inside) this.tryEnterCar();
+  }
+
+  /** Atravessa uma porta ou pega o elevador: tela preta, teleporte, troca de cena e câmera. */
+  private usePortal(p: ActivePortal): void {
+    const elevator = this.interiors.inside && p.to.kind === 'space';
+    this.audio.play(elevator ? 'uiNotify' : 'doorOpen');
+    this.interiors.transition(() => {
+      const spot = p.to.kind === 'space' ? this.interiors.enter(p.to.space, p.to.spawn, p.door) : this.interiors.exitToCity(p.to.door);
+      this.setIndoor(this.interiors.inside);
+      if (spot) this.placePlayer(spot.x, spot.y, spot.z, spot.yaw);
+      if (!elevator) this.audio.play('doorClose');
+    });
+  }
+
+  /** Teleporta o Josué e recomeça a câmera atrás dele (sem "voar" do lugar antigo). */
+  private placePlayer(x: number, y: number, z: number, yaw: number): void {
+    this.localPlayer.teleport(x, y, z, yaw);
+    this.localPlayer.drainEvents();
+    this.playerAudio.reset();
+    this.cameraRig.snap(yaw + Math.PI);
+  }
+
+  /**
+   * Liga/desliga o modo interior: o Josué e a câmera (com o ouvinte de áudio) mudam de cena; câmera,
+   * ambiente e música se ajustam.
+   */
+  private setIndoor(on: boolean): void {
+    const scene = on ? this.interiors.scene : this.world.scene;
+    if (this.camera.parent !== scene) scene.add(this.localPlayer.avatar.root, this.camera);
+    this.cameraRig.indoor = on;
+    this.ambientAudio.indoor = on;
+    this.audio.setMuffled(on || this.mode === 'driving');
+  }
+
+  /** Sai do prédio na hora (sem fade): fim do dia, menu principal. */
+  private leaveInteriorNow(): void {
+    this.interiors.cancel();
+    if (!this.interiors.inside) return;
+    const spot = this.interiors.exitToCity();
+    this.setIndoor(false);
+    if (spot) this.placePlayer(spot.x, spot.y, spot.z, spot.yaw);
+  }
+
+  /** Onde o Josué "está" na cidade: o carro, a porta do prédio (dentro de um interior) ou ele mesmo. */
+  private get cityFocus(): THREE.Vector3Like {
+    if (this.mode === 'driving') return this.car.position;
+    return this.interiors.anchor ?? this.localPlayer.position;
   }
 
   private tryEnterCar(): void {
@@ -975,6 +1048,7 @@ export class Game {
   /** Começa o dia seguinte na garagem: frota no lugar e lavada, Josué ao lado, sem perseguições. */
   private startNextDay(): void {
     this.closeModal();
+    this.leaveInteriorNow();
     const level = this.world.level!;
     if (this.mode === 'driving') {
       this.car.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
@@ -1084,6 +1158,7 @@ export class Game {
   }
 
   private toMainMenu(): void {
+    this.leaveInteriorNow();
     this.saveCareer();
     this.setPaused(false);
     this.showMainMenu();
@@ -1106,6 +1181,7 @@ export class Game {
   private updateMusic(): void {
     if (this.modal === 'card') this.music.play('menu', 0.85);
     else if (this.mode === 'driving') this.music.playList(RADIO_PLAYLIST, 0.5);
+    else if (this.interiors.inside) this.music.play('saguao', 0.3);
     else if (this.music.track && this.modal !== 'summary' && this.modal !== 'workshop') this.music.stop();
   }
 
@@ -1231,6 +1307,7 @@ export class Game {
     this.env.update(dt);
     const s = this.env.snapshot();
     this.atmosphere.update(dt, s, this.camera.position, this.allCars, this.carEffects, this.mode === 'driving');
+    this.interiors.setNight(this.atmosphere.night);
     this.envTimer -= dt;
     if (this.envTimer > 0) return;
     this.envTimer = 1;
@@ -1271,13 +1348,12 @@ export class Game {
     if (msg) this.showToast(msg, 6, 'info');
   }
 
-  /** Altura do chão (relevo) em (x, z). */
   /** Tráfego ambiente: anda antes da física, freando atrás do jogador (a pé ou no carro) e dos perseguidores. */
-  private updateAmbientTraffic(dt: number, driving: boolean): void {
+  private updateAmbientTraffic(dt: number): void {
     if (!this.traffic) return;
     const obs = this.trafficObstacles;
     obs.length = 0;
-    const me = driving ? this.car.position : this.localPlayer.position;
+    const me = this.cityFocus;
     obs.push({ x: me.x, z: me.z });
     for (const c of this.pursuers.active) obs.push({ x: c.position.x, z: c.position.z });
     this.traffic.update(dt, me, this.camera, obs);
@@ -1291,7 +1367,7 @@ export class Game {
     const add = (p: THREE.Vector3Like, v: { x: number; z: number }) => th.push({ x: p.x, z: p.z, vx: v.x, vz: v.z });
     if (driving) add(this.car.position, this.car.body.linvel());
     for (const c of this.pursuers.active) add(c.position, c.body.linvel());
-    this.pedestrians.update(dt, driving ? this.car.position : this.localPlayer.position, this.camera, th);
+    this.pedestrians.update(dt, this.cityFocus, this.camera, th);
   }
 
   groundAt(x: number, z: number): number {
@@ -1307,6 +1383,7 @@ export class Game {
 
   /** Guarda posições seguras periodicamente e, ao afundar, devolve carro/Josué para a última. */
   private checkWater(dt: number): void {
+    if (this.interiors.inside || this.interiors.busy) return; // no bolso não há lago (e a posição é outra)
     const driving = this.mode === 'driving';
     const car = this.car.position;
     const player = this.localPlayer.position;
@@ -1429,7 +1506,10 @@ export class Game {
   private currentPrompt(): { key?: string; text: string } | null {
     if (this.toast && performance.now() < this.toast.until) return { text: this.toast.text };
     this.toast = null;
-    if (this.mode === 'onFoot' && !this.paused) {
+    if (this.mode === 'onFoot' && !this.paused && !this.interiors.busy) {
+      const portal = this.interiors.nearPortal(this.localPlayer.position);
+      if (portal) return { key: 'E', text: t(portal.promptKey, portal.nameKey ? { name: t(portal.nameKey) } : undefined) };
+      if (this.interiors.inside) return null;
       const car = this.nearbyCar();
       if (car?.def && !this.career.owns(car.def.id)) return { text: this.lockedText(car.def.id, car.def.nameKey) };
       if (car) return { key: 'E', text: car.def ? t('hud.prompt.enterNamed', { name: t(car.def.nameKey) }) : t('hud.prompt.enterCar') };

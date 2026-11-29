@@ -8,6 +8,8 @@ export const TRACKS = {
   radio1: 'music/drive.mp3',
   radio2: 'music/chill_jazz.mp3',
   radio3: 'music/mad_bossa.ogg',
+  /** Música ambiente de saguão/elevador (interiores). Mesmo arquivo do rádio, outra faixa lógica. */
+  saguao: 'music/chill_jazz.mp3',
 } as const;
 
 export type TrackId = keyof typeof TRACKS;

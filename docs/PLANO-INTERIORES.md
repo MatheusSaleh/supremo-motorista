@@ -1,0 +1,146 @@
+# Plano: interiores e missões de despacho
+
+Objetivo: um segundo tipo de missão além das corridas. O Josué busca um documento dentro de um prédio
+e entrega em outro. Para isso, o jogo ganha interiores com NPCs. Sem perder o desempenho da cidade
+densa e sem quebrar o multiplayer. Rascunho em 21/11/2026, aguardando aprovação.
+
+## Decisões do usuário (21/11/2026)
+
+| Tema | Decisão |
+|---|---|
+| Tipo de interior | **Mescla:** o térreo é contínuo, no próprio prédio, sem corte. Os andares de cima são interiores "de bolso", com fade (ver abaixo). |
+| Câmera | Terceira pessoa com zoom automático em lugar apertado. |
+| Movimento | O jogador anda ou corre dentro dos prédios (os mesmos controles de fora). |
+| Multiplayer | Dois jogadores podem entrar juntos no mesmo interior e se ver lá dentro. |
+
+**Pressuposto ainda não confirmado:** o tempo da missão continua correndo lá dentro. Correr é o jeito de
+ganhar tempo, e a burocracia (fila, carimbo) é a pressão.
+
+## O loop: "Despacho"
+
+1. O Rádio do Tribunal oferece um despacho no lugar de uma corrida: *"Buscar ofício no Protocolo de A e
+   entregar no Gabinete de B"*.
+2. O jogador dirige até A e estaciona na vaga marcada (beacon). O carro fica lá fora.
+3. Ele entra pelo térreo (contínuo) e anda até o balcão ou o elevador.
+4. **Burocracia:** pegar senha, esperar ser chamado, ir ao balcão certo, levar um carimbo de outro andar
+   (elevador → interior de bolso).
+5. Pega o documento. O HUD mostra o papel na mão e o modelo do Josué segura uma pasta.
+6. Volta ao carro e dirige até B. Lá, entrega ao NPC certo, que às vezes "saiu para almoçar".
+7. Recebe o pagamento: diária, bônus de tempo, penalidades e a reação do destinatário.
+
+## Arquitetura
+
+### Térreo contínuo (no mapa)
+- Só nos **prédios de missão** (uma lista curta e escolhida, não todos). A casca do prédio continua
+  mesclada e instanciada como hoje. O que muda é o térreo: em vez de pilotis vazios ou fachada fechada,
+  vira um saguão aberto com vidro, portaria, balcão e elevadores.
+- O saguão é uma peça do kit de interiores (abaixo), posicionada no lote pelo gerador determinístico.
+  Os colisores do saguão são estáticos e baratos. A malha usa LOD: abaixo de uns 80 m vira só a
+  fachada de vidro.
+- Combina com Brasília: térreo livre sobre pilotis, portaria e guarita.
+
+### Andares "de bolso" (fora do mapa)
+- Ao apertar o botão do elevador (ou subir a escada): fade, teleporte para uma cena montada fora do mapa
+  (y = −1000, cada interior numa coordenada fixa derivada do id do prédio), troca de iluminação
+  (desliga céu, neblina e chuva e liga a luz interna), áudio abafado e música de elevador.
+- **Os colisores só existem enquanto alguém está dentro.** São criados ao entrar e destruídos ao sair
+  (ou mantidos em cache para os 2 ou 3 últimos).
+- Para sair, a porta do elevador faz o fade de volta ao saguão.
+
+### Kit de interiores (`src/world/interiors/`)
+- Módulos de 4 m, como `CityKit.building`: recepção, corredor, balcão de protocolo, sala de espera
+  (cadeiras e painel de senha), gabinete, copa e cartório. Os módulos se combinam a partir de uma seed,
+  e a mesma seed gera o mesmo andar para todos os jogadores.
+- Tipos de prédio na primeira leva: **repartição** (protocolo), **gabinete** (Tribunal),
+  **sede do Banco Confiança S.A.** Depois: redação de jornal fictício e saguão de hotel.
+- Peças repetidas (cadeiras, mesas, divisórias) são instanciadas, com poucas draw calls por andar.
+
+### Câmera
+- `CameraRig` já tem colisão por raycast. Lá dentro: distância máxima menor, pitch limitado, paredes
+  e teto entram no raycast e a câmera se aproxima suavemente ao passar por porta ou corredor.
+- Paredes entre a câmera e o jogador ficam semitransparentes (dithering), em vez de a câmera pular.
+
+### NPCs internos
+- Os NPCs com papel na missão (protocolista, secretária, assessor, segurança) usam `CharacterAsset` +
+  `PASSENGER_LOOKS`, com animação parada e de digitar. A interação é com **E**, num balão de fala.
+- Figurantes (a fila, gente sentada) reaproveitam os bonecos de `Pedestrians`.
+- Piadas de burocracia: o segurança reclama se você correr ("aqui não é pista!"), mas não impede.
+  O painel de senha chama todo mundo menos você. "O sistema caiu."
+- Todo o texto vai em `src/data/` com chaves de i18n.
+
+### `DispatchManager` (`src/missions/`)
+- Fases: `offered → toPickup → insideA → toDropoff → insideB → result`.
+- Fica em paralelo ao `RideManager`. O rádio sorteia entre corrida e despacho (os dois nunca ao mesmo
+  tempo). Reaproveita `RideHud`, o minimapa, `Beacon` e `DirectionArrow`.
+- Os dados de templates, prédios e cadeias de NPC ficam em `src/data/dispatch.ts`.
+
+### Integração
+| Sistema | Integração |
+|---|---|
+| Suspeição / Caixeta | Documento "sigiloso" sobe a suspeição com o tempo. O Caixeta pede despachos particulares. |
+| Perseguidores | Esperam na porta enquanto o jogador está dentro, como imprensa de plantão. A porta dos fundos conta como fuga. |
+| Carro | Fica estacionado. Complicação: guincho ou multa em vaga proibida. |
+| Carreira | Pagamento e estatísticas do dia. Conquistas de despacho. |
+| Save | Não salva no meio da missão, como as corridas. |
+
+### Multiplayer (entrar juntos)
+- O estado do jogador ganha um campo `space`: `0` = cidade, ou o id do interior e do andar.
+- A coordenada de cada andar de bolso é fixa e determinística, então dois jogadores no mesmo
+  `space` estão no mesmo lugar e se veem normalmente. Jogadores em outro `space` ficam ocultos.
+- Os NPCs e o progresso da missão continuam **individuais** (as carreiras não se misturam). Os dois veem
+  os mesmos NPCs, mas cada um tem a própria senha e o próprio documento.
+- A perseguição compartilhada pausa para quem está dentro. O host continua rodando a IA para os outros.
+- `PROTOCOL_VERSION` sobe, e o servidor só valida o campo novo.
+
+## Regra de conteúdo
+
+Instituições reais (PF, TST, PGR, INSS etc.) continuam só como cenário: **nunca são origem nem destino
+de despacho** e não ganham interior jogável. Os despachos usam o Tribunal, o Banco Confiança S.A.,
+autarquias e repartições fictícias e os setores comerciais.
+
+## Fases
+
+Acompanhamento no GitHub: épico #34.
+
+| Fase | Tema | Situação |
+|---|---|---|
+| I1 (#27) | Infraestrutura: `InteriorManager`, `space`, fade/teleporte, luz e áudio internos, câmera de interior, uma sala de teste | ✅ (aguardando teste) |
+| I2 (#28) | Kit de interiores + saguão contínuo em 3 tipos de prédio (repartição, gabinete, Banco Confiança) | ⏳ |
+| I3 (#29) | NPCs internos, interação com E, balões, cadeia de burocracia (senha, balcão, carimbo) | ⏳ |
+| I4 (#30) | `DispatchManager`: oferta no rádio, fases, HUD, minimapa, pagamento | ⏳ |
+| I5 (#31) | Complicações e integração: suspeição, perseguidores na porta, guincho, variações de documento | ⏳ |
+| I6 (#33) | Multiplayer no interior (`space` no protocolo, versão nova) | ⏳ |
+| I7 (#32) | Polimento: áudio, balanceamento, conquistas, mais tipos de prédio | ⏳ |
+
+Parar para teste ao fim de cada fase. `npm run build` precisa passar.
+
+### I1 — infraestrutura (feito)
+- `src/world/interiors/kit.ts` (`RoomKit`): cômodo com piso, teto e paredes com aberturas (verga e lambri),
+  luminárias, janelas falsas (escurecem à noite), placas em canvas, portas de elevador e de gabinete,
+  cadeiras de espera, mesas, arquivos, plantas e marcadores amarelos no chão. UV em escala de mundo
+  (o granilite repete a cada 1 m).
+- `src/world/interiors/spaces.ts`: o **Anexo de Protocolo do Tribunal** (fictício). O térreo tem balcão,
+  painel de senha, espera e elevadores. O 2º andar tem um corredor estreito com gabinetes e a sala de
+  despacho. Cada espaço tem um `slot` fixo: o bolso fica em (7000 + 120 × slot, 0, 7000).
+- `src/world/interiors/InteriorManager.ts`: cena própria (luz hemisférica + pontuais, sem céu nem
+  neblina), colisores criados ao entrar e removidos ao sair, portas da cidade (`Level.doors`), fade
+  (`.screen-fade`), `anchor` (a porta por onde entrou) e `spaceId` (para a I6).
+- A porta fica na fachada do Tribunal voltada para a praça, entre duas colunas, com um degrau
+  (`praca.ts` → `buildAnexoDoor`).
+- `Game`: **E** a pé usa porta/elevador antes do carro. O Josué e a câmera (com o ouvinte de áudio) mudam
+  de cena. Minimapa, corridas, tráfego, pedestres, sombra e multiplayer usam a porta como posição
+  enquanto ele está dentro. Saída automática no fim do dia e ao ir para o menu.
+- Câmera (`cfg.camera.indoor`): até 3,6 m, pitch máx. 0,7, FOV 66 e colisão com paredes e teto. Ao
+  atravessar uma porta, ela recomeça colada e se afasta suavemente (`CameraRig.snap`).
+- Áudio: ambiente abafado e bem baixo, e música de saguão (faixa `saguao`).
+- Medido (Chrome headless): 2º andar com cerca de 108 draw calls. Os colisores voltam ao número de antes
+  ao sair.
+- **Ainda não feito (fica para as próximas fases):** paredes semitransparentes entre câmera e Josué (a
+  colisão já resolve nos dois andares de teste), instanciar os móveis (I2) e outros jogadores visíveis
+  dentro do prédio (I6; hoje eles veem o Josué parado na porta).
+
+## Riscos
+
+- **Câmera em corredor estreito:** é o maior risco de sensação ruim. Por isso entra na I1, antes do conteúdo.
+- **Desempenho dos saguões contínuos:** limitar aos prédios de missão e usar LOD.
+- **Pedestres ambiente:** não devem atravessar os saguões. Os saguões viram obstáculo no grafo de calçadas.

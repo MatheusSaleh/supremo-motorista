@@ -1071,6 +1071,14 @@ kbd {
   line-height: 1.2;
 }
 
+/* Interiores: tela preta da troca de cena (porta/elevador). Fica antes do resto do HUD no DOM. */
+.screen-fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+}
+
 /* =====================================================================
    Celular / toque
    Pensado para o celular deitado (~844×390 no iPhone, menos as áreas seguras): joystick embaixo à

@@ -11,6 +11,8 @@ export class AmbientAudio {
   private readonly crickets: LoopHandle | null;
   private readonly water: LoopHandle | null;
   private readonly crowds: LoopHandle[] = [];
+  /** Dentro de um prédio: a natureza e a água viram um fundo distante. */
+  indoor = false;
 
   constructor(
     audio: AudioSystem,
@@ -45,10 +47,12 @@ export class AmbientAudio {
       const dz = Math.max(w.minZ - listener.z, 0, listener.z - w.maxZ);
       dist = Math.min(dist, Math.hypot(dx, dz));
     }
-    this.water?.setVolume(clamp(1 - dist / 120, 0, 1), 0.3);
+    const inside = this.indoor ? 0.12 : 1;
+    this.water?.setVolume(this.indoor ? 0 : clamp(1 - dist / 120, 0, 1), 0.3);
+    for (const c of this.crowds) c.setVolume(this.indoor ? 0 : 1, 0.3);
     // Natureza some com a altura acima do chão (câmera alta / pulos grandes) e com a chuva.
-    const ground = this.level.heightAt?.(listener.x, listener.z) ?? 0;
-    const nature = clamp(1 - (listener.y - ground - 20) / 80, 0.3, 1) * (1 - 0.7 * rain);
+    const ground = this.indoor ? listener.y : (this.level.heightAt?.(listener.x, listener.z) ?? 0);
+    const nature = clamp(1 - (listener.y - ground - 20) / 80, 0.3, 1) * (1 - 0.7 * rain) * inside;
     this.birds?.setVolume(nature * (1 - night), 0.5);
     this.crickets?.setVolume(nature * night, 0.5);
   }

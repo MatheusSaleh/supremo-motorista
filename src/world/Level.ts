@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { RoadSegment } from './city/builder';
+import type { StringKey } from '../core/i18n';
 
 export interface Landmark {
   name: string;
@@ -31,6 +32,22 @@ export interface AddressPoint {
 /** Área de água: abaixo de `level` (y) dentro do retângulo, carro/jogador voltam ao último ponto seguro. */
 export interface WaterArea extends LevelBounds {
   level: number;
+}
+
+/** Porta de prédio com interior jogável (docs/PLANO-INTERIORES.md). */
+export interface LevelDoor {
+  id: string;
+  /** Ponto em frente à porta, do lado de fora (pés). */
+  x: number;
+  y: number;
+  z: number;
+  /** Direção para fora do prédio (0 = +Z): é para onde o Josué olha ao sair. */
+  yaw: number;
+  /** Espaço (andar) e ponto de chegada lá dentro (world/interiors/spaces.ts). */
+  space: string;
+  spawn: string;
+  /** Nome do prédio no aviso "E — Entrar". */
+  nameKey: StringKey;
 }
 
 export interface GarageSlot {
@@ -64,6 +81,8 @@ export interface Level {
   bounds: LevelBounds;
   addresses: AddressPoint[];
   water: WaterArea[];
+  /** Portas de prédios com interior (opcional). */
+  doors?: LevelDoor[];
   /** Altura do chão em (x, z) (relevo); sem ela, o chão é plano em y = 0. */
   heightAt?: (x: number, z: number) => number;
   /** Eixos das ruas dirigíveis (a IA navega por elas); sem eles, a IA vai direto ao alvo. */
