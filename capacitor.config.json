@@ -1,0 +1,13 @@
+{
+  "appId": "br.supremomotorista.jogo",
+  "appName": "Supremo Motorista",
+  "webDir": "dist",
+  "backgroundColor": "#10161e",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

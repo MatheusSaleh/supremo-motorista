@@ -1,7 +1,7 @@
 // Trilha (Fase 12): músicas longas tocadas em streaming (elemento <audio>) e ligadas ao canal "music" do
 // AudioSystem, com troca suave entre faixas. Decodificar uma música inteira num AudioBuffer ocuparia dezenas
 // de MB por faixa; o streaming não.
-import type { AudioSystem } from './AudioSystem';
+import { UNLOCK_EVENTS, type AudioSystem } from './AudioSystem';
 
 export const TRACKS = {
   menu: 'music/bossa_town.mp3',
@@ -72,7 +72,7 @@ export class Music {
     // Sem gesto do usuário o navegador recusa tocar; tenta de novo no primeiro clique/tecla.
     const tryPlay = () => void el.play().catch(() => undefined);
     tryPlay();
-    for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, tryPlay, { once: true });
+    for (const ev of UNLOCK_EVENTS) window.addEventListener(ev, tryPlay, { once: true });
     this.current = channel;
   }
 

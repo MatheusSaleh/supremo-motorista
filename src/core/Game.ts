@@ -9,7 +9,8 @@ import { CarAudio } from '../audio/CarAudio';
 import { PlayerAudio } from '../audio/PlayerAudio';
 import { CameraRig } from '../camera/CameraRig';
 import { Hud } from '../hud/Hud';
-import { TouchControls, isTouchDevice } from '../hud/TouchControls';
+import { TouchControls } from '../hud/TouchControls';
+import { enterFullscreen, isMobile, isStandalone, isTouchDevice } from './platform';
 import { bakeMinimapImage, paintZones } from '../hud/Minimap';
 import { Avatar } from '../player/Avatar';
 import { loadCharacterAsset, type CharacterAsset } from '../player/CharacterAsset';
@@ -117,7 +118,18 @@ export class Game {
   private pendingEnding: EndingId | null = null;
   private dayChases = 0;
   private saveTimer = 30;
-  private readonly onUnload = () => this.saveCareer();
+  /** false depois de apagar o progresso ("Novo jogo"): a recarga da página não pode salvar de novo. */
+  private saveOnExit = true;
+  private readonly onUnload = () => {
+    if (this.saveOnExit) this.saveCareer();
+  };
+  /** Celular: a primeira vez que o jogador toca num botão, pede tela cheia (onde o navegador deixa). */
+  private autoFullscreenDone = false;
+  /** Celular de pé: pausa (o aviso "gire o aparelho" cobre a tela). */
+  private readonly portraitQuery = window.matchMedia('(orientation: portrait)');
+  private readonly onOrientation = () => {
+    if (isMobile && this.portraitQuery.matches && !this.modal && !document.body.classList.contains('portrait-ok')) this.setPaused(true);
+  };
   private immunityTimer = 0;
   private envTimer = 0;
   private envKey = '';
@@ -157,7 +169,10 @@ export class Game {
   private readonly tmpForward = new THREE.Vector3();
   private readonly onResize = () => this.resize();
   private readonly onVisibility = () => {
-    if (document.hidden) this.setPaused(true);
+    if (!document.hidden) return;
+    this.setPaused(true);
+    // No celular o sistema pode encerrar a aba em segundo plano sem avisar (sem beforeunload).
+    this.onUnload();
   };
 
   /** Inicializa o Rapier, carrega os assets e prepara a cena, informando o progresso. */
@@ -248,6 +263,7 @@ export class Game {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     container.appendChild(this.renderer.domElement);
+    this.watchContextLoss(this.renderer.domElement);
 
     const c = cfg.camera;
     this.camera = new THREE.PerspectiveCamera(c.fov, 1, c.near, c.far);
@@ -332,7 +348,14 @@ export class Game {
     );
     // Sons de interface: botões e controles do HUD/menu (delegação de eventos).
     hudRoot.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('button')) audio.play('uiClick');
+      const button = (e.target as HTMLElement).closest('button');
+      if (!button) return;
+      audio.play('uiClick');
+      // Celular no navegador: o primeiro botão tocado (menu, continuar…) é o gesto que libera a tela cheia.
+      if (isMobile && !this.autoFullscreenDone && !isStandalone() && !button.classList.contains('touch-fs')) {
+        this.autoFullscreenDone = true;
+        enterFullscreen();
+      }
     });
     hudRoot.addEventListener('change', () => audio.play('uiToggle'));
 
@@ -379,6 +402,8 @@ export class Game {
     this.applyCareer();
     this.music = new Music(audio);
     window.addEventListener('beforeunload', this.onUnload);
+    window.addEventListener('pagehide', this.onUnload); // Safari/iOS: o beforeunload nem sempre dispara
+    this.portraitQuery.addEventListener('change', this.onOrientation);
 
     window.addEventListener('resize', this.onResize);
     document.addEventListener('visibilitychange', this.onVisibility);
@@ -422,6 +447,7 @@ export class Game {
     }
     if (fresh) this.showChapter();
     else this.showMainMenu();
+    this.onOrientation();
     // A captura renderiza e restaura a cena no mesmo instante; só a leitura dos pixels é assíncrona,
     // então pode acontecer com o jogo já rodando (o minimapa aparece uma fração de segundo depois).
     requestAnimationFrame(() => void this.bakeMinimap());
@@ -475,6 +501,8 @@ export class Game {
     this.stop();
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('beforeunload', this.onUnload);
+    window.removeEventListener('pagehide', this.onUnload);
+    this.portraitQuery.removeEventListener('change', this.onOrientation);
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.input.dispose();
     this.hud.dispose();
@@ -531,6 +559,7 @@ export class Game {
       cameraYaw: this.cameraRig.yaw,
       pointerLocked: this.input.pointerLocked,
       paused: this.paused,
+      menu: this.modal !== null,
       mode: this.mode,
       car: driving ? { speedKmh: this.car.speedKmh, turbo: this.car.turbo, turboActive: this.car.turboActive } : null,
       prompt: this.currentPrompt(),
@@ -1146,7 +1175,7 @@ export class Game {
   }
 
   private newGame(): void {
-    window.removeEventListener('beforeunload', this.onUnload);
+    this.saveOnExit = false;
     Career.wipe();
     try {
       sessionStorage.setItem(NEW_GAME_FLAG, '1');
@@ -1414,6 +1443,15 @@ export class Game {
     const c = this.carControls;
     c.throttle = (i.isDown('KeyW') || i.isDown('ArrowUp') ? 1 : 0) - (i.isDown('KeyS') || i.isDown('ArrowDown') ? 1 : 0);
     c.steer = (i.isDown('KeyA') || i.isDown('ArrowLeft') ? 1 : 0) - (i.isDown('KeyD') || i.isDown('ArrowRight') ? 1 : 0);
+    // Joystick de toque: para cima acelera, para baixo freia/ré, lados esterçam (analógico). Acelerador
+    // chega ao máximo antes do fim do curso, e o esterço tem curva suave para corrigir sem ziguezague.
+    const s = i.stick;
+    if (s.x !== 0 || s.y !== 0) {
+      const pedal = Math.min(1, Math.abs(s.y) / 0.75) * -Math.sign(s.y);
+      if (Math.abs(pedal) > Math.abs(c.throttle)) c.throttle = pedal;
+      const steer = -Math.sign(s.x) * Math.min(1, Math.abs(s.x) / 0.9) ** 1.4;
+      if (Math.abs(steer) > Math.abs(c.steer)) c.steer = steer;
+    }
     c.handbrake = i.isDown('Space');
     c.turbo = i.isDown('ShiftLeft') || i.isDown('ShiftRight');
   }
@@ -1421,8 +1459,14 @@ export class Game {
   /** WASD relativo à câmera → direção no mundo. */
   private readMoveIntent(): void {
     const i = this.input;
-    const fwd = (i.isDown('KeyW') || i.isDown('ArrowUp') ? 1 : 0) - (i.isDown('KeyS') || i.isDown('ArrowDown') ? 1 : 0);
-    const right = (i.isDown('KeyD') || i.isDown('ArrowRight') ? 1 : 0) - (i.isDown('KeyA') || i.isDown('ArrowLeft') ? 1 : 0);
+    let fwd = (i.isDown('KeyW') || i.isDown('ArrowUp') ? 1 : 0) - (i.isDown('KeyS') || i.isDown('ArrowDown') ? 1 : 0);
+    let right = (i.isDown('KeyD') || i.isDown('ArrowRight') ? 1 : 0) - (i.isDown('KeyA') || i.isDown('ArrowLeft') ? 1 : 0);
+    // Joystick de toque (analógico): inclinar pouco anda devagar; no fim do curso, corre.
+    const stickMag = Math.hypot(i.stick.x, i.stick.y);
+    if (stickMag > 0) {
+      fwd = -i.stick.y;
+      right = i.stick.x;
+    }
 
     const f = this.cameraRig.forward(this.tmpForward);
     // right = (-f.z, 0, f.x) para f no plano XZ
@@ -1435,7 +1479,26 @@ export class Game {
     }
     this.intent.x = x;
     this.intent.z = z;
-    this.intent.run = i.isDown('ShiftLeft') || i.isDown('ShiftRight');
+    this.intent.run = i.isDown('ShiftLeft') || i.isDown('ShiftRight') || stickMag > 0.97;
+  }
+
+  /**
+   * Celular: o sistema às vezes tira o WebGL da página (pouca memória, app em segundo plano). Os
+   * recursos da GPU se perdem; o progresso é salvo e a página recarrega quando o contexto volta.
+   */
+  private watchContextLoss(canvas: HTMLCanvasElement): void {
+    let overlay: HTMLElement | null = null;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault(); // permite que o navegador devolva o contexto
+      this.onUnload();
+      this.setPaused(true);
+      overlay ??= document.createElement('div');
+      overlay.className = 'context-lost';
+      overlay.innerHTML = `<p>${t('mobile.contextLost')}</p><button type="button" class="hud-primary">${t('mobile.reload')}</button>`;
+      overlay.querySelector('button')!.addEventListener('click', () => location.reload());
+      document.body.appendChild(overlay);
+    });
+    canvas.addEventListener('webglcontextrestored', () => location.reload());
   }
 
   private resize(): void {

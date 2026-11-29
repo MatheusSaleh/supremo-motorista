@@ -2,9 +2,12 @@
 // carregamento funcionar enquanto o código pesado (three + Rapier) é baixado.
 import { config } from './config';
 import { t } from './core/i18n';
+import { installMobileShell } from './core/mobileShell';
+import { isTouchDevice } from './core/platform';
 import { LoadingScreen } from './hud/LoadingScreen';
 
 async function bootstrap(): Promise<void> {
+  installMobileShell();
   const container = document.getElementById('app')!;
   const hudRoot = document.getElementById('hud')!;
   const loading = new LoadingScreen(document.getElementById('loading')!);
@@ -18,7 +21,8 @@ async function bootstrap(): Promise<void> {
     game.start();
     loading.hide();
 
-    if (import.meta.env.DEV) {
+    // No toque o painel de debug cobriria os botões; ?devtools força mesmo assim.
+    if (import.meta.env.DEV && (!isTouchDevice() || new URLSearchParams(location.search).has('devtools'))) {
       const { setupDevTools } = await import('./core/devTools');
       setupDevTools(game);
     }

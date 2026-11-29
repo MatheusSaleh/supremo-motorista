@@ -21,6 +21,8 @@ export class Input {
   /** O navegador suporta movimento bruto (sem aceleração do sistema) no pointer lock. */
   private rawMovement = true;
   private readonly abort = new AbortController();
+  /** Joystick virtual (toque): x direita +, y para baixo +, ambos em -1..1. Zero quando solto. */
+  readonly stick = { x: 0, y: 0 };
   /** Chamado quando o pointer lock é obtido/perdido (ex.: o navegador o solta ao apertar Esc). */
   onPointerLockChange?: (locked: boolean) => void;
   /** Quando false (ex.: pausado), cliques no canvas não capturam o mouse. */
@@ -124,6 +126,12 @@ export class Input {
     else this.down.delete(code);
   }
 
+  /** Joystick analógico (toque). Solto = setStick(0, 0). */
+  setStick(x: number, y: number): void {
+    this.stick.x = x;
+    this.stick.y = y;
+  }
+
   /** Movimento de câmera vindo de outra fonte (arrastar no toque). */
   addLook(dx: number, dy: number): void {
     if (!this.enabled) return;
@@ -136,6 +144,7 @@ export class Input {
     this.down.clear();
     this.pressed.clear();
     this.dragging = false;
+    this.stick.x = this.stick.y = 0;
     this.mouseDX = this.mouseDY = this.wheel = 0;
   }
 
