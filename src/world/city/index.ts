@@ -92,7 +92,9 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
     return { center: { x, z }, spawn: s.player, spawnYaw: s.playerYaw, fleet: s.fleet, lamp };
   });
   const home = garages[0];
+  const doors = b.doors.map((d) => ({ ...d, y: d.y + heightAt(d.x, d.z) }));
   return {
+    doors,
     root: b.root,
     spawn: home.spawn,
     spawnYaw: home.spawnYaw,
