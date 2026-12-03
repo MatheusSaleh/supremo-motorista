@@ -24,7 +24,11 @@ export interface SpawnSpec {
 }
 
 /** Para onde uma porta/elevador leva: de volta à porta da cidade ou a outro espaço. */
-export type PortalTarget = { kind: 'city'; door: string } | { kind: 'space'; space: string; spawn: string };
+export type PortalTarget =
+  | { kind: 'city'; door: string }
+  | { kind: 'space'; space: string; spawn: string }
+  /** Elevador do mapa contínuo (LevelLift): teleporta sem trocar de cena. */
+  | { kind: 'world'; x: number; y: number; z: number; yaw: number };
 
 export interface PortalSpec {
   x: number;

@@ -26,4 +26,13 @@ export const interiorsPtBR = {
   'interior.plate.203': 'Arquivo Morto',
   'interior.plate.205': 'Gabinete 205',
   'interior.plate.206': 'Carimbos',
+
+  // Torre do Escritório do Josué (issue #7): a sala da vitrine do portfólio, a 34 m do gramado do Eixo.
+  'office.prompt.up': 'Elevador: subir para o escritório',
+  'office.prompt.down': 'Elevador: descer para o térreo',
+  'office.sign.building': 'ESCRITÓRIO DO JOSUÉ',
+  'office.sign.lift': 'ELEVADOR',
+  'office.sign.floor': '11º ANDAR',
+  'office.sign.upstairs': 'ESCRITÓRIO ↑ ESCADA',
+  'office.screen.commits': 'Codando agora',
 } as const;

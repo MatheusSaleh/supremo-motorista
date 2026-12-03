@@ -200,7 +200,10 @@ export class Minimap {
       const d = Math.hypot(p.x, p.y);
       const inside = d < r - 14;
       if (lm.minor && !inside) continue;
-      if (!lm.minor) {
+      if (lm.icon === 'office') {
+        const k = inside ? 1 : (r - 9) / d;
+        this.drawOfficeIcon(p.x * k, p.y * k, inside ? 7 : 5);
+      } else if (!lm.minor) {
         const k = inside ? 1 : (r - 8) / d;
         ctx.fillStyle = '#ffd34d';
         ctx.beginPath();
@@ -210,7 +213,7 @@ export class Minimap {
       ctx.font = lm.minor ? 'italic 500 9px system-ui, sans-serif' : '600 10px system-ui, sans-serif';
       // Pula o nome se encostar em outro já desenhado (o ponto continua).
       const w = ctx.measureText(lm.name).width;
-      const y = lm.minor ? p.y + 3 : p.y - 7;
+      const y = lm.minor ? p.y + 3 : p.y - (lm.icon ? 11 : 7);
       const overlaps = labels.some((l) => Math.abs(l.y - y) < 12 && Math.abs(l.x - p.x) < (l.w + w) / 2 + 4);
       if (inside && !overlaps) {
         labels.push({ x: p.x, y, w });
@@ -273,6 +276,27 @@ export class Minimap {
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(255,255,255,0.85)';
     ctx.stroke();
+  }
+
+  /** Escritório do Josué: quadradinho escuro com "</>" ciano (as cores da sala e da vitrine). */
+  private drawOfficeIcon(x: number, y: number, half: number): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = '#1d2a33';
+    ctx.strokeStyle = '#43e6ed';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x - half, y - half, half * 2, half * 2, 2);
+    ctx.fill();
+    ctx.stroke();
+    if (half >= 6) {
+      ctx.fillStyle = '#43e6ed';
+      ctx.font = `bold ${Math.round(half * 1.05)}px monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('</>', x, y + 0.5);
+    }
+    ctx.restore();
   }
 
   private drawArrow(x: number, y: number, angle: number, color: string, size: number): void {

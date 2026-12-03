@@ -2,7 +2,7 @@
 // com monitor, telão, cadeira, estante, planta e luminária. Coordenadas locais da sala (ver geometry.ts): chão em
 // y = 0, centro da sala na origem.
 import * as THREE from 'three';
-import { CHAIR, DESK, KEYBOARD, ROOM, RUG_TOP, WINDOW_Z as WIN_Z } from './geometry';
+import { BACK_DOOR, CHAIR, DESK, KEYBOARD, ROOM, RUG_TOP, WINDOW_Z as WIN_Z } from './geometry';
 
 /** Uma tela da sala: só a textura (quem desenha nela fica de fora: a vitrine tem as suas, ver src/vitrine/screens). */
 export interface OfficeScreen {
@@ -27,7 +27,12 @@ export interface Office {
   ceilingPanels: THREE.MeshStandardMaterial;
 }
 
-export function buildOffice({ code, commits, stats, clock }: OfficeScreens): Office {
+export interface OfficeOptions {
+  /** Abre a porta do fundo (BACK_DOOR), por onde o jogador entra no jogo. A vitrine não usa. */
+  door?: boolean;
+}
+
+export function buildOffice({ code, commits, stats, clock }: OfficeScreens, { door = false }: OfficeOptions = {}): Office {
   const root = new THREE.Group();
   root.name = 'escritorio';
   const std = (color: number, roughness = 0.8, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -60,7 +65,21 @@ export function buildOffice({ code, commits, stats, clock }: OfficeScreens): Off
   // Chão, teto e paredes (a de −Z é de vidro).
   box(w + T * 2, T, d + T * 2, mats.floor, 0, -T / 2, 0);
   box(w + T * 2, T, d + T * 2, mats.ceiling, 0, h + T / 2, 0);
-  box(w + T * 2, h, T, mats.wall, 0, h / 2, d / 2 + T / 2);
+  const backZ = d / 2 + T / 2;
+  if (door) {
+    // Parede do fundo em três peças: dos lados do vão e a verga por cima, com batente escuro.
+    const left = -w / 2 - T;
+    const right = w / 2 + T;
+    const a = BACK_DOOR.x - BACK_DOOR.width / 2;
+    const b = BACK_DOOR.x + BACK_DOOR.width / 2;
+    box(a - left, h, T, mats.wall, (left + a) / 2, h / 2, backZ);
+    box(right - b, h, T, mats.wall, (b + right) / 2, h / 2, backZ);
+    box(BACK_DOOR.width, h - BACK_DOOR.height, T, mats.wall, BACK_DOOR.x, (h + BACK_DOOR.height) / 2, backZ);
+    for (const x of [a, b]) box(0.06, BACK_DOOR.height, T + 0.04, mats.frame, x, BACK_DOOR.height / 2, backZ);
+    box(BACK_DOOR.width + 0.06, 0.06, T + 0.04, mats.frame, BACK_DOOR.x, BACK_DOOR.height, backZ);
+  } else {
+    box(w + T * 2, h, T, mats.wall, 0, h / 2, backZ);
+  }
   box(T, h, d, mats.wall, -w / 2 - T / 2, h / 2, 0);
   box(T, h, d, mats.wall, w / 2 + T / 2, h / 2, 0);
 

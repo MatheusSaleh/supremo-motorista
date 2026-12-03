@@ -11,6 +11,8 @@ export interface Landmark {
   z: number;
   /** Nome de bairro/setor (não um marco): no minimapa, só o rótulo discreto, sem ponto na borda. */
   minor?: boolean;
+  /** Ícone próprio no minimapa no lugar do ponto amarelo ('office' = Escritório do Josué). */
+  icon?: 'office';
 }
 
 export interface LevelBounds {
@@ -50,6 +52,20 @@ export interface LevelDoor {
   nameKey: StringKey;
 }
 
+/**
+ * Elevador dentro do mapa (sem bolso): perto de (x, y, z), o E escurece a tela e leva o Josué para `to`, no mesmo
+ * espaço contínuo (ex.: térreo ↔ saguão da torre do escritório).
+ */
+export interface LevelLift {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  radius: number;
+  promptKey: StringKey;
+  to: { x: number; y: number; z: number; yaw: number };
+}
+
 export interface GarageSlot {
   /** Centro da garagem em planta (oficina, imunidade, lavagem). */
   center: { x: number; z: number };
@@ -83,6 +99,10 @@ export interface Level {
   water: WaterArea[];
   /** Portas de prédios com interior (opcional). */
   doors?: LevelDoor[];
+  /** Elevadores no próprio mapa (opcional). */
+  lifts?: LevelLift[];
+  /** Pontos cobertos do mapa contínuo (torre do escritório): a câmera se aproxima como num interior. */
+  indoorAt?: (p: THREE.Vector3Like) => boolean;
   /** Altura do chão em (x, z) (relevo); sem ela, o chão é plano em y = 0. */
   heightAt?: (x: number, z: number) => number;
   /** Eixos das ruas dirigíveis (a IA navega por elas); sem eles, a IA vai direto ao alvo. */

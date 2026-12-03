@@ -7,7 +7,8 @@
 //    divide o processo com o portfólio);
 //  - malhas estáticas de mesmo material agrupadas (poucas centenas de draw calls).
 // Sem garagens, colisores, muros-limite nem diagnóstico. Se createCity() ganhar regiões novas, acrescente aqui
-// também (senão só não aparecem).
+// também (senão só não aparecem). Exceção: a torre do escritório (world/city/escritorio) fica de fora de propósito;
+// a vitrine monta a sala dela à parte e a câmera nunca vê o prédio por fora.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildAeroporto } from '../world/city/aeroporto';
