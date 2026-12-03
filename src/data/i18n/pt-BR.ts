@@ -163,6 +163,7 @@ export const ptBR = {
   'place.estadio': 'Estádio Nacional',
   'place.teatro': 'Teatro Nacional',
   'place.planalto': 'Palácio do Planalto',
+  'place.escritorio': 'Escritório do Josué',
   'place.alvorada': 'Palácio da Alvorada',
   'place.museu': 'Museu Nacional',
   'place.biblioteca': 'Biblioteca Nacional',

@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { StringKey } from '../../core/i18n';
-import type { LevelDoor } from '../Level';
+import type { LevelDoor, LevelLift } from '../Level';
 import { createInteriorMaterials, type InteriorMaterials, type PortalTarget, type SpaceBuild } from './kit';
 import { SPACES } from './spaces';
 
@@ -61,12 +61,13 @@ export class InteriorManager {
     private readonly doors: readonly LevelDoor[],
     citySceneForMarkers: THREE.Scene,
     private readonly fadeEl: HTMLElement,
+    private readonly lifts: readonly LevelLift[] = [],
   ) {
     this.scene.background = new THREE.Color(0x0d0f12);
     this.scene.add(new THREE.HemisphereLight(0xfff8ee, 0x6a6458, 1.25));
     // Marcadores no chão em frente às portas da cidade.
     const geo = new THREE.RingGeometry(0.9, 1.2, 32).rotateX(-Math.PI / 2);
-    for (const d of doors) {
+    for (const d of [...doors, ...lifts]) {
       const ring = new THREE.Mesh(geo, this.mats.marker);
       ring.position.set(d.x, d.y + 0.05, d.z);
       ring.userData.noCollision = true;
@@ -115,6 +116,9 @@ export class InteriorManager {
       if (Math.hypot(feet.x - d.x, feet.z - d.z) <= 1.6 && Math.abs(feet.y - d.y) < 2) {
         return { promptKey: 'interior.prompt.enter', nameKey: d.nameKey, to: { kind: 'space', space: d.space, spawn: d.spawn }, door: d };
       }
+    }
+    for (const l of this.lifts) {
+      if (Math.hypot(feet.x - l.x, feet.z - l.z) <= l.radius && Math.abs(feet.y - l.y) < 1.5) return { promptKey: l.promptKey, to: { kind: 'world', ...l.to } };
     }
     return null;
   }

@@ -354,7 +354,7 @@ export class Game {
     fadeEl.className = 'screen-fade';
     fadeEl.hidden = true;
     hudRoot.prepend(fadeEl);
-    this.interiors = new InteriorManager(this.physics, level.doors ?? [], this.world.scene, fadeEl);
+    this.interiors = new InteriorManager(this.physics, level.doors ?? [], this.world.scene, fadeEl, level.lifts ?? []);
     // Sons de interface: botões e controles do HUD/menu (delegação de eventos).
     hudRoot.addEventListener('click', (e) => {
       const button = (e.target as HTMLElement).closest('button');
@@ -711,7 +711,10 @@ export class Game {
       if (this.cockpit) this.cameraRig.updateCockpit(dt, this.car.model.eyes, mouse.x, mouse.y);
       else this.cameraRig.update(dt, this.car.position, { heading, speed: vel.speed });
     } else {
-      this.cameraRig.update(dt, this.localPlayer.position);
+      // Lugares cobertos do mapa contínuo (torre do escritório) também aproximam a câmera, como os bolsos.
+      const p = this.localPlayer.position;
+      this.cameraRig.indoor = this.interiors.inside || !!this.world.level?.indoorAt?.(p);
+      this.cameraRig.update(dt, p);
     }
   }
 
@@ -791,10 +794,12 @@ export class Game {
 
   /** Atravessa uma porta ou pega o elevador: tela preta, teleporte, troca de cena e câmera. */
   private usePortal(p: ActivePortal): void {
-    const elevator = this.interiors.inside && p.to.kind === 'space';
+    const to = p.to;
+    const elevator = (this.interiors.inside && to.kind === 'space') || to.kind === 'world';
     this.audio.play(elevator ? 'uiNotify' : 'doorOpen');
     this.interiors.transition(() => {
-      const spot = p.to.kind === 'space' ? this.interiors.enter(p.to.space, p.to.spawn, p.door) : this.interiors.exitToCity(p.to.door);
+      // Elevador do mapa contínuo: só teleporta (a cena continua a da cidade).
+      const spot = to.kind === 'world' ? to : to.kind === 'space' ? this.interiors.enter(to.space, to.spawn, p.door) : this.interiors.exitToCity(to.door);
       this.setIndoor(this.interiors.inside);
       if (spot) this.placePlayer(spot.x, spot.y, spot.z, spot.yaw);
       if (!elevator) this.audio.play('doorClose');

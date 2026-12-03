@@ -9,6 +9,7 @@ import { buildOrla } from './orla';
 import { buildVida } from './vida';
 import { CityBuilder, type Rect } from './builder';
 import { buildEixao } from './eixao';
+import { buildEscritorio } from './escritorio';
 import { buildEsplanada } from './esplanada';
 import { buildLago, lakeWater } from './lago';
 import { BOUNDS, EIXO, LAKE, OPEN_ON_PURPOSE, garageLayout } from './layout';
@@ -45,6 +46,7 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
   b.occupy({ minX: -EIXO.lawnHalfWidth, maxX: EIXO.lawnHalfWidth, minZ: EIXO.walkStartZ, maxZ: EIXO.walkEndZ });
 
   buildEsplanada(b);
+  const office = buildEscritorio(b);
   const garageLamps = buildPraca(b);
   buildLago(b);
   buildEixao(b);
@@ -80,6 +82,7 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
   const heightAt = (x: number, z: number) => terrain.heightAt(x, z);
   drapeOnTerrain(b.root, heightAt);
   tintGround(b.root);
+  const officeAccess = office.place(heightAt);
   if (import.meta.env.DEV) console.info(`[cidade] relevo: escala vertical ${terrain.verticalScale.toFixed(2)}, Praça ${heightAt(0, -1150).toFixed(1)} m, Rodoviária ${heightAt(0, 960).toFixed(1)} m, Torre ${heightAt(0, 1620).toFixed(1)} m`);
 
   b.root.updateMatrixWorld(true);
@@ -95,6 +98,8 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
   const doors = b.doors.map((d) => ({ ...d, y: d.y + heightAt(d.x, d.z) }));
   return {
     doors,
+    lifts: officeAccess.lifts,
+    indoorAt: officeAccess.indoorAt,
     root: b.root,
     spawn: home.spawn,
     spawnYaw: home.spawnYaw,

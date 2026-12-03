@@ -27,6 +27,12 @@ export const ROOM = { w: 9, d: 6.4, h: 3.2 } as const;
 /** Plano da parede de vidro (z local). */
 export const WINDOW_Z = -ROOM.d / 2;
 
+/**
+ * Porta da sala no jogo, na parede do fundo (+Z), atrás das duas câmeras da vitrine (que olham para −Z): leva à
+ * escada do prédio. `x` é o centro do vão. A vitrine monta a sala sem ela (buildOffice sem `door`).
+ */
+export const BACK_DOOR = { x: -3.4, width: 1.1, height: 2.25 } as const;
+
 /** Onde ficam a mesa, o teclado e a cadeira (o personagem senta de frente para a janela). */
 export const DESK = { x: 1.5, z: -1.95, top: 0.76, w: 1.7, d: 0.8 } as const;
 export const RUG_TOP = 0.01;
