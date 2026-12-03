@@ -1,7 +1,7 @@
-// Ajusta a pose de motorista ao mobiliário da vitrine. As medidas são locais à sala, em metros.
+// Ajusta a pose de motorista ao mobiliário do escritório (jogo e vitrine). As medidas são locais à sala, em metros.
 import * as THREE from 'three';
-import type { Config } from '../config';
-import { type CHAIR, RUG_TOP } from './office';
+import type { Config } from '../../config';
+import { type Chair, RUG_TOP } from './geometry';
 
 type FindBone = (name: string) => THREE.Object3D | undefined;
 type Side = 'left' | 'right';
@@ -18,7 +18,7 @@ function pointBone(bone: THREE.Object3D, end: THREE.Object3D, direction: THREE.V
 }
 
 /** Prepara uma cópia da pose para a mesa; o mixer também usa essa pose ao chegar e ao levantar. */
-export function fitDeskPose(body: THREE.Object3D, find: FindBone, cfg: Config['character'], sit: THREE.AnimationClip | undefined, seat: typeof CHAIR) {
+export function fitDeskPose(body: THREE.Object3D, find: FindBone, cfg: Config['character'], sit: THREE.AnimationClip | undefined, seat: Chair) {
   // Na pose de referência o modelo está normalizado com as solas no chão.
   const legs = [];
   for (const side of ['left', 'right'] as const) {

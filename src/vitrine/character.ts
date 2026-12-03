@@ -8,8 +8,8 @@
 // sentar são uma mistura entre as poses, com o corpo subindo, girando e saindo de lado da cadeira ao mesmo tempo.
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { fitDeskPose, keyboardContact } from './desk-pose';
-import type { CHAIR } from './office';
+import { fitDeskPose, keyboardContact } from '../world/office/desk-pose';
+import type { Chair } from '../world/office/geometry';
 import type { Config } from '../config';
 import type { CharacterAsset } from '../player/CharacterAsset';
 import { TwoBoneIK } from '../player/TwoBoneIK';
@@ -89,7 +89,7 @@ export class ShowcaseCharacter {
   constructor(
     asset: CharacterAsset,
     cfg: Config,
-    seat: typeof CHAIR,
+    seat: Chair,
     stand: { x: number; z: number },
     entry: { x: number; z: number },
     startAway: boolean,
