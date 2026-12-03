@@ -17,32 +17,27 @@ import { loadCharacterAsset, type CharacterAsset } from '../player/CharacterAsse
 import { ShowcaseCharacter, type Reaction } from './character';
 import { createShowcaseCity } from './city';
 import type { Rect } from '../world/city/builder';
-import { buildOffice, CHAIR, DESK, KEYBOARD, ROOM, type Office } from './office';
+import { buildOffice, CHAIR, DESK, KEYBOARD, LANDSCAPE_CAMERA, OFFICE, officeFloorY, PORTRAIT_CAMERA, ROOM, type Office, type OfficeCamera } from '../world/office';
 import { CodeScreen, CommitScreen, DeskClock, StatsPanel, type Commit, type GithubActivity } from './screens';
 import { ShowcaseSky } from './sky';
 
 /**
- * Onde fica a sala: sobre o gramado do Eixo, a oeste dos ministérios, com a janela para o leste (−Z). O giro (yaw)
- * compensa a câmera de lado: assim o Congresso cai perto do meio do quadro, entre o texto do portfólio e a mesa.
+ * Piso da sala. O lugar, as medidas e as câmeras moram em src/world/office (o jogo lê as mesmas constantes); aqui a
+ * cidade é plana (city.ts), com o chão em y = 0.
  */
-const SITE = { x: 0, z: 260, height: 34, yaw: 0.55 };
+const FLOOR_Y = officeFloorY(() => 0);
 /**
- * Enquadramentos da câmera (locais à sala), escolhidos pela proporção da tela. O campo de visão horizontal (hfov,
- * graus) é fixo em cada um e o vertical se ajusta, para a composição ficar igual em qualquer tamanho.
- *  - paisagem (desktop, fundo do topo): atrás e à esquerda do personagem; texto do portfólio à esquerda,
- *    Congresso a ~60% da largura, mesa e personagem a ~80%;
- *  - retrato (celular, quadro no topo): mais perto, por cima do ombro, com o Congresso no alto da janela e o telão
- *    dos commits à direita do personagem.
+ * Enquadramentos da câmera (locais à sala, ver LANDSCAPE_CAMERA e PORTRAIT_CAMERA), escolhidos pela proporção da
+ * tela. O campo de visão horizontal é fixo em cada um e o vertical se ajusta, para a composição ficar igual em
+ * qualquer tamanho.
  */
 interface CameraPreset {
-  pos: THREE.Vector3;
-  look: THREE.Vector3;
-  hfov: number;
+  camera: OfficeCamera;
   /** Proporção (largura/altura) usada para descartar a cidade fora do quadro, com folga. */
   probeAspect: number;
 }
-const LANDSCAPE: CameraPreset = { pos: new THREE.Vector3(-2.2, 1.66, 2.2), look: new THREE.Vector3(0.18, 1.3, -3.2), hfov: 80, probeAspect: 2.8 };
-const PORTRAIT: CameraPreset = { pos: new THREE.Vector3(0.2, 1.72, 0.4), look: new THREE.Vector3(2.9, 1.42, -3.2), hfov: 56, probeAspect: 0.9 };
+const LANDSCAPE: CameraPreset = { camera: LANDSCAPE_CAMERA, probeAspect: 2.8 };
+const PORTRAIT: CameraPreset = { camera: PORTRAIT_CAMERA, probeAspect: 0.9 };
 /** Abaixo desta proporção, o enquadramento retrato. */
 const PORTRAIT_BELOW = 1.25;
 const FPS = 30;
@@ -126,15 +121,14 @@ export class Showcase {
       o.matrixAutoUpdate = false;
     });
 
-    const floorY = SITE.height; // cidade plana (city.ts)
-    this.room.position.set(SITE.x, floorY, SITE.z);
-    this.room.rotation.y = SITE.yaw;
+    this.room.position.set(OFFICE.x, FLOOR_Y, OFFICE.z);
+    this.room.rotation.y = OFFICE.yaw;
     this.room.updateMatrixWorld(true);
     this.scene.add(this.room);
-    this.office = buildOffice(this.code, this.commits, this.stats, this.clock);
+    this.office = buildOffice({ code: this.code, commits: this.commits, stats: { texture: this.stats.texture, width: StatsPanel.WIDTH, height: StatsPanel.HEIGHT }, clock: this.clock });
     this.room.add(this.office.root);
 
-    const focus = new THREE.Vector3(SITE.x, floorY + ROOM.h / 2, SITE.z);
+    const focus = new THREE.Vector3(OFFICE.x, FLOOR_Y + ROOM.h / 2, OFFICE.z);
     this.sky = new ShowcaseSky(this.scene, focus, this.camera.far * 0.9);
     this.sky.collect(city.root);
     this.scene.add(this.rain.mesh);
@@ -295,9 +289,9 @@ export class Showcase {
     const aspect = w / h;
     this.camera.aspect = aspect;
     const preset = aspect < PORTRAIT_BELOW ? PORTRAIT : LANDSCAPE;
-    this.room.localToWorld(this.camBase.copy(preset.pos));
-    this.room.localToWorld(this.lookAt.copy(preset.look));
-    const vfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(preset.hfov / 2)) / aspect);
+    this.room.localToWorld(this.camBase.copy(preset.camera.position));
+    this.room.localToWorld(this.lookAt.copy(preset.camera.look));
+    const vfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(preset.camera.hfov / 2)) / aspect);
     this.camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(vfov), 34, 80);
     this.camera.updateProjectionMatrix();
   }
@@ -341,8 +335,8 @@ function progress(stage: ShowcaseStage, value: number): void {
  */
 function viewProbe(): [THREE.Frustum[], Rect] {
   const site = new THREE.Object3D();
-  site.position.set(SITE.x, SITE.height, SITE.z);
-  site.rotation.y = SITE.yaw;
+  site.position.set(OFFICE.x, FLOOR_Y, OFFICE.z);
+  site.rotation.y = OFFICE.yaw;
   site.updateMatrixWorld(true);
   const frustums: THREE.Frustum[] = [];
   const area: Rect = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
@@ -353,11 +347,11 @@ function viewProbe(): [THREE.Frustum[], Rect] {
     area.maxZ = Math.max(area.maxZ, p.z);
   };
   for (const preset of [LANDSCAPE, PORTRAIT]) {
-    const hfov = THREE.MathUtils.degToRad(preset.hfov + 14);
+    const hfov = THREE.MathUtils.degToRad(preset.camera.hfov + 14);
     const vfov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hfov / 2) / preset.probeAspect));
     const probe = new THREE.PerspectiveCamera(Math.min(vfov, 100), preset.probeAspect, 0.5, 3000);
-    probe.position.copy(site.localToWorld(preset.pos.clone()));
-    probe.lookAt(site.localToWorld(preset.look.clone()));
+    probe.position.copy(site.localToWorld(new THREE.Vector3().copy(preset.camera.position)));
+    probe.lookAt(site.localToWorld(new THREE.Vector3().copy(preset.camera.look)));
     probe.updateMatrixWorld(true);
     frustums.push(new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(probe.projectionMatrix, probe.matrixWorldInverse)));
     grow(probe.position);

@@ -1,16 +1,22 @@
-// Escritório da vitrine: sala com parede de vidro (virada para −Z, o leste: a Esplanada), mesa com dois
-// monitores, cadeira, estante, planta e luminária. Coordenadas locais: chão em y = 0, centro da sala na origem.
+// Escritório do Josué (jogo e vitrine): sala com parede de vidro (virada para −Z, o leste: a Esplanada), mesa
+// com monitor, telão, cadeira, estante, planta e luminária. Coordenadas locais da sala (ver geometry.ts): chão em
+// y = 0, centro da sala na origem.
 import * as THREE from 'three';
-import { StatsPanel, type CodeScreen, type CommitScreen, type DeskClock } from './screens';
+import { CHAIR, DESK, KEYBOARD, ROOM, RUG_TOP, WINDOW_Z as WIN_Z } from './geometry';
 
-export const ROOM = { w: 9, d: 6.4, h: 3.2 };
-const WIN_Z = -ROOM.d / 2;
+/** Uma tela da sala: só a textura (quem desenha nela fica de fora: a vitrine tem as suas, ver src/vitrine/screens). */
+export interface OfficeScreen {
+  readonly texture: THREE.Texture;
+}
 
-/** Onde ficam a mesa, o teclado e a cadeira (o personagem senta de frente para a janela). */
-export const DESK = { x: 1.5, z: -1.95, top: 0.76, w: 1.7, d: 0.8 };
-export const RUG_TOP = 0.01;
-export const CHAIR = { x: DESK.x, z: -1.05, seat: 0.5, width: 0.6, depth: 0.55 };
-export const KEYBOARD = { x: DESK.x, y: DESK.top + 0.02, z: DESK.z + 0.24 };
+/** As telas da sala: editor no monitor, commits no telão, painel do GitHub na parede e relógio de mesa. */
+export interface OfficeScreens {
+  code: OfficeScreen;
+  commits: OfficeScreen;
+  /** O painel da parede guarda a proporção da textura (largura e altura em pixels). */
+  stats: OfficeScreen & { readonly width: number; readonly height: number };
+  clock: OfficeScreen;
+}
 
 export interface Office {
   root: THREE.Group;
@@ -21,9 +27,9 @@ export interface Office {
   ceilingPanels: THREE.MeshStandardMaterial;
 }
 
-export function buildOffice(code: CodeScreen, commits: CommitScreen, stats: StatsPanel, clock: DeskClock): Office {
+export function buildOffice({ code, commits, stats, clock }: OfficeScreens): Office {
   const root = new THREE.Group();
-  root.name = 'escritorio-vitrine';
+  root.name = 'escritorio';
   const std = (color: number, roughness = 0.8, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const mats = {
     floor: woodFloor(),
@@ -189,7 +195,7 @@ export function buildOffice(code: CodeScreen, commits: CommitScreen, stats: Stat
 
   // Painel do GitHub na parede da direita, acima do telão (o "</>" neon que ficava aqui virou o cabeçalho dele).
   const panelW = 1.4;
-  const panelH = (panelW * StatsPanel.HEIGHT) / StatsPanel.WIDTH;
+  const panelH = (panelW * stats.height) / stats.width;
   box(0.04, panelH + 0.06, panelW + 0.06, mats.black, w / 2 - 0.02, 2.3, -2.4);
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(panelW, panelH), new THREE.MeshBasicMaterial({ map: stats.texture, toneMapped: false }));
   panel.position.set(w / 2 - 0.045, 2.3, -2.4);
