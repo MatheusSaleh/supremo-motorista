@@ -14,11 +14,11 @@ import { Assets } from '../core/Assets';
 import { Environment, type WeatherOverride } from '../env/Environment';
 import { Rain } from '../env/Rain';
 import { loadCharacterAsset, type CharacterAsset } from '../player/CharacterAsset';
-import { ShowcaseCharacter, type Reaction } from './character';
+import { OfficeCharacter, deskGrips, type Reaction } from '../world/office/character';
 import { createShowcaseCity } from './city';
 import type { Rect } from '../world/city/builder';
-import { buildOffice, CHAIR, DESK, KEYBOARD, LANDSCAPE_CAMERA, OFFICE, officeFloorY, PORTRAIT_CAMERA, ROOM, type Office, type OfficeCamera } from '../world/office';
-import { CodeScreen, CommitScreen, DeskClock, StatsPanel, type Commit, type GithubActivity } from './screens';
+import { buildOffice, CHAIR, CHAIR_SIDE, LANDSCAPE_CAMERA, OFFICE, officeFloorY, PORTRAIT_CAMERA, ROOM, type Office, type OfficeCamera } from '../world/office';
+import { CodeScreen, CommitScreen, DeskClock, StatsPanel, type Commit, type GithubActivity } from '../world/office/screens';
 import { ShowcaseSky } from './sky';
 
 /**
@@ -54,7 +54,7 @@ export class Showcase {
   private readonly clock = new DeskClock();
   private sky!: ShowcaseSky;
   private office!: Office;
-  private character: ShowcaseCharacter | null = null;
+  private character: OfficeCharacter | null = null;
   /** Pedido feito com a cena pausada (fora da tela) ou no meio de outro: acontece assim que der. */
   private pending: Reaction | 'arrive' | null = null;
   /** ?intro (o portfólio embute assim): Josué começa fora da sala e entra quando a página pede ('arrive'). */
@@ -63,7 +63,7 @@ export class Showcase {
   private awayTime = 0;
   private resumeDelay = 0;
   private readonly room = new THREE.Group();
-  private readonly grips = { left: new THREE.Object3D(), right: new THREE.Object3D(), poleLeft: new THREE.Object3D(), poleRight: new THREE.Object3D() };
+  private readonly grips = deskGrips();
   private readonly rainCenter = new THREE.Vector3();
   private readonly camBase = new THREE.Vector3();
   private readonly lookAt = new THREE.Vector3();
@@ -168,22 +168,9 @@ export class Showcase {
   private seat(asset: CharacterAsset): void {
     // Para comemorar, fica de pé ao lado da cadeira (do lado da câmera), longe da mesa.
     // Entra pela esquerda da sala, junto à janela (fora do quadro nos dois enquadramentos), até o lado da cadeira.
-    const character = new ShowcaseCharacter(
-      asset,
-      config,
-      CHAIR,
-      { x: CHAIR.x - 0.72, z: CHAIR.z - 0.10 },
-      { x: -3.9, z: -1.7 },
-      this.intro,
-    );
+    const character = new OfficeCharacter(asset, config, CHAIR, CHAIR_SIDE, { x: -3.9, z: -1.7 }, this.intro);
     this.character = character;
     this.room.add(character.root);
-
-    // Pontas dos dedos sobre as teclas; cotovelos para fora e para baixo, atrás delas.
-    this.grips.left.userData.base = new THREE.Vector3(KEYBOARD.x - 0.105, KEYBOARD.y + 0.011, KEYBOARD.z);
-    this.grips.right.userData.base = new THREE.Vector3(KEYBOARD.x + 0.105, KEYBOARD.y + 0.011, KEYBOARD.z);
-    this.grips.poleLeft.position.set(KEYBOARD.x - 0.55, DESK.top - 0.2, CHAIR.z + 0.15);
-    this.grips.poleRight.position.set(KEYBOARD.x + 0.55, DESK.top - 0.2, CHAIR.z + 0.15);
     this.room.add(this.grips.left, this.grips.right, this.grips.poleLeft, this.grips.poleRight);
   }
 

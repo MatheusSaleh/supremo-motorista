@@ -100,6 +100,7 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
     doors,
     lifts: officeAccess.lifts,
     indoorAt: officeAccess.indoorAt,
+    office: officeAccess.office,
     root: b.root,
     spawn: home.spawn,
     spawnYaw: home.spawnYaw,

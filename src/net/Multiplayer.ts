@@ -237,6 +237,14 @@ export class Multiplayer {
     return out;
   }
 
+  /** Posições dos outros jogadores que estão a pé (reações de NPCs, como o Josué do escritório). */
+  walkers(out: THREE.Vector3Like[]): void {
+    for (const r of this.remotes.values()) {
+      const p = r.walkerPosition;
+      if (p) out.push(p);
+    }
+  }
+
   dispose(): void {
     this.client.dispose();
     this.clear();

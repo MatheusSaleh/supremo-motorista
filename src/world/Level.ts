@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { RoadSegment } from './city/builder';
 import type { StringKey } from '../core/i18n';
+import type { OfficeSite } from './office/live';
 
 export interface Landmark {
   name: string;
@@ -103,6 +104,8 @@ export interface Level {
   lifts?: LevelLift[];
   /** Pontos cobertos do mapa contínuo (torre do escritório): a câmera se aproxima como num interior. */
   indoorAt?: (p: THREE.Vector3Like) => boolean;
+  /** Escritório do Josué (torre): sala, telas e tripé, para o Game pôr o Josué programando (OfficeLive). */
+  office?: OfficeSite;
   /** Altura do chão em (x, z) (relevo); sem ela, o chão é plano em y = 0. */
   heightAt?: (x: number, z: number) => number;
   /** Eixos das ruas dirigíveis (a IA navega por elas); sem eles, a IA vai direto ao alvo. */

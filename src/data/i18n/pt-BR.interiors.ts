@@ -34,5 +34,7 @@ export const interiorsPtBR = {
   'office.sign.lift': 'ELEVADOR',
   'office.sign.floor': '11º ANDAR',
   'office.sign.upstairs': 'ESCRITÓRIO ↑ ESCADA',
-  'office.screen.commits': 'Codando agora',
+  // Escritório ao vivo (issue #8): tripé na posição da câmera da vitrine e placa na porta da sala.
+  'office.live.badge': 'AO VIVO',
+  'office.live.door': 'Você aparece ao vivo em',
 } as const;

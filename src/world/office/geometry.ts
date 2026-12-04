@@ -39,6 +39,8 @@ export const RUG_TOP = 0.01;
 export const CHAIR = { x: DESK.x, z: -1.05, seat: 0.5, width: 0.6, depth: 0.55 } as const;
 export const KEYBOARD = { x: DESK.x, y: DESK.top + 0.02, z: DESK.z + 0.24 } as const;
 export type Chair = typeof CHAIR;
+/** Onde o personagem fica de pé ao lado da cadeira (para levantar e comemorar, e onde a entrada termina). */
+export const CHAIR_SIDE = { x: CHAIR.x - 0.72, z: CHAIR.z - 0.1 } as const;
 
 /** Altura do chão em (x, z) do mundo. */
 export type HeightAt = (x: number, z: number) => number;

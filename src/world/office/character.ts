@@ -1,18 +1,19 @@
-// O Josué da vitrine:
+// O Josué do escritório, sentado à mesa (vitrine e jogo; no jogo é o NPC da sala, ver live.ts):
 //  - entrada (só quando o portfólio pede, com ?intro): começa fora da sala, entra caminhando, vai até a mesa,
 //    gira e senta para trabalhar;
 //  - sentado digitando: pose "Sitting" + IK das mãos no teclado;
-//  - nos links de contato, vira por cima do ombro e acena sentado; nas conquistas, levanta e comemora.
+//  - nos links de contato (vitrine) ou quando alguém chega perto (jogo), vira por cima do ombro e acena sentado;
+//    nas conquistas (vitrine), levanta e comemora.
 //
 // Os clips do executivo.glb são poses paradas ou loops curtos (Sitting e Jump não têm movimento): levantar e
 // sentar são uma mistura entre as poses, com o corpo subindo, girando e saindo de lado da cadeira ao mesmo tempo.
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { fitDeskPose, keyboardContact } from '../world/office/desk-pose';
-import type { Chair } from '../world/office/geometry';
-import type { Config } from '../config';
-import type { CharacterAsset } from '../player/CharacterAsset';
-import { TwoBoneIK } from '../player/TwoBoneIK';
+import { fitDeskPose, keyboardContact } from './desk-pose';
+import { type Chair, CHAIR, DESK, KEYBOARD } from './geometry';
+import type { Config } from '../../config';
+import type { CharacterAsset } from '../../player/CharacterAsset';
+import { TwoBoneIK } from '../../player/TwoBoneIK';
 
 export type Reaction = 'wave' | 'cheer';
 
@@ -22,6 +23,19 @@ export interface Grips {
   right: THREE.Object3D;
   poleLeft: THREE.Object3D;
   poleRight: THREE.Object3D;
+}
+
+/**
+ * Alvos da IK para a mesa (coordenadas da sala): pontas dos dedos sobre as teclas; cotovelos para fora e para
+ * baixo, atrás delas. Quem chama põe os quatro na sala, junto com o personagem.
+ */
+export function deskGrips(): Grips {
+  const grips = { left: new THREE.Object3D(), right: new THREE.Object3D(), poleLeft: new THREE.Object3D(), poleRight: new THREE.Object3D() };
+  grips.left.userData.base = new THREE.Vector3(KEYBOARD.x - 0.105, KEYBOARD.y + 0.011, KEYBOARD.z);
+  grips.right.userData.base = new THREE.Vector3(KEYBOARD.x + 0.105, KEYBOARD.y + 0.011, KEYBOARD.z);
+  grips.poleLeft.position.set(KEYBOARD.x - 0.55, DESK.top - 0.2, CHAIR.z + 0.15);
+  grips.poleRight.position.set(KEYBOARD.x + 0.55, DESK.top - 0.2, CHAIR.z + 0.15);
+  return grips;
 }
 
 /** Segundos para levantar (ou sentar) e para cada reação, de pé. */
@@ -51,7 +65,7 @@ const smooth = (x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export class ShowcaseCharacter {
+export class OfficeCharacter {
   readonly root = new THREE.Group();
   private readonly mixer: THREE.AnimationMixer;
   private readonly actions: Partial<Record<Clip, THREE.AnimationAction>> = {};
