@@ -5,6 +5,11 @@
 // Acesso: térreo sobre pilotis com portaria de vidro → elevador (fade, mas na própria torre) → saguão um andar
 // abaixo da sala → escada → porta do fundo da sala (BACK_DOOR).
 //
+// Ao vivo (issue #8): as telas são as mesmas da vitrine (src/world/office/screens), o tripé com a luz "AO VIVO"
+// fica na posição da câmera paisagem (LANDSCAPE_CAMERA), com um cone discreto no chão marcando o que ela enquadra,
+// e a porta avisa que quem entra aparece no portfólio. O Josué sentado à mesa entra depois, no Game (precisa do
+// modelo do personagem): ver src/world/office/live.ts.
+//
 // Tudo é montado num grupo girado como a sala (OFFICE.yaw), em coordenadas locais à sala: centro da sala na
 // origem, janela em −Z, y a partir do chão sob o centro da sala. O grupo não segue o relevo vértice a vértice
 // (noDrape): sobe inteiro para heightAt(OFFICE.x, OFFICE.z), o mesmo piso que officeFloorY usa, e os pilotis e
@@ -12,7 +17,8 @@
 import * as THREE from 'three';
 import { t } from '../../core/i18n';
 import type { LevelLift } from '../Level';
-import { buildOffice, DESK, CHAIR, OFFICE, ROOM, WINDOW_Z, roomToWorld, worldToRoom, type OfficeScreens } from '../office';
+import { BACK_DOOR, buildOffice, DESK, CHAIR, LANDSCAPE_CAMERA, OFFICE, ROOM, WINDOW_Z, roomToWorld, worldToRoom, type OfficeSite } from '../office';
+import { CodeScreen, CommitScreen, DeskClock, StatsPanel } from '../office/screens';
 import { canvasTexture, createGlassFacadeTexture } from './materials';
 import type { CityBuilder, Rect } from './builder';
 
@@ -38,12 +44,14 @@ const STAIR = { steps: 20, rise: 3.4 / 20, tread: 0.28, bottomX: 3.0, z0: CORE.m
 const STAIR_TOP_X = STAIR.bottomX - STAIR.tread * (STAIR.steps - 1); // −2,32: o último degrau já é o patamar
 /** Portaria de vidro no térreo. */
 const LOBBY_GROUND = { minX: -3.2, maxX: 3.2, minZ: 4.4, maxZ: 9.2, h: 3 };
+/** Onde a câmera da sala aparece (o portfólio). */
+const LIVE_HOST = 'matheussaleh.com.br';
 /** Distância (m) além da qual móveis, escada e saguão somem (fica só a casca). */
 const DETAIL = 80;
 
 export interface OfficeTower {
   /** Sobe a torre para o relevo e devolve os elevadores e o teste de "dentro" em coordenadas de mundo. */
-  place(heightAt: (x: number, z: number) => number): { lifts: LevelLift[]; indoorAt: (p: THREE.Vector3Like) => boolean };
+  place(heightAt: (x: number, z: number) => number): { lifts: LevelLift[]; indoorAt: (p: THREE.Vector3Like) => boolean; office: OfficeSite };
 }
 
 export function buildEscritorio(b: CityBuilder): OfficeTower {
@@ -177,7 +185,14 @@ export function buildEscritorio(b: CityBuilder): OfficeTower {
   box(STAIR_TOP_X - CORE.minX, 0.05, 0.08, mats.rail, (STAIR_TOP_X + CORE.minX) / 2, F + 1.02, STAIR.z1 + 0.03, { detail: true, solid: false });
 
   // --- A sala (a mesma da vitrine), com porta no fundo ---------------------------------------------------
-  const office = buildOffice(gameScreens(), { door: true });
+  // Telas vivas da vitrine: o editor digitando (as mãos do NPC seguem), o log do build no telão, o painel do GitHub
+  // sem dados (traços) e o relógio com a hora do jogo. O Game as atualiza só com a câmera por perto (OfficeLive).
+  const screens = { code: new CodeScreen(), commits: new CommitScreen(), stats: new StatsPanel(), clock: new DeskClock() };
+  screens.clock.set('--:--', null, false);
+  const office = buildOffice(
+    { code: screens.code, commits: screens.commits, stats: { texture: screens.stats.texture, width: StatsPanel.WIDTH, height: StatsPanel.HEIGHT }, clock: screens.clock },
+    { door: true },
+  );
   office.root.position.y = F;
   g.add(office.root);
   // Luz pontual na cena da cidade inteira sairia cara (cada uma pesa em todo pixel): a sala fica com o sol, o céu
@@ -213,6 +228,7 @@ export function buildEscritorio(b: CityBuilder): OfficeTower {
   blocker(0.5, 1.6, 0.4, DESK.x + 2.1, 0.8, DESK.z - 0.05, r, -0.9); // telão no pedestal
   blocker(0.5, 1.2, 0.5, -ROOM.w / 2 + 0.55, 0.6, WINDOW_Z + 0.55, r); // plantas
   blocker(0.45, 1, 0.45, ROOM.w / 2 - 0.5, 0.5, WINDOW_Z + 0.5, r);
+  const tally = liveCamera(r);
 
   // Nada nasce em cima (árvores, postes): retângulo alinhado aos eixos que envolve a torre girada e o calçamento.
   // Ele cai dentro do gramado central, que já está ocupado: árvores e lotes (e o sorteio deles) não mudam, e a
@@ -246,9 +262,134 @@ export function buildEscritorio(b: CityBuilder): OfficeTower {
         // Portaria.
         return y > -1 && y < pgY + pg.h && l.x > pg.minX && l.x < pg.maxX && l.z > pg.minZ && l.z < pg.maxZ;
       };
-      return { lifts, indoorAt };
+      return { lifts, indoorAt, office: { room: office.root, code: screens.code, commits: screens.commits, clock: screens.clock, tally } };
     },
   };
+
+  /**
+   * Tripé com a câmera "ao vivo" na posição e na mira da câmera paisagem da vitrine (o que ela filma é o que vai
+   * para matheussaleh.com.br), um cone discreto no chão marcando o enquadramento e a placa na porta. Devolve o
+   * material da luz vermelha, que o jogo faz pulsar.
+   */
+  function liveCamera(room: THREE.Object3D): THREE.MeshStandardMaterial {
+    const cam = LANDSCAPE_CAMERA;
+    const { x: cx, y: cy, z: cz } = cam.position;
+    const dir = new THREE.Vector3(cam.look.x - cx, cam.look.y - cy, cam.look.z - cz);
+    const yaw = Math.atan2(dir.x, dir.z);
+    const pitch = Math.atan2(-dir.y, Math.hypot(dir.x, dir.z));
+    const dark = std(0x16181d, 0.45, { metalness: 0.5 });
+    const detail = (o: THREE.Mesh) => {
+      o.userData.noCollision = true;
+      o.userData.cullDistance = DETAIL;
+      o.castShadow = true;
+      room.add(o);
+      return o;
+    };
+    const rod = (from: THREE.Vector3, to: THREE.Vector3, radius: number) => {
+      const len = from.distanceTo(to);
+      const m = detail(new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 8), dark));
+      m.position.copy(from).add(to).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+      return m;
+    };
+
+    // Pernas abertas a partir da cabeça do tripé, coluna central e a câmera na altura e na mira da vitrine.
+    const head = new THREE.Vector3(cx, cy - 0.16, cz);
+    for (let i = 0; i < 3; i++) {
+      const a = yaw + Math.PI + (i - 1) * ((Math.PI * 2) / 3);
+      rod(head, new THREE.Vector3(cx + Math.sin(a) * 0.42, 0, cz + Math.cos(a) * 0.42), 0.014);
+    }
+    rod(new THREE.Vector3(cx, cy - 0.5, cz), new THREE.Vector3(cx, cy - 0.06, cz), 0.018);
+    const body = new THREE.Group();
+    body.position.set(cx, cy, cz);
+    body.rotation.set(pitch, yaw, 0, 'YXZ');
+    room.add(body);
+    const part = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
+      const m = detail(new THREE.Mesh(geo, mat));
+      m.removeFromParent();
+      m.position.set(x, y, z);
+      body.add(m);
+      return m;
+    };
+    part(new THREE.BoxGeometry(0.13, 0.12, 0.22), dark, 0, 0, -0.02);
+    part(new THREE.CylinderGeometry(0.042, 0.048, 0.12, 16), dark, 0, 0, 0.15).rotation.x = Math.PI / 2;
+    part(new THREE.CircleGeometry(0.036, 16), std(0x0a1a2a, 0.1, { metalness: 0.8 }), 0, 0, 0.211);
+    const tally = new THREE.MeshStandardMaterial({ color: 0xff2020, emissive: 0xff1010, emissiveIntensity: 2 });
+    part(new THREE.SphereGeometry(0.014, 10, 8), tally, 0, 0.068, 0.07).userData.noBatch = true;
+    // Etiqueta "● AO VIVO" atrás da câmera, virada para quem entra pela porta (a câmera olha para a janela).
+    const badge = canvasTexture(256, 64, (ctx) => {
+      ctx.fillStyle = '#b3121b';
+      ctx.fillRect(0, 0, 256, 64);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(34, 32, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = 'bold 38px system-ui, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(t('office.live.badge'), 58, 34, 190);
+    });
+    part(new THREE.PlaneGeometry(0.13, 0.0325), new THREE.MeshBasicMaterial({ map: badge, toneMapped: false }), 0, 0.02, -0.132).rotation.y = Math.PI;
+    blocker(0.7, 1.8, 0.7, cx, 0.9, cz, room, yaw);
+
+    // Cone no chão: o leque de visão horizontal da câmera, recortado nas paredes da sala.
+    const half = THREE.MathUtils.degToRad(cam.hfov / 2);
+    const lim = { x: ROOM.w / 2 - 0.05, z: ROOM.d / 2 - 0.05 };
+    const fan: THREE.Vector2[] = [new THREE.Vector2(cx, cz)];
+    for (let i = 0; i <= 24; i++) {
+      const a = yaw - half + (2 * half * i) / 24;
+      const sx = Math.sin(a);
+      const sz = Math.cos(a);
+      let d = Infinity;
+      if (sx) d = Math.min(d, ((sx > 0 ? lim.x : -lim.x) - cx) / sx);
+      if (sz) d = Math.min(d, ((sz > 0 ? lim.z : -lim.z) - cz) / sz);
+      fan.push(new THREE.Vector2(cx + sx * d, cz + sz * d));
+    }
+    // A forma fica no plano XY: x = x da sala, y = −z (girada de −90° em X, y vira −z e cai no chão).
+    const cone = new THREE.Mesh(
+      new THREE.ShapeGeometry(new THREE.Shape(fan.map((p) => new THREE.Vector2(p.x, -p.y)))),
+      new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.07, depthWrite: false }),
+    );
+    cone.rotation.x = -Math.PI / 2;
+    cone.position.y = 0.02;
+    cone.userData.noCollision = true;
+    cone.userData.cameraIgnore = true;
+    cone.userData.cullDistance = DETAIL;
+    cone.renderOrder = 1;
+    room.add(cone);
+
+    // Placa sobre a porta, do lado da escada (quem chega lê antes de entrar).
+    const sign = canvasTexture(512, 256, (ctx) => {
+      ctx.fillStyle = '#1d2a33';
+      ctx.fillRect(0, 0, 512, 256);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      // "● AO VIVO" centrado: a bolinha e o texto medidos juntos.
+      ctx.fillStyle = '#ff4b4b';
+      ctx.font = 'bold 54px system-ui, sans-serif';
+      const badge = t('office.live.badge');
+      const tw = Math.min(380, ctx.measureText(badge).width);
+      const left = 256 - (tw + 48) / 2;
+      ctx.beginPath();
+      ctx.arc(left + 16, 64, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.textAlign = 'left';
+      ctx.fillText(badge, left + 48, 66, 380);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e6edf3';
+      ctx.font = '34px system-ui, sans-serif';
+      ctx.fillText(t('office.live.door'), 256, 146, 480);
+      ctx.fillStyle = '#43e6ed';
+      ctx.font = 'bold 40px system-ui, sans-serif';
+      ctx.fillText(LIVE_HOST, 256, 204, 480);
+    });
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7), new THREE.MeshStandardMaterial({ map: sign, roughness: 0.7, emissive: 0xffffff, emissiveMap: sign, emissiveIntensity: 0.25 }));
+    plate.position.set(BACK_DOOR.x, BACK_DOOR.height + 0.45, ROOM.d / 2 + 0.2 + 0.015);
+    plate.userData.noCollision = true;
+    plate.userData.noBatch = true;
+    plate.userData.cullDistance = DETAIL;
+    room.add(plate);
+    return tally;
+  }
 
   /** Porta de elevador (fechada) numa parede de fundo voltada para −Z, com o piso em `y`. */
   function elevatorDoor(y: number, wallZ: number): void {
@@ -285,67 +426,4 @@ function footprintRect(halfW: number, z0: number, z1: number, margin: number): R
       r.maxZ = Math.max(r.maxZ, w.z + margin);
     }
   return r;
-}
-
-/**
- * Telas da sala no jogo: imagens fixas (a vitrine desenha as dela ao vivo, com commits e relógio reais). O que
- * importa aqui é a sala ter a mesma cara de quem a vê no portfólio.
- */
-function gameScreens(): OfficeScreens {
-  const W = 512;
-  const H = 288;
-  const lines = ['const corrida = await radio.chamar();', 'if (corrida.passageiro.vip) {', '  turbo.ligar();', '}', 'motorista.dirigir(rota);', '// TODO: pagar o IPVA', 'export default Josue;'];
-  const colors = ['#9fd671', '#43e6ed', '#edbd9a', '#b545ff', '#e8d6a8'];
-  const code = canvasTexture(W, H, (ctx) => {
-    ctx.fillStyle = '#12151c';
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#1b2030';
-    ctx.fillRect(0, 0, 44, H);
-    ctx.font = '18px monospace';
-    lines.forEach((line, i) => {
-      ctx.fillStyle = '#4a5268';
-      ctx.fillText(String(i + 1), 12, 34 + i * 30);
-      ctx.fillStyle = colors[i % colors.length];
-      ctx.fillText(line, 56, 34 + i * 30);
-    });
-  });
-  const commits = canvasTexture(W, H, (ctx) => {
-    ctx.fillStyle = '#0d1117';
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#43e6ed';
-    ctx.font = 'bold 26px system-ui, sans-serif';
-    ctx.fillText(t('office.screen.commits'), 20, 42);
-    ctx.font = '19px monospace';
-    ['feat: torre do escritório', 'fix: elevador sem música', 'chore: café', 'feat: vista da Esplanada'].forEach((c, i) => {
-      ctx.fillStyle = '#9fd671';
-      ctx.fillText('●', 20, 92 + i * 46);
-      ctx.fillStyle = '#e6edf3';
-      ctx.fillText(c, 48, 92 + i * 46);
-    });
-  });
-  const sw = 512;
-  const sh = 320;
-  const stats = canvasTexture(sw, sh, (ctx) => {
-    ctx.fillStyle = '#0d1117';
-    ctx.fillRect(0, 0, sw, sh);
-    ctx.fillStyle = '#43e6ed';
-    ctx.font = 'bold 34px monospace';
-    ctx.fillText('</>', 20, 52);
-    for (let c = 0; c < 26; c++)
-      for (let r = 0; r < 7; r++) {
-        const v = Math.abs(Math.sin(c * 12.9898 + r * 78.233) * 43758.5453) % 1;
-        ctx.fillStyle = v > 0.8 ? '#39d353' : v > 0.55 ? '#26a641' : v > 0.3 ? '#006d32' : '#161b22';
-        ctx.fillRect(20 + c * 18, 110 + r * 18, 14, 14);
-      }
-  });
-  const clock = canvasTexture(256, 128, (ctx) => {
-    ctx.fillStyle = '#05070a';
-    ctx.fillRect(0, 0, 256, 128);
-    ctx.fillStyle = '#ffb347';
-    ctx.font = 'bold 64px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('09:30', 128, 84);
-  });
-  for (const tex of [code, commits, stats, clock]) tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-  return { code: { texture: code }, commits: { texture: commits }, stats: { texture: stats, width: sw, height: sh }, clock: { texture: clock } };
 }

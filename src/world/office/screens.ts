@@ -1,5 +1,6 @@
-// Telas da vitrine desenhadas em canvas: o editor em que o personagem "digita" e o relógio de mesa
-// com a hora e a temperatura reais de Brasília.
+// Telas do escritório desenhadas em canvas (vitrine e jogo): o editor em que o personagem "digita", o telão dos
+// commits, o painel do GitHub e o relógio de mesa com a hora e a temperatura reais de Brasília. Commits e painel
+// só ganham dados na vitrine (o portfólio manda); no jogo ficam no log do build e nos traços.
 import * as THREE from 'three';
 
 const SNIPPETS: string[][] = [

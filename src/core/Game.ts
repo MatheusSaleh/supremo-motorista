@@ -40,6 +40,7 @@ import { Pedestrians, type CarThreat } from '../ambient/Pedestrians';
 import { SeatedDriver } from '../player/SeatedDriver';
 import { World } from '../world/World';
 import { InteriorManager, type ActivePortal } from '../world/interiors/InteriorManager';
+import { OfficeLive } from '../world/office/live';
 import { createCity } from '../world/city';
 import { levelFromGLTF, type GarageSlot, type Level } from '../world/Level';
 import { createTestArena } from '../world/testArena';
@@ -96,6 +97,9 @@ export class Game {
   readonly pedestrians: Pedestrians | null;
   /** Interiores de bolso (docs/PLANO-INTERIORES.md): portas, elevadores e a cena de dentro dos prédios. */
   readonly interiors: InteriorManager;
+  /** Escritório do Josué (torre): o Josué programando, as telas e o tripé "AO VIVO" (issue #8). */
+  private readonly office: OfficeLive | null;
+  private readonly officeWalkers: THREE.Vector3Like[] = [];
   private readonly trafficObstacles: TrafficObstacle[] = [];
   private readonly pedThreats: CarThreat[] = [];
   private territory: Territory | null = null;
@@ -296,6 +300,7 @@ export class Game {
     this.traffic = this.roadGraph ? new AmbientTraffic(this.physics, this.world.scene, this.roadGraph, heightAt) : null;
     this.pedestrians = this.roadGraph ? new Pedestrians(this.world.scene, this.roadGraph, this.physics, heightAt, level.water, level.busStops ?? []) : null;
     this.env = new Environment(this.settings.realWorld);
+    this.office = level.office ? new OfficeLive(level.office, character, cfg, this.world.scene) : null;
     this.atmosphere = new Atmosphere(this.world, audio);
     this.atmosphere.attachCar(this.car, this.allCars);
     // Reflexos só nos carros (ambiente pré-filtrado gerado uma vez; o resto da cena não paga nada).
@@ -701,6 +706,7 @@ export class Game {
     }
 
     this.updatePedestrians(dt, driving);
+    this.updateOffice(dt, driving);
     this.updateRides(dt, driving, carEvents);
 
     // 4) Câmera
@@ -1373,6 +1379,19 @@ export class Game {
     if (driving) add(this.car.position, this.car.body.linvel());
     for (const c of this.pursuers.active) add(c.position, c.body.linvel());
     this.pedestrians.update(dt, this.cityFocus, this.camera, th);
+  }
+
+  /** Escritório: quem está a pé na cidade (eu e os remotos) pode ganhar o aceno do Josué sentado. */
+  private updateOffice(dt: number, driving: boolean): void {
+    if (!this.office) return;
+    const w = this.officeWalkers;
+    w.length = 0;
+    if (!driving && !this.interiors.inside && !this.interiors.busy) w.push(this.localPlayer.position);
+    this.net.walkers(w);
+    this.office.update(dt, this.camera.position, w, () => {
+      const s = this.env.snapshot();
+      return { clock: s.clock, temperature: s.live ? s.weather.temperature : null, raining: s.weather.rain > 0 };
+    });
   }
 
   groundAt(x: number, z: number): number {

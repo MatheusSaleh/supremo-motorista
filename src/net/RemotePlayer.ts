@@ -91,6 +91,11 @@ export class RemotePlayer {
     return { x: this.pos.x, z: this.pos.z, yaw: Math.atan2(f.x, f.z), color: REMOTE_COLOR };
   }
 
+  /** Pés do jogador quando está a pé e à vista (null dirigindo ou antes do primeiro estado). */
+  get walkerPosition(): THREE.Vector3 | null {
+    return this.hasPose && this.visible && this.onFoot ? this.pos : null;
+  }
+
   /** Por frame: calcula a pose no instante `now − interpDelay` e posiciona tudo. */
   update(now: number, dt: number, camera: THREE.Camera): void {
     const s = this.buffer.sample(now - this.cfg.multiplayer.interpDelay, this.pos, this.rot, this.cfg.multiplayer.maxExtrapolation, (st) => (st.flags & FLAG.ON_FOOT) === 0);

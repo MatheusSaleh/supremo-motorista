@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { BACK_DOOR, CHAIR, DESK, KEYBOARD, ROOM, RUG_TOP, WINDOW_Z as WIN_Z } from './geometry';
 
-/** Uma tela da sala: só a textura (quem desenha nela fica de fora: a vitrine tem as suas, ver src/vitrine/screens). */
+/** Uma tela da sala: só a textura (quem desenha nela fica de fora: ver screens.ts). */
 export interface OfficeScreen {
   readonly texture: THREE.Texture;
 }
