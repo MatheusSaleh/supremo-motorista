@@ -1,5 +1,5 @@
 // Outro jogador do multiplayer: o carro dele (visual + corpo cinemático, para o nosso carro bater nele)
-// ou, a pé, um marcador simples; e o apelido flutuando em cima.
+// ou, a pé, um avatar animado com o mesmo esqueleto do Josué e outra roupa; e o apelido em cima.
 //
 // Os estados chegam ~20x por segundo com atraso variável. O carro é desenhado um pouco no passado
 // (interpDelay) e interpolado entre os dois estados em volta desse instante: o movimento fica liso
@@ -9,6 +9,10 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import type { Config } from '../config';
 import { COLLISION } from '../core/collisionGroups';
 import { FLEET, vehicleParams, type VehicleDef } from '../data/vehicles';
+import { Avatar } from '../player/Avatar';
+import type { CharacterAsset } from '../player/CharacterAsset';
+import { createPlayerState, moveStateFromSpeed, type PlayerState as WalkerState } from '../player/PlayerState';
+import { lookForPlayer } from '../player/outfit';
 import { WHEEL_Y } from '../vehicle/Car';
 import { createCarModelFromAsset, type CarAsset, type CarModel } from '../vehicle/CarVisual';
 import { FLAG, type PlayerState } from './protocol';
@@ -16,11 +20,18 @@ import { SnapshotBuffer, TELEPORT_DISTANCE } from './SnapshotBuffer';
 
 export const REMOTE_COLOR = '#4fd1ff';
 
+/** Cor de destaque estável deste jogador (apelido, minimapa); a roupa do avatar usa a mesma paleta. */
+export function colorForPlayer(id: number): string {
+  return lookForPlayer(id).color;
+}
+
 /** Apelido some de longe. */
 const NAME_DISTANCE = 300;
 
 export interface RemoteAssets {
   carAsset(def: VehicleDef): CarAsset | null;
+  /** Personagem já carregado para o jogador local: o avatar remoto clona o esqueleto, sem baixar nada. */
+  character: CharacterAsset | null;
   environment: THREE.Texture | null;
   /** Lanternas/faróis acendem à noite (env/Atmosphere). */
   addLights(root: THREE.Object3D): void;
@@ -37,7 +48,10 @@ export class RemotePlayer {
   private wheelY = 0;
   private wheelRadius = 0.35;
   private wheelSpin = 0;
-  private readonly pedestrian: THREE.Mesh;
+  private readonly pedestrian: Avatar;
+  /** Estado reutilizado a cada frame para alimentar o Avatar a pé. */
+  private readonly walker: WalkerState;
+  readonly color: string;
   private readonly tag: THREE.Sprite;
   private onFoot = false;
   private visible = false;
@@ -45,6 +59,7 @@ export class RemotePlayer {
   private readonly pos = new THREE.Vector3();
   private readonly rot = new THREE.Quaternion();
   private readonly tmpV = new THREE.Vector3();
+  private readonly walkerVel = { x: 0, y: 0, z: 0 };
   private readonly lastBodyPos = new THREE.Vector3();
   private current: PlayerState | null = null;
 
@@ -57,14 +72,12 @@ export class RemotePlayer {
     private readonly assets: RemoteAssets,
   ) {
     this.name = name;
-    this.pedestrian = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.3, 1.1, 4, 10),
-      new THREE.MeshStandardMaterial({ color: REMOTE_COLOR, roughness: 0.6 }),
-    );
-    this.pedestrian.castShadow = true;
-    this.pedestrian.visible = false;
-    scene.add(this.pedestrian);
-    this.tag = makeNameTag(name);
+    this.color = colorForPlayer(id);
+    this.walker = createPlayerState(String(id), name);
+    this.pedestrian = new Avatar(assets.character, cfg, lookForPlayer(id));
+    this.pedestrian.root.visible = false;
+    scene.add(this.pedestrian.root);
+    this.tag = makeNameTag(name, this.color);
     this.tag.visible = false;
     scene.add(this.tag);
   }
@@ -72,8 +85,9 @@ export class RemotePlayer {
   setName(name: string): void {
     if (name === this.name) return;
     this.name = name;
+    this.walker.name = name;
     const old = this.tag.material.map;
-    this.tag.material.map = makeNameTexture(name);
+    this.tag.material.map = makeNameTexture(name, this.color);
     this.tag.material.needsUpdate = true;
     old?.dispose();
   }
@@ -88,7 +102,7 @@ export class RemotePlayer {
   get actor(): { x: number; z: number; yaw: number; color: string } | null {
     if (!this.hasPose) return null;
     const f = this.tmpV.set(0, 0, 1).applyQuaternion(this.rot);
-    return { x: this.pos.x, z: this.pos.z, yaw: Math.atan2(f.x, f.z), color: REMOTE_COLOR };
+    return { x: this.pos.x, z: this.pos.z, yaw: Math.atan2(f.x, f.z), color: this.color };
   }
 
   /** Pés do jogador quando está a pé e à vista (null dirigindo ou antes do primeiro estado). */
@@ -106,7 +120,17 @@ export class RemotePlayer {
     this.setVisible(true);
 
     if (this.onFoot) {
-      this.pedestrian.position.set(this.pos.x, this.pos.y + 0.85, this.pos.z);
+      // Pose interpolada pelo SnapshotBuffer; a animação vem da velocidade recebida no estado.
+      const w = this.walker;
+      w.x = this.pos.x;
+      w.y = this.pos.y;
+      w.z = this.pos.z;
+      const f = this.tmpV.set(0, 0, 1).applyQuaternion(this.rot);
+      w.yaw = Math.atan2(f.x, f.z);
+      w.speed = Math.abs(s.speed);
+      const vel = this.buffer.velocity(this.walkerVel);
+      w.moveState = moveStateFromSpeed(w.speed, (s.flags & FLAG.AIRBORNE) !== 0, vel.y, this.cfg.player.walkSpeed, this.cfg.player.runSpeed);
+      this.pedestrian.update(dt, w);
     } else if (this.model) {
       const root = this.model.root;
       root.position.copy(this.pos);
@@ -173,9 +197,7 @@ export class RemotePlayer {
 
   dispose(): void {
     this.removeCar();
-    this.pedestrian.removeFromParent();
-    this.pedestrian.geometry.dispose();
-    (this.pedestrian.material as THREE.Material).dispose();
+    this.pedestrian.dispose();
     this.tag.removeFromParent();
     this.tag.material.map?.dispose();
     this.tag.material.dispose();
@@ -238,11 +260,11 @@ export class RemotePlayer {
 
   private applyVisibility(): void {
     if (this.model) this.model.root.visible = this.visible && !this.onFoot;
-    this.pedestrian.visible = this.visible && this.onFoot;
+    this.pedestrian.root.visible = this.visible && this.onFoot;
   }
 }
 
-function makeNameTexture(name: string): THREE.CanvasTexture {
+function makeNameTexture(name: string, color: string): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 128;
@@ -253,7 +275,7 @@ function makeNameTexture(name: string): THREE.CanvasTexture {
   ctx.beginPath();
   ctx.roundRect((512 - w) / 2, 16, w, 96, 30);
   ctx.fill();
-  ctx.fillStyle = REMOTE_COLOR;
+  ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(name, 256, 66, 480);
@@ -262,8 +284,8 @@ function makeNameTexture(name: string): THREE.CanvasTexture {
   return tex;
 }
 
-function makeNameTag(name: string): THREE.Sprite {
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeNameTexture(name), depthWrite: false, transparent: true }));
+function makeNameTag(name: string, color: string): THREE.Sprite {
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeNameTexture(name, color), depthWrite: false, transparent: true }));
   sprite.scale.set(2.8, 0.7, 1);
   sprite.renderOrder = 10;
   return sprite;

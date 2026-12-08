@@ -20,6 +20,30 @@ export const PASSENGER_LOOKS: readonly Look[] = [
   { suit: [1.3, 1.6, 1.3], skin: [0.85, 0.76, 0.68] }, // verde-oliva escuro
 ];
 
+/**
+ * Jogadores remotos (multiplayer e visitantes da vitrine): o mesmo esqueleto do Josué, mas o terno
+ * recolorido — ninguém é confundido com ele (terno original, quase preto). A pele não muda: quem o
+ * avatar representa é um jogador, não um personagem. `color` é o destaque (apelido, minimapa).
+ */
+export const REMOTE_LOOKS: readonly (Look & { color: string })[] = [
+  { suit: [1, 1, 1], skin: [1, 1, 1], fabric: 0x1f7fa8, color: '#4fd1ff' }, // ciano
+  { suit: [1, 1, 1], skin: [1, 1, 1], fabric: 0xb35c14, color: '#ff9f43' }, // laranja
+  { suit: [1, 1, 1], skin: [1, 1, 1], fabric: 0x2e7d32, color: '#5fd35f' }, // verde
+  { suit: [1, 1, 1], skin: [1, 1, 1], fabric: 0xa8326b, color: '#ff6fb3' }, // rosa
+  { suit: [1, 1, 1], skin: [1, 1, 1], fabric: 0x5e35b1, color: '#b388ff' }, // roxo
+  { suit: [1, 1, 1], skin: [1, 1, 1], fabric: 0xa8801a, color: '#ffd54f' }, // amarelo
+  { suit: [1, 1, 1], skin: [1, 1, 1], fabric: 0x8e2424, color: '#ff6f6f' }, // vermelho
+  { suit: [1, 1, 1], skin: [1, 1, 1], fabric: 0x24478e, color: '#6f9fff' }, // azul
+];
+
+/**
+ * Visual estável de um jogador, derivado só do id (o mesmo em todos os clientes, sem trafegar nada).
+ * Os ids da sala nascem em sequência, então vizinhos de sala caem em cores vizinhas — diferentes.
+ */
+export function lookForPlayer(id: number): Look & { color: string } {
+  return REMOTE_LOOKS[Math.abs(Math.floor(id)) % REMOTE_LOOKS.length];
+}
+
 const SUIT = 'Suit';
 const SKIN = 'maleBody';
 

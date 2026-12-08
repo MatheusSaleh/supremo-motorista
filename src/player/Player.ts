@@ -7,7 +7,7 @@ import type { Config } from '../config';
 import { COLLISION } from '../core/collisionGroups';
 import { damp, dampAngle, wrapAngle } from '../core/math';
 import type { Avatar } from './Avatar';
-import { createPlayerState, type PlayerState } from './PlayerState';
+import { createPlayerState, moveStateFromSpeed, type PlayerState } from './PlayerState';
 
 export interface MoveIntent {
   /** Direção desejada no plano XZ (mundo), comprimento 0..1. */
@@ -214,8 +214,6 @@ export class Player {
 
     const hSpeed = this.actualSpeed;
     this.state.speed = hSpeed;
-    if (!this.grounded) this.state.moveState = this.velocity.y > 0 ? 'jump' : 'fall';
-    else if (hSpeed < 0.3) this.state.moveState = 'idle';
-    else this.state.moveState = hSpeed > (p.walkSpeed + p.runSpeed) / 2 ? 'run' : 'walk';
+    this.state.moveState = moveStateFromSpeed(hSpeed, !this.grounded, this.velocity.y, p.walkSpeed, p.runSpeed);
   }
 }
