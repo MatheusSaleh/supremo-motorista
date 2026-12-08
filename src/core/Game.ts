@@ -319,6 +319,7 @@ export class Game {
           if (!remoteCars.has(def.id)) remoteCars.set(def.id, buildCarAsset(def.design, true));
           return remoteCars.get(def.id) ?? null;
         },
+        character,
         environment: env,
         addLights: (root) => this.atmosphere.addLightRoot(root),
         removeLights: (root) => this.atmosphere.removeLightRoot(root),
@@ -746,7 +747,8 @@ export class Game {
         (car.turboActive ? FLAG.TURBO : 0) |
         (this.input.isDown('KeyH') ? FLAG.HORN : 0);
     } else {
-      // Dentro de um prédio, os outros veem o Josué na porta (interior compartilhado só na fase I6).
+      // Dentro de um prédio, os outros veem o personagem parado na porta (interior compartilhado só na fase I6).
+      const inside = this.interiors.anchor !== null;
       const p = this.interiors.anchor ?? this.localPlayer.position;
       const q = this.localPlayer.avatar.root.quaternion;
       s.x = p.x;
@@ -756,9 +758,11 @@ export class Game {
       s.qy = q.y;
       s.qz = q.z;
       s.qw = q.w;
-      s.speed = 0;
+      // A velocidade e o "no ar" animam o avatar de quem recebe (parado/andando/correndo/pulando).
+      const walk = this.localPlayer.state;
+      s.speed = inside ? 0 : walk.speed;
       s.steer = 0;
-      s.flags = FLAG.ON_FOOT;
+      s.flags = FLAG.ON_FOOT | (!inside && (walk.moveState === 'jump' || walk.moveState === 'fall') ? FLAG.AIRBORNE : 0);
     }
     return s;
   }

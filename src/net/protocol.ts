@@ -5,7 +5,7 @@
 // segundo, vai em binário compacto. O servidor não interpreta o estado: só carimba o id de quem mandou
 // e repassa para a sala.
 
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 /** Jogadores por sala: um por garagem (src/world/city/layout.ts → GARAGES.count). */
 export const ROOM_SIZE = 8;
 /** Envios de estado por segundo (cada cliente). */
@@ -61,9 +61,11 @@ export const FLAG = {
   REVERSE: 1 << 2,
   HORN: 1 << 3,
   TURBO: 1 << 4,
+  /** A pé e no ar (pulando/caindo): o avatar remoto toca jump/fall em vez de andar no ar. */
+  AIRBORNE: 1 << 5,
 } as const;
 
-/** Estado de um jogador: o carro (dirigindo) ou o próprio Josué (a pé, só a posição vale). */
+/** Estado de um jogador: o carro (dirigindo) ou o personagem a pé (posição dos pés; `speed` horizontal anima o avatar). */
 export interface PlayerState {
   flags: number;
   /** Índice do carro em FLEET. */

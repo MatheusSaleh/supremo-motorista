@@ -13,7 +13,7 @@ navegador ── https ──> matheussaleh.com.br/jogo   (Vercel: o jogo, está
 - **A cidade não precisa ser sincronizada:** é gerada com semente fixa (`src/core/random.ts`), igual em
   todos os clientes. Clima, hora e feriados vêm das mesmas APIs reais.
 - **Cada cliente manda no próprio carro** (*client-authoritative*) e envia o estado 20× por segundo:
-  posição, rotação, velocidade, esterço e flags (freio, ré, turbo, buzina, a pé). São 26 bytes em binário.
+  posição, rotação, velocidade, esterço e flags (freio, ré, turbo, buzina, a pé, no ar). São 26 bytes em binário.
 - **O servidor não simula nada:** carimba o id de quem mandou e repassa para a sala (até 8 jogadores).
 - **Os carros remotos** (`src/net/RemotePlayer.ts`) são desenhados 100 ms no passado e interpolados
   entre os estados recebidos, o que deixa o movimento liso mesmo com a internet oscilando. Se os pacotes
@@ -25,8 +25,13 @@ navegador ── https ──> matheussaleh.com.br/jogo   (Vercel: o jogo, está
   imunidade e o começo de cada dia usam a garagem do jogador. Desligando o online, volta para a garagem 1.
 - **Colisão:** cada carro remoto tem um corpo cinemático no Rapier. O seu carro bate nele e sente o
   tranco do seu lado; o outro jogador sente do lado dele.
-- **A pé:** o outro jogador aparece como um marcador simples, com o apelido em cima (o avatar animado
-  fica para a próxima etapa).
+- **A pé:** o outro jogador é um avatar animado (`src/player/Avatar.ts`, o mesmo componente do jogador
+  local, sem física — a vitrine também pode usá-lo), interpolado pelo mesmo `SnapshotBuffer` dos carros.
+  Ele clona o esqueleto e os clips do personagem já carregado (nada de baixar outro modelo), com o terno
+  recolorido (`REMOTE_LOOKS` em `src/player/outfit.ts`): ninguém é confundido com o Josué, e a cor é
+  estável por jogador (derivada do id, igual em todos os clientes, também no apelido e no minimapa). A
+  animação (parado, andando, correndo, no ar) sai da velocidade recebida no estado e do bit `AIRBORNE`
+  de `FLAG`, com os mesmos limiares do jogador local (`moveStateFromSpeed` em `src/player/PlayerState.ts`).
 - **Servidor fora do ar:** o jogo segue no modo solo e tenta reconectar sozinho (2 s, 4 s, 8 s… até 30 s).
 
 ## Perseguidores compartilhados
@@ -59,7 +64,8 @@ Limitações conhecidas:
 | `src/net/protocol.ts` | Mensagens e formato binário (compartilhado com o servidor) |
 | `src/net/NetClient.ts` | WebSocket do navegador, reconexão |
 | `src/net/SnapshotBuffer.ts` | Fila de estados recebidos e interpolação (jogadores e perseguidores) |
-| `src/net/RemotePlayer.ts` | Carro/marcador remoto, corpo cinemático, apelido |
+| `src/net/RemotePlayer.ts` | Carro remoto, corpo cinemático, avatar a pé, apelido |
+| `src/player/Avatar.ts` + `outfit.ts` | Avatar animado reutilizável (sem Rapier) e a roupa por jogador |
 | `src/net/Multiplayer.ts` | Liga tudo ao `Game`; papel na sala (offline, anfitrião, réplica) e perseguição |
 | `src/factions/Pursuers.ts` | Perseguidores: IA com vários alvos (anfitrião) ou réplica |
 | `server/index.ts` | Servidor: salas, repasse, limites |

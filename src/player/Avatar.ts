@@ -1,5 +1,6 @@
-// Representação visual de um jogador (sem física, sem input).
-// Qualquer fonte de PlayerState (jogador, NPC, replay) só chama update(dt, state).
+// Representação visual de um jogador (sem física, sem input — não depende do Rapier).
+// Qualquer fonte de PlayerState (jogador local, jogador remoto do multiplayer, visitante da vitrine,
+// NPC, replay) só chama update(dt, state). Com `look`, o mesmo esqueleto ganha outra roupa.
 // Origem do grupo = pés do personagem.
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -7,6 +8,7 @@ import type { Config } from '../config';
 import type { CharacterAsset } from './CharacterAsset';
 import { PlayerAnimator } from './PlayerAnimator';
 import type { PlayerState } from './PlayerState';
+import { makeDresser, type Look } from './outfit';
 
 export class Avatar {
   readonly root = new THREE.Group();
@@ -15,15 +17,22 @@ export class Avatar {
   /** Recursos criados aqui (os do template .glb são compartilhados e não são liberados). */
   private readonly owned: { dispose(): void }[] = [];
 
-  /** Sem asset (falha no carregamento), usa a cápsula placeholder. */
-  constructor(asset: CharacterAsset | null, cfg: Config) {
+  /** Sem asset (falha no carregamento), usa a cápsula placeholder. `look` recolore terno/pele do clone. */
+  constructor(asset: CharacterAsset | null, cfg: Config, look?: Look) {
     const { radius, halfHeight } = cfg.player;
     if (asset) {
       const body = cloneSkinned(asset.template);
+      if (look) {
+        makeDresser(body)(look);
+        // O dresser clonou os materiais de terno/pele só para este boneco: agora são nossos.
+        body.traverse((o) => {
+          if (o instanceof THREE.Mesh && !Array.isArray(o.material) && (o.material.name === 'Suit' || o.material.name === 'maleBody')) this.owned.push(o.material);
+        });
+      }
       this.root.add(body);
       this.animator = new PlayerAnimator(body, asset.clips, cfg);
     } else {
-      this.root.add(this.createPlaceholderBody(radius, halfHeight));
+      this.root.add(this.createPlaceholderBody(radius, halfHeight, look?.fabric));
     }
 
     // Wireframe da cápsula de colisão (debug).
@@ -58,12 +67,12 @@ export class Avatar {
   }
 
   /** Cápsula com um "nariz" apontando para +Z (frente). */
-  private createPlaceholderBody(radius: number, halfHeight: number): THREE.Object3D {
+  private createPlaceholderBody(radius: number, halfHeight: number, color = 0xe8a33d): THREE.Object3D {
     const group = new THREE.Group();
     const height = 2 * (halfHeight + radius);
 
     const bodyGeo = new THREE.CapsuleGeometry(radius, halfHeight * 2, 6, 16);
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe8a33d, roughness: 0.6 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.6 });
     const body = new THREE.Mesh(bodyGeo, bodyMat);
     body.position.y = height / 2;
 
