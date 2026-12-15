@@ -14,12 +14,16 @@ import {
 } from './protocol';
 
 export type NetStatus = 'off' | 'connecting' | 'online' | 'offline' | 'outdated';
+/** `play`: jogador (sala, garagem, manda estado). `watch`: espectador da vitrine (só recebe poses). */
+export type NetMode = 'play' | 'watch';
 
 export interface NetClientEvents {
   status(status: NetStatus): void;
   /** A conexão caiu ou foi desligada: some com todos os jogadores remotos. */
   reset(): void;
   welcome(id: number, peers: PeerInfo[], host: number, garage: number): void;
+  /** Modo espectador: o servidor aceitou o `watch` (sem sala, garagem ou anfitrião). */
+  watching?(): void;
   /** O anfitrião da sala mudou. */
   host(id: number): void;
   join(peer: PeerInfo): void;
@@ -43,8 +47,13 @@ export class NetClient {
     private readonly url: string,
     private readonly events: NetClientEvents,
     private readonly retry: { min: number; max: number },
+    private readonly mode: NetMode = 'play',
   ) {
     this.retryDelay = retry.min;
+  }
+
+  get watchMode(): boolean {
+    return this.mode === 'watch';
   }
 
   get status(): NetStatus {
@@ -70,21 +79,24 @@ export class NetClient {
       this.ws = null;
       this.events.reset();
       this.setStatus('off');
-    } else if (enabled && renamed && this.connected) {
+    } else if (enabled && renamed && this.connected && !this.watchMode) {
       this.sendJson({ type: 'rename', name });
     }
   }
 
   sendState(state: PlayerState): void {
+    if (this.watchMode) return; // espectador nunca manda estado
     this.sendBinary(encodeClientState(state));
   }
 
   /** Mensagens frequentes: descartadas se a conexão estiver engasgada (a próxima já vem com o estado novo). */
   sendBinary(buf: ArrayBuffer): void {
+    if (this.watchMode) return;
     if (this.connected && this.ws!.bufferedAmount < 8192) this.ws!.send(buf);
   }
 
   send(msg: ClientMessage): void {
+    if (this.watchMode) return;
     if (this.connected) this.sendJson(msg);
   }
 
@@ -104,7 +116,8 @@ export class NetClient {
     }
     ws.binaryType = 'arraybuffer';
     this.ws = ws;
-    ws.onopen = () => this.sendJson({ type: 'hello', version: PROTOCOL_VERSION, name: this.name });
+    ws.onopen = () =>
+      this.sendJson(this.watchMode ? { type: 'watch', version: PROTOCOL_VERSION } : { type: 'hello', version: PROTOCOL_VERSION, name: this.name });
     ws.onmessage = (e: MessageEvent) => {
       if (e.data instanceof ArrayBuffer) {
         const s = decodeServerState(e.data);
@@ -125,7 +138,8 @@ export class NetClient {
         case 'welcome':
           this.retryDelay = this.retry.min;
           this.setStatus('online');
-          this.events.welcome(msg.id, msg.peers, msg.host, msg.garage);
+          if ('watch' in msg) this.events.watching?.();
+          else this.events.welcome(msg.id, msg.peers, msg.host, msg.garage);
           break;
         case 'host':
           this.events.host(msg.id);

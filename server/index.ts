@@ -6,18 +6,23 @@
 // Variáveis de ambiente:
 //   PORT=8787                         porta local (o Nginx faz o wss:// público e repassa para cá)
 //   ALLOWED_ORIGINS=https://a,https://b   origens aceitas (padrão: o site e a Vercel; localhost e rede local sempre)
-//   MAX_CLIENTS=200                   conexões simultâneas no servidor inteiro
+//   MAX_CLIENTS=200                   jogadores simultâneos no servidor inteiro
+//   MAX_WATCHERS=300                  espectadores simultâneos (vitrine; limite separado dos jogadores)
 //   SIM_LATENCY_MS=0 SIM_LOSS=0       só para testes: atraso (ms) e perda (0..1) no repasse do estado
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 import {
   PROTOCOL_VERSION,
   ROOM_SIZE,
   SEND_RATE,
+  WATCH_RATE,
   cleanName,
   cleanWants,
+  filterPursuersPacket,
+  isNearWatchSite,
   isPursuersPacket,
   isVec3,
   PURSUER_SIDES,
+  serverStatePosition,
   stampClientState,
   type ClientMessage,
   type PeerInfo,
@@ -26,6 +31,7 @@ import {
 
 const PORT = Number(process.env.PORT ?? 8787);
 const MAX_CLIENTS = Number(process.env.MAX_CLIENTS ?? 200);
+const MAX_WATCHERS = Number(process.env.MAX_WATCHERS ?? 300);
 const SIM_LATENCY_MS = Number(process.env.SIM_LATENCY_MS ?? 0);
 const SIM_LOSS = Number(process.env.SIM_LOSS ?? 0);
 const ALLOWED_ORIGINS = (
@@ -35,7 +41,7 @@ const ALLOWED_ORIGINS = (
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
-/** Sem "hello" válido nesse tempo, a conexão cai. */
+/** Sem "hello" ou "watch" válido nesse tempo, a conexão cai. */
 const HELLO_TIMEOUT_MS = 5000;
 /**
  * Ping do próprio WebSocket a cada intervalo; quem não responder ao anterior cai. O navegador responde
@@ -48,6 +54,12 @@ const PING_INTERVAL_MS = 10_000;
  */
 const RATE_LIMIT = SEND_RATE * 4;
 const MAX_PAYLOAD = 1024;
+/** Intervalo mínimo entre poses da mesma fonte repassadas aos espectadores. */
+const WATCH_PERIOD_MS = 1000 / WATCH_RATE;
+/** Mensagens JSON de espectador toleradas (descartadas) antes de derrubar; binário derruba na hora. */
+const WATCH_MAX_STRIKES = 3;
+/** Espectador com a fila de envio acima disto perde a pose (a próxima já traz o estado novo). */
+const WATCH_MAX_BUFFERED = 16384;
 
 interface Client {
   ws: WebSocket;
@@ -59,6 +71,12 @@ interface Client {
   alive: boolean;
   tokens: number;
   strikes: number;
+  /** Espectador: fora das salas, sem garagem, nunca anfitrião; só recebe poses perto do escritório. */
+  watch: boolean;
+  watchStrikes: number;
+  /** Último repasse aos espectadores (pose própria / perseguidores, se anfitrião): segura a taxa em WATCH_RATE. */
+  lastWatchStateAt: number;
+  lastWatchPursuersAt: number;
 }
 
 interface Room {
@@ -69,6 +87,7 @@ interface Room {
 }
 
 const rooms: Room[] = [];
+const watchers = new Set<Client>();
 let nextClientId = 1;
 let nextRoomId = 1;
 
@@ -97,6 +116,27 @@ function relay(room: Room, data: Uint8Array, from: Client): void {
   else go();
 }
 
+/** Jogadores em todas as salas (espectadores não contam). */
+function playerCount(): number {
+  let n = 0;
+  for (const r of rooms) n += r.clients.size;
+  return n;
+}
+
+/**
+ * Repassa uma pose aos espectadores: todas as salas, só dentro da área da vitrine e a no máximo
+ * WATCH_RATE por fonte. Apelidos nunca passam por aqui (só pacotes binários de pose e o "leave").
+ */
+function relayToWatchers(data: Uint8Array): void {
+  if (watchers.size === 0) return;
+  const go = () => {
+    for (const w of watchers) if (w.ws.readyState === w.ws.OPEN && w.ws.bufferedAmount < WATCH_MAX_BUFFERED) w.ws.send(data);
+  };
+  if (SIM_LOSS > 0 && Math.random() < SIM_LOSS) return;
+  if (SIM_LATENCY_MS > 0) setTimeout(go, SIM_LATENCY_MS * (0.75 + Math.random() * 0.5));
+  else go();
+}
+
 /** Primeira sala com vaga (ou uma nova). */
 function pickRoom(): Room {
   let room = rooms.find((r) => r.clients.size < ROOM_SIZE);
@@ -109,6 +149,18 @@ function pickRoom(): Room {
 
 function peerOf(c: Client): PeerInfo {
   return { id: c.id, name: c.name };
+}
+
+function joinWatcher(c: Client): void {
+  c.watch = true;
+  watchers.add(c);
+  send(c, { type: 'welcome', watch: true });
+  log(`espectador entrou (${watchers.size}/${MAX_WATCHERS} espectadores)`);
+}
+
+function leaveWatcher(c: Client): void {
+  if (!watchers.delete(c)) return;
+  log(`espectador saiu (${watchers.size}/${MAX_WATCHERS} espectadores)`);
 }
 
 function join(c: Client, name: string | null): void {
@@ -132,6 +184,8 @@ function leave(c: Client): void {
   c.room = null;
   room.clients.delete(c);
   broadcast(room, { type: 'leave', id: c.id });
+  // Os espectadores só ficam sabendo que o id saiu (sem apelido), para tirar o carro da vitrine.
+  for (const w of watchers) send(w, { type: 'leave', id: c.id });
   if (room.host === c) {
     room.host = room.clients.values().next().value ?? null;
     if (room.host) broadcast(room, { type: 'host', id: room.host.id });
@@ -155,14 +209,40 @@ function allow(c: Client): boolean {
 
 function onMessage(c: Client, raw: RawData, isBinary: boolean): void {
   if (!allow(c)) return;
+  if (c.watch) {
+    // Espectador não manda nada além do pong do WebSocket: pose (binário) derruba na hora;
+    // JSON é descartado e, se insistir, derruba também.
+    if (isBinary || ++c.watchStrikes > WATCH_MAX_STRIKES) c.ws.close(1008, 'watch');
+    return;
+  }
   if (isBinary) {
     if (!c.room) return;
     const buf = Buffer.isBuffer(raw) ? raw : Array.isArray(raw) ? Buffer.concat(raw) : Buffer.from(raw);
     const data = new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
     const stamped = stampClientState(data, c.id);
-    if (stamped) relay(c.room, stamped, c);
+    if (stamped) {
+      relay(c.room, stamped, c);
+      const now = Date.now();
+      if (now - c.lastWatchStateAt >= WATCH_PERIOD_MS) {
+        const pos = serverStatePosition(stamped);
+        if (pos && isNearWatchSite(pos.x, pos.z)) {
+          c.lastWatchStateAt = now;
+          relayToWatchers(stamped);
+        }
+      }
+    }
     // Poses dos perseguidores: só do anfitrião, repassadas como vieram.
-    else if (c.room.host === c && isPursuersPacket(data)) relay(c.room, new Uint8Array(data), c);
+    else if (c.room.host === c && isPursuersPacket(data)) {
+      relay(c.room, new Uint8Array(data), c);
+      const now = Date.now();
+      if (now - c.lastWatchPursuersAt >= WATCH_PERIOD_MS) {
+        const near = filterPursuersPacket(data);
+        if (near) {
+          c.lastWatchPursuersAt = now;
+          relayToWatchers(near);
+        }
+      }
+    }
     return;
   }
   let msg: ClientMessage;
@@ -177,7 +257,24 @@ function onMessage(c: Client, raw: RawData, isBinary: boolean): void {
       c.ws.close(1008, 'version');
       return;
     }
+    if (playerCount() >= MAX_CLIENTS) {
+      send(c, { type: 'error', reason: 'full' });
+      c.ws.close(1008, 'full');
+      return;
+    }
     join(c, cleanName(msg.name));
+  } else if (msg.type === 'watch' && !c.room) {
+    if (msg.version !== PROTOCOL_VERSION) {
+      send(c, { type: 'error', reason: 'version' });
+      c.ws.close(1008, 'version');
+      return;
+    }
+    if (watchers.size >= MAX_WATCHERS) {
+      send(c, { type: 'error', reason: 'full' });
+      c.ws.close(1008, 'full');
+      return;
+    }
+    joinWatcher(c);
   } else if (msg.type === 'rename' && c.room) {
     c.name = cleanName(msg.name) ?? c.name;
     broadcast(c.room, { type: 'rename', peer: peerOf(c) });
@@ -211,24 +308,27 @@ const wss = new WebSocketServer({
   maxPayload: MAX_PAYLOAD,
   perMessageDeflate: false, // pacotes pequenos e frequentes: comprimir só gastaria CPU
   verifyClient: ({ origin }, done) => {
-    if (clients.size >= MAX_CLIENTS) return done(false, 503, 'cheio');
+    // Teto de conexões abertas (com folga para quem ainda vai mandar hello/watch); o limite de cada
+    // papel (jogador/espectador) vale no hello/watch, para um público nunca ocupar a vaga do outro.
+    if (clients.size >= MAX_CLIENTS + MAX_WATCHERS + 16) return done(false, 503, 'cheio');
     if (!originAllowed(origin)) return done(false, 403, 'origem');
     done(true);
   },
 });
 
 wss.on('connection', (ws) => {
-  const c: Client = { ws, id: nextClientId, name: '', room: null, garage: 0, alive: true, tokens: RATE_LIMIT, strikes: 0 };
+  const c: Client = { ws, id: nextClientId, name: '', room: null, garage: 0, alive: true, tokens: RATE_LIMIT, strikes: 0, watch: false, watchStrikes: 0, lastWatchStateAt: 0, lastWatchPursuersAt: 0 };
   nextClientId = (nextClientId % 65535) + 1; // o id viaja como u16
   clients.add(c);
   const helloTimer = setTimeout(() => {
-    if (!c.room) ws.close(1008, 'hello');
+    if (!c.room && !c.watch) ws.close(1008, 'hello');
   }, HELLO_TIMEOUT_MS);
   ws.on('message', (raw, isBinary) => onMessage(c, raw, isBinary));
   ws.on('pong', () => (c.alive = true));
   ws.on('close', () => {
     clearTimeout(helloTimer);
     clients.delete(c);
+    leaveWatcher(c);
     leave(c);
   });
   ws.on('error', () => ws.terminate());
@@ -258,7 +358,7 @@ function log(text: string): void {
   console.log(`${new Date().toISOString()} ${text}`);
 }
 
-log(`multiplayer ouvindo na porta ${PORT} (origens: ${ALLOWED_ORIGINS.join(', ')}; localhost e rede local liberados)`);
+log(`multiplayer ouvindo na porta ${PORT} (origens: ${ALLOWED_ORIGINS.join(', ')}; localhost e rede local liberados; até ${MAX_CLIENTS} jogadores e ${MAX_WATCHERS} espectadores)`);
 if (SIM_LATENCY_MS || SIM_LOSS) log(`simulando atraso de ${SIM_LATENCY_MS} ms e perda de ${SIM_LOSS * 100}%`);
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
