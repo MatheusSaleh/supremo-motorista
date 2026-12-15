@@ -5,8 +5,8 @@
 // Local a cada jogador (não sincroniza no multiplayer).
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GROUP, groups } from '../core/collisionGroups';
+import { simpleCarGeometry } from '../vehicle/simpleCarGeometry';
 import { createRng } from '../core/random';
 import type { RoadGraph, RoadNode } from '../world/RoadGraph';
 import { GroundProbe, advanceWalker, randomNodeAround, startWalker, type Walker } from './graphWalk';
@@ -56,7 +56,7 @@ export class AmbientTraffic {
     heightAt: (x: number, z: number) => number,
   ) {
     this.probe = new GroundProbe(physics, heightAt);
-    this.mesh = new THREE.InstancedMesh(carGeometry(), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0.25, vertexColors: true }), CAPACITY);
+    this.mesh = new THREE.InstancedMesh(simpleCarGeometry(), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0.25, vertexColors: true }), CAPACITY);
     this.mesh.count = 0;
     this.mesh.frustumCulled = false; // as instâncias andam: a esfera envolvente não vale
     this.mesh.castShadow = true;
@@ -186,23 +186,7 @@ function laneOffset(from: RoadNode, to: RoadNode): number {
   return Math.min(from.width, to.width) >= 20 ? 5 : 3;
 }
 
-/** Carro do tráfego: mesma silhueta dos carros estacionados (carroceria clara, cabine e rodas escuras). */
-function carGeometry(): THREE.BufferGeometry {
-  const part = (geo: THREE.BufferGeometry, shade: number) => {
-    const g = geo.toNonIndexed();
-    const n = (g.attributes.position as THREE.BufferAttribute).count;
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(shade), 3));
-    g.deleteAttribute('uv');
-    return g;
-  };
-  return mergeGeometries([
-    part(new THREE.BoxGeometry(1.8, 0.8, 4.3), 1),
-    part(new THREE.BoxGeometry(1.6, 0.6, 2.2).translate(0, 0.7, -0.2), 0.16),
-    part(new THREE.BoxGeometry(1.9, 0.5, 0.6).translate(0, -0.45, 1.35), 0.06),
-    part(new THREE.BoxGeometry(1.9, 0.5, 0.6).translate(0, -0.45, -1.35), 0.06),
-    part(new THREE.BoxGeometry(1.5, 0.18, 0.05).translate(0, 0.1, 2.16), 1.4), // faróis (claros)
-  ]);
-}
+// A geometria do carro simples mora em vehicle/simpleCarGeometry (a vitrine usa a mesma, sem física).
 
 /** Quantos carros do tráfego e pedestres por qualidade gráfica (personalizada usa a média). */
 export const AMBIENT_DENSITY: Record<string, { traffic: number; peds: number }> = {

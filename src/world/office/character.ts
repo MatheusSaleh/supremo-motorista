@@ -44,6 +44,8 @@ const RISE = 0.65;
 const SIT_DOWN = 0.9;
 const WAVE_TIME = 1.85;
 const CHEER_TIME = 1.7;
+/** Olhada por cima do ombro (sem acenar): quem entra na sala ganha uma destas. */
+const LOOK_TIME = 2.2;
 /** Passo da entrada (m/s) e rapidez com que os pesos das animações seguem o alvo (troca suave entre clips). */
 const WALK_SPEED = 1.35;
 const BLEND_RATE = 9;
@@ -76,6 +78,9 @@ export class OfficeCharacter {
   private readonly chest?: THREE.Object3D;
   private readonly head?: THREE.Object3D;
   private waveTurn = 0;
+  /** Olhada em curso: para onde virar (rad, como waveTurn) e há quanto tempo começou. */
+  private lookTurn = 0;
+  private lookT = Infinity;
   // O mixer pode pular a escrita de uma pose constante. Devolve os ossos à pose do clip antes de cada quadro.
   private readonly basePose = new Map<THREE.Object3D, THREE.Quaternion>();
   private state: State;
@@ -200,11 +205,25 @@ export class OfficeCharacter {
     return true;
   }
 
+  /**
+   * Olha por cima do ombro para `face` (coordenadas da sala), sem soltar o teclado nem acenar: é a
+   * reação de quem só entrou na sala. Só sentado e sem outra reação em curso; um aceno depois dela
+   * interrompe a olhada.
+   */
+  look(face: THREE.Vector3): boolean {
+    if (this.busy) return false;
+    const yaw = Math.atan2(face.x - this.sitPos.x, face.z - this.sitPos.z) - this.sitYaw;
+    this.lookTurn = THREE.MathUtils.clamp(Math.atan2(Math.sin(yaw), Math.cos(yaw)), -0.85, 0.85);
+    this.lookT = 0;
+    return true;
+  }
+
   /** Reage para o lado da câmera, em coordenadas da sala. */
   react(kind: Reaction, face: THREE.Vector3): boolean {
     if (this.busy) return false;
     if (kind === 'wave') {
       if (!this.wave) return false;
+      this.lookT = Infinity; // o aceno assume o giro do tronco
       const yaw = Math.atan2(face.x - this.sitPos.x, face.z - this.sitPos.z) - this.sitYaw;
       this.waveTurn = THREE.MathUtils.clamp(Math.atan2(Math.sin(yaw), Math.cos(yaw)), -0.85, 0.85);
       this.wave.reset().setEffectiveWeight(0).play();
@@ -239,6 +258,8 @@ export class OfficeCharacter {
       this.next('sitting');
     }
     const waveWeight = this.state === 'waving' ? smooth(this.t / 0.38) * smooth((WAVE_TIME - this.t) / 0.45) : 0;
+    this.lookT += dt;
+    const lookWeight = waveWeight > 0 || this.lookT >= LOOK_TIME ? 0 : smooth(this.lookT / 0.35) * smooth((LOOK_TIME - this.lookT) / 0.5);
 
     // 0 = sentado, 1 = de pé.
     const s =
@@ -276,6 +297,9 @@ export class OfficeCharacter {
     if (waveWeight > 0) {
       this.turnUpperBody(this.chest, this.waveTurn * 0.25 * waveWeight);
       this.turnUpperBody(this.head, this.waveTurn * 0.75 * waveWeight);
+    } else if (lookWeight > 0) {
+      this.turnUpperBody(this.chest, this.lookTurn * 0.25 * lookWeight);
+      this.turnUpperBody(this.head, this.lookTurn * 0.75 * lookWeight);
     }
     const ikWeight = 1 - smooth(s * 3);
     if (ikWeight > 0.001) this.typingIK(typing, grips, ikWeight, waveWeight);

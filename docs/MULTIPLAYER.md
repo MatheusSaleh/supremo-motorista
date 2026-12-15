@@ -97,6 +97,31 @@ sem id de jogador, sala, garagem ou anfitrião.
 Teste: `node tools/teste-espectadores.mjs` sobe o servidor e simula 2 jogadores + 50 espectadores com
 atraso de 150 ms, além dos limites separados.
 
+### Quem joga aparece na vitrine
+
+A vitrine (`src/vitrine/LiveVisitors.ts`) desenha essas poses ao vivo:
+
+- **Conexão:** só depois do primeiro quadro (`supremo-vitrine:ready`) e com a cena à vista. No
+  `supremo-vitrine:pause` do portfólio, desliga após ~10 s; no `resume`, religa. Sem servidor (ou com
+  erro), nada aparece e nenhum aviso vai para a página. `?mp=ws://localhost:8787` troca o servidor;
+  sem ele, vale a mesma URL do jogo (`config.multiplayer.url`).
+- **Na sala:** quem está a pé é convertido com `worldToRoom` (com o piso do jogo, de relevo, para o
+  resultado local bater com a sala plana) e desenhado com o `Avatar` dos jogadores remotos, no lugar
+  exato — no máximo 4 de cada vez (os mais perto da cadeira). Sem apelidos e sem nenhum texto de
+  jogador: o servidor nem os manda. Quem gruda na lente (até 1 m em planta) fica semitransparente, e
+  colado nela (até 0,4 m) some, para ninguém tampar a cena.
+- **Pela janela:** carros de jogadores e perseguidores com a geometria simples do tráfego
+  (`src/vehicle/simpleCarGeometry.ts`) num `InstancedMesh` só, na cidade plana (o y do jogo vira a
+  altura da rua plana), com faixas de farol e lanterna que acendem à noite como no jogo (freio mais
+  forte, ré branca). Nenhum modelo de carro é baixado. Só o que cai no enquadramento atual é desenhado.
+- **Reações:** visitante que entra na sala ganha uma olhada do Josué; a ~2 m da cadeira, um aceno —
+  no máximo uma reação de cada tipo a cada ~20 s por jogador. E a vitrine avisa o portfólio com
+  `{ type: 'supremo-vitrine:players', count }` quando muda quanta gente joga perto da sala (ele decide
+  se mostra o selo "N jogando agora").
+
+As decisões puras (sala, teto, lente, esperas) moram em `src/vitrine/liveLogic.ts`, sem three.js, com
+teste próprio: `node tools/teste-vitrine-ao-vivo.mjs`.
+
 ## Rodar localmente
 
 Requisito: Node.js 24 ou mais novo (roda o TypeScript do servidor direto, sem build).
