@@ -21,6 +21,8 @@ services:
       # Conexões no servidor inteiro. 40 = 5 salas cheias; o padrão do código (200) é demais
       # para uma VPS de 1 vCPU dividida com outros serviços.
       MAX_CLIENTS: ${MAX_CLIENTS:-40}
+      # Espectadores da vitrine: limite separado, para visitante do portfólio nunca ocupar vaga de jogador.
+      MAX_WATCHERS: ${MAX_WATCHERS:-300}
       # ALLOWED_ORIGINS: sem definir, vale o padrão do código (site, Vercel e desktop).
     ports:
       - "127.0.0.1:${MP_PORT:-8787}:8787"

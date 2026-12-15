@@ -5,11 +5,20 @@
 // segundo, vai em binário compacto. O servidor não interpreta o estado: só carimba o id de quem mandou
 // e repassa para a sala.
 
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 /** Jogadores por sala: um por garagem (src/world/city/layout.ts → GARAGES.count). */
 export const ROOM_SIZE = 8;
 /** Envios de estado por segundo (cada cliente). */
 export const SEND_RATE = 20;
+/** Poses por segundo repassadas a cada espectador (a vitrine roda a 30 fps e interpola). */
+export const WATCH_RATE = 10;
+/**
+ * Centro da área que os espectadores enxergam: o escritório da vitrine
+ * (src/world/office/geometry.ts → OFFICE.x/z; manter os dois iguais).
+ */
+export const WATCH_SITE = { x: 0, z: 260 } as const;
+/** Raio (m) em torno de WATCH_SITE dentro do qual as poses chegam aos espectadores. */
+export const WATCH_RADIUS_M = 800;
 /** Apelido: tamanho máximo depois de limpo. */
 export const NAME_MAX = 16;
 
@@ -24,6 +33,8 @@ export type PursuitEventKind = 'spawn' | 'escape' | 'photo' | 'tomato' | 'ram';
 /** Cliente → servidor (JSON). As mensagens marcadas "anfitrião" só valem vindas dele. */
 export type ClientMessage =
   | { type: 'hello'; version: number; name: string }
+  /** Espectador (vitrine): só recebe poses perto de WATCH_SITE; não entra em sala nem manda estado. */
+  | { type: 'watch'; version: number }
   | { type: 'rename'; name: string }
   /** Para o anfitrião: perseguidores que eu quero. */
   | { type: 'want'; w: PursuitWants }
@@ -43,6 +54,8 @@ export interface PeerInfo {
 export type ServerMessage =
   /** `garage`: índice da garagem deste jogador (0 a ROOM_SIZE − 1). */
   | { type: 'welcome'; id: number; room: number; peers: PeerInfo[]; host: number; garage: number }
+  /** Welcome do espectador: sem id de jogador, sem sala, sem garagem e sem anfitrião. */
+  | { type: 'welcome'; watch: true }
   | { type: 'join'; peer: PeerInfo }
   | { type: 'leave'; id: number }
   | { type: 'rename'; peer: PeerInfo }
@@ -148,6 +161,22 @@ export function stampClientState(data: Uint8Array, id: number): Uint8Array | nul
   return out;
 }
 
+/** Usado pelo servidor: só x/z de um estado já carimbado, para o filtro de área dos espectadores. */
+export function serverStatePosition(data: Uint8Array): { x: number; z: number } | null {
+  if (data.byteLength !== SERVER_STATE_BYTES || data[0] !== KIND_STATE) return null;
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const x = view.getFloat32(3 + 2, true);
+  const z = view.getFloat32(3 + 10, true);
+  return Number.isFinite(x) && Number.isFinite(z) ? { x, z } : null;
+}
+
+/** A pose está dentro da área que os espectadores enxergam? */
+export function isNearWatchSite(x: number, z: number): boolean {
+  const dx = x - WATCH_SITE.x;
+  const dz = z - WATCH_SITE.z;
+  return dx * dx + dz * dz <= WATCH_RADIUS_M * WATCH_RADIUS_M;
+}
+
 export function decodeServerState(buf: ArrayBuffer): { id: number; state: PlayerState } | null {
   if (buf.byteLength !== SERVER_STATE_BYTES) return null;
   const view = new DataView(buf);
@@ -245,6 +274,27 @@ export function isPursuersPacket(data: Uint8Array): boolean {
     for (const k of [5, 9, 13]) if (!Number.isFinite(view.getFloat32(o + k, true))) return false;
   }
   return true;
+}
+
+/**
+ * Usado pelo servidor: cópia do pacote de perseguidores só com os que estão perto de WATCH_SITE
+ * (para os espectadores). Null se o pacote for inválido ou se nenhum perseguidor estiver na área.
+ */
+export function filterPursuersPacket(data: Uint8Array): Uint8Array | null {
+  if (!isPursuersPacket(data)) return null;
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const kept: number[] = [];
+  for (let i = 0; i < data[1]; i++) {
+    const o = 2 + i * PURSUER_BYTES;
+    if (isNearWatchSite(view.getFloat32(o + 5, true), view.getFloat32(o + 13, true))) kept.push(i);
+  }
+  if (kept.length === 0) return null;
+  if (kept.length === data[1]) return new Uint8Array(data);
+  const out = new Uint8Array(2 + kept.length * PURSUER_BYTES);
+  out[0] = KIND_PURSUERS;
+  out[1] = kept.length;
+  kept.forEach((src, dst) => out.set(data.subarray(2 + src * PURSUER_BYTES, 2 + (src + 1) * PURSUER_BYTES), 2 + dst * PURSUER_BYTES));
+  return out;
 }
 
 export function decodePursuers(buf: ArrayBuffer): PursuerNetState[] | null {

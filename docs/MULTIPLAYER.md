@@ -72,6 +72,31 @@ Limitações conhecidas:
 
 O jogador liga em **Pausa → Online** (desligado por padrão) e escolhe o apelido.
 
+## Espectadores (a vitrine)
+
+O topo de matheussaleh.com.br assiste sem jogar: em vez do `hello`, a conexão manda
+`{ type: 'watch', version }` e o servidor responde com um `welcome` de espectador (`{ type: 'welcome', watch: true }`),
+sem id de jogador, sala, garagem ou anfitrião.
+
+- **Fora das salas:** espectador não conta no `ROOM_SIZE`, não recebe garagem e nunca vira anfitrião.
+- **Só recebe poses:** estados de jogadores e perseguidores de **todas** as salas, a no máximo 10 por
+  segundo por fonte (`WATCH_RATE`), e o `leave` (só com o id) quando um jogador sai. Apelidos nunca vão
+  para espectadores: a página é pública, então só viajam id e estado. Com várias salas, os slots de
+  perseguidores se repetem entre salas; quem assiste trata cada pacote como o conjunto atual da área.
+- **Filtro de área:** o servidor lê o x/z de cada pose e só repassa ao espectador o que estiver a até
+  800 m do escritório (`WATCH_SITE`/`WATCH_RADIUS_M` em `src/net/protocol.ts`, o mesmo ponto de `OFFICE`
+  em `src/world/office/geometry.ts`).
+- **Limite próprio:** `MAX_WATCHERS` (padrão 300), separado do `MAX_CLIENTS` dos jogadores, para os
+  visitantes do portfólio nunca ocuparem a vaga de quem quer jogar — e vice-versa.
+- **Não manda nada:** qualquer mensagem do espectador além do pong do WebSocket é descartada; pose
+  (binário) desconecta na hora e insistir em JSON também. O `NetClient` tem o modo `watch` para isso
+  (4º argumento do construtor): manda o `watch` ao abrir, ignora qualquer tentativa de envio de estado
+  e reconecta com a mesma espera crescente do modo jogador.
+- O log do servidor conta os espectadores a cada entrada e saída (`espectador entrou (N/300 espectadores)`).
+
+Teste: `node tools/teste-espectadores.mjs` sobe o servidor e simula 2 jogadores + 50 espectadores com
+atraso de 150 ms, além dos limites separados.
+
 ## Rodar localmente
 
 Requisito: Node.js 24 ou mais novo (roda o TypeScript do servidor direto, sem build).
@@ -100,12 +125,14 @@ Checagem de tipos do servidor: `npm run typecheck:server`.
 | Jogo (build) | `VITE_MP_ENABLED` | ausente: a aba **Online** some no build de produção (em dev aparece sempre) |
 | Servidor | `PORT` | `8787` |
 | Servidor | `ALLOWED_ORIGINS` | site, `supremo-motorista.vercel.app`, `app://game` (desktop); localhost sempre liberado |
-| Servidor | `MAX_CLIENTS` | `200` (o `server/docker-compose.yml` de produção usa `40`) |
+| Servidor | `MAX_CLIENTS` | `200` jogadores (o `server/docker-compose.yml` de produção usa `40`) |
+| Servidor | `MAX_WATCHERS` | `300` espectadores da vitrine (limite separado do `MAX_CLIENTS`) |
 
 **Limites do servidor:**
 - até 80 mensagens por segundo por jogador; quem insiste além disso é desconectado;
 - pacotes de no máximo 1 KB;
-- `hello` obrigatório em 5 s;
+- `hello` (jogador) ou `watch` (espectador) obrigatório em 5 s;
+- espectadores: até `MAX_WATCHERS`, só poses a até 800 m do escritório a 10/s por fonte, sem apelidos, e qualquer envio além do pong derruba a conexão;
 - ping a cada 10 s, e quem não responde cai;
 - apelidos limpos: até 16 caracteres, só letras, números, espaço, `.`, `-` e `_`;
 - poses de perseguidores, eventos e tomates só são aceitos do anfitrião da sala.
