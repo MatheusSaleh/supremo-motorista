@@ -2,12 +2,18 @@
 // pela janela (hora, sol e clima reais de Brasília). Sem física, áudio, HUD nem tráfego: só a cidade
 // gerada pelo mesmo código do jogo, a sala e o personagem. Câmera fixa com um balanço leve.
 //
+// Quem está jogando perto do escritório aparece ao vivo (LiveVisitors, como espectador do servidor):
+// dentro da sala com o avatar animado, e dirigindo pela janela. A conexão só abre depois do primeiro
+// quadro e com a cena à vista; sem servidor, a vitrine segue igual, sem aviso nenhum.
+//
 // Embutida num iframe (pointer-events: none) no topo de matheussaleh.com.br. Conversa com a página por
 // postMessage: informa o progresso da montagem ({ type: 'supremo-vitrine:progress', stage, progress }, para a tela de
-// carregamento do portfólio), avisa 'supremo-vitrine:ready' quando o primeiro quadro sai e aceita
-// 'supremo-vitrine:pause' / 'supremo-vitrine:resume' (o portfólio pausa quando o topo sai da tela).
+// carregamento do portfólio), avisa 'supremo-vitrine:ready' quando o primeiro quadro sai, aceita
+// 'supremo-vitrine:pause' / 'supremo-vitrine:resume' (o portfólio pausa quando o topo sai da tela) e
+// avisa { type: 'supremo-vitrine:players', count } quando muda quanta gente joga perto da sala.
 //
-// Parâmetros de teste: ?hora=0..24 força a hora; ?clima=rain|storm|fog|cloudy|clear força o tempo.
+// Parâmetros de teste: ?hora=0..24 força a hora; ?clima=rain|storm|fog|cloudy|clear força o tempo;
+// ?mp=ws://localhost:8787 troca o servidor dos visitantes ao vivo.
 import * as THREE from 'three';
 import { config } from '../config';
 import { Assets } from '../core/Assets';
@@ -16,6 +22,8 @@ import { Rain } from '../env/Rain';
 import { loadCharacterAsset, type CharacterAsset } from '../player/CharacterAsset';
 import { OfficeCharacter, deskGrips, type Reaction } from '../world/office/character';
 import { createShowcaseCity } from './city';
+import { LiveVisitors } from './LiveVisitors';
+import { PAUSE_DISCONNECT_MS, ReactionGate, WAVE_RADIUS_M, resolveMpUrl } from './liveLogic';
 import type { Rect } from '../world/city/builder';
 import { buildOffice, CHAIR, CHAIR_SIDE, LANDSCAPE_CAMERA, OFFICE, officeFloorY, PORTRAIT_CAMERA, ROOM, type Office, type OfficeCamera } from '../world/office';
 import { CodeScreen, CommitScreen, DeskClock, StatsPanel, type Commit, type GithubActivity } from '../world/office/screens';
@@ -57,6 +65,16 @@ export class Showcase {
   private character: OfficeCharacter | null = null;
   /** Pedido feito com a cena pausada (fora da tela) ou no meio de outro: acontece assim que der. */
   private pending: Reaction | 'arrive' | null = null;
+  /** Para onde olhar no pedido guardado, quando ele veio de um visitante (senão, a câmera). */
+  private pendingFace: THREE.Vector3 | null = null;
+  /** Visitantes ao vivo (jogadores perto da sala), criados com o personagem já carregado. */
+  private live: LiveVisitors | null = null;
+  /** No máximo uma reação do Josué a cada ~20 s por visitante. */
+  private readonly reactionGate = new ReactionGate();
+  private readonly faceTmp = new THREE.Vector3();
+  /** Com a cena pausada, quanto falta para desligar a conexão dos visitantes. */
+  private livePauseTimer: ReturnType<typeof setTimeout> | null = null;
+  private playersPosted = -1;
   /** ?intro (o portfólio embute assim): Josué começa fora da sala e entra quando a página pede ('arrive'). */
   private readonly intro = new URLSearchParams(location.search).has('intro');
   /** Tempo com a cena à vista esperando a entrada; passou do limite, ele entra sozinho. */
@@ -92,10 +110,17 @@ export class Showcase {
     window.addEventListener('resize', () => this.resize());
     window.addEventListener('message', (e: MessageEvent) => {
       if (e.source !== window.parent) return;
-      if (e.data === 'supremo-vitrine:pause') this.paused = true;
+      if (e.data === 'supremo-vitrine:pause' && !this.paused) {
+        this.paused = true;
+        // Aceno guardado para um visitante perde o sentido fora da tela: ele já foi embora.
+        if (this.pendingFace) this.pending = this.pendingFace = null;
+        this.scheduleLiveDisconnect();
+      }
       if (e.data === 'supremo-vitrine:resume' && this.paused) {
         this.paused = false;
         this.resumeDelay = 0.5; // dá tempo de a pessoa ver a cena antes da reação guardada
+        this.cancelLiveDisconnect();
+        if (this.readyPosted) this.live?.connect();
       }
       this.onCommand(e.data);
     });
@@ -139,6 +164,9 @@ export class Showcase {
 
     const character = await characterPromise;
     if (character) this.seat(character);
+    // Os visitantes clonam o mesmo personagem (sem baixar mais nada). A conexão só abre depois do
+    // primeiro quadro (ver frame), para nunca disputar banda com o carregamento da página.
+    this.live = new LiveVisitors(this.scene, this.room, config, character, resolveMpUrl(location.search, config.multiplayer.url));
 
     this.resize();
     this.applyEnvironment(1);
@@ -191,8 +219,10 @@ export class Showcase {
       // Antes de entrar na sala, só a entrada conta (um aceno pedido nesse meio-tempo não fica para depois).
       const waitingEntry = this.pending === 'arrive' || (this.character?.away ?? this.intro);
       if (msg.action !== 'arrive' && waitingEntry) return;
-      if (this.paused || !this.reactNow(msg.action)) this.pending = msg.action;
-      else if (msg.action === 'arrive') this.pending = null;
+      if (this.paused || !this.reactNow(msg.action)) {
+        this.pending = msg.action;
+        this.pendingFace = null; // pedido do portfólio olha para a câmera, não para um visitante
+      } else if (msg.action === 'arrive') this.pending = null;
     } else if (msg.type === 'supremo-vitrine:project' && typeof msg.name === 'string') {
       const text = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
       const techs = Array.isArray(msg.techs) ? msg.techs.filter((t): t is string => typeof t === 'string').slice(0, 6).map((t) => t.slice(0, 24)) : [];
@@ -213,11 +243,58 @@ export class Showcase {
     }
   }
 
-  /** Reage já (virado para a câmera atual) ou entra; false se ainda está no meio de outra coisa. */
-  private reactNow(kind: Reaction | 'arrive'): boolean {
+  /** Reage já (virado para `face`, ou para a câmera atual) ou entra; false se ainda está no meio de outra coisa. */
+  private reactNow(kind: Reaction | 'arrive', face?: THREE.Vector3): boolean {
     if (!this.character) return false;
     if (kind === 'arrive') return this.character.arrive();
-    return this.character.react(kind, this.room.worldToLocal(this.camBase.clone()));
+    return this.character.react(kind, face ?? this.room.worldToLocal(this.camBase.clone()));
+  }
+
+  /**
+   * Visitantes na sala: quem acabou de entrar ganha uma olhada do Josué; quem chegou a ~2 m da
+   * cadeira, um aceno. Uma reação por visitante a cada ~20 s, e aceno com o Josué ocupado espera na
+   * mesma fila (`pending`) dos pedidos do portfólio.
+   */
+  private reactToVisitors(): void {
+    if (!this.live) return;
+    const entries = this.live.drainEntries();
+    if (!this.character || this.character.away) return;
+    for (const entry of entries) {
+      if (this.character.busy) break;
+      if (this.reactionGate.tryReact('look', entry.id, this.time)) this.character.look(this.faceTmp.set(entry.x, entry.y, entry.z));
+    }
+    let closest: (typeof this.live.guests)[number] | null = null;
+    for (const guest of this.live.guests) {
+      if (guest.chairDist <= WAVE_RADIUS_M && (!closest || guest.chairDist < closest.chairDist)) closest = guest;
+    }
+    if (!closest || !this.reactionGate.tryReact('wave', closest.id, this.time)) return;
+    this.faceTmp.set(closest.x, closest.y, closest.z);
+    if (!this.reactNow('wave', this.faceTmp) && !this.pending) {
+      this.pending = 'wave';
+      this.pendingFace = this.faceTmp.clone();
+    }
+  }
+
+  /** Fora da tela por ~10 s: desliga os visitantes (ninguém está vendo; a vaga de espectador libera). */
+  private scheduleLiveDisconnect(): void {
+    this.cancelLiveDisconnect();
+    this.livePauseTimer = setTimeout(() => {
+      this.livePauseTimer = null;
+      this.live?.disconnect();
+      this.postPlayers(0);
+    }, PAUSE_DISCONNECT_MS);
+  }
+
+  private cancelLiveDisconnect(): void {
+    if (this.livePauseTimer !== null) clearTimeout(this.livePauseTimer);
+    this.livePauseTimer = null;
+  }
+
+  /** Avisa o portfólio de quanta gente joga perto da sala (ele decide se mostra o selo). */
+  private postPlayers(count: number): void {
+    if (count === this.playersPosted) return;
+    this.playersPosted = count;
+    window.parent?.postMessage({ type: 'supremo-vitrine:players', count }, '*');
   }
 
   private frame(dt: number): void {
@@ -231,7 +308,10 @@ export class Showcase {
     this.code.update(dt);
     this.commits.update(dt);
     this.resumeDelay -= dt;
-    if (this.pending && this.resumeDelay <= 0 && this.reactNow(this.pending)) this.pending = null;
+    if (this.pending && this.resumeDelay <= 0 && this.reactNow(this.pending, this.pendingFace ?? undefined)) {
+      this.pending = null;
+      this.pendingFace = null;
+    }
     if (this.character?.away && (this.awayTime += dt) > 12) this.character.arrive(); // o pedido não veio
     if (this.character) {
       this.room.updateMatrixWorld(true);
@@ -243,6 +323,8 @@ export class Showcase {
     this.camera.position.copy(this.camBase).add(new THREE.Vector3(Math.sin(t * 0.21) * 0.06, Math.sin(t * 0.33) * 0.025, Math.cos(t * 0.17) * 0.04));
     this.camera.lookAt(this.lookAt);
     this.rain.update(dt, this.rainCenter, this.sky.rain, this.sky.night);
+    this.live?.update(dt, this.camera, this.sky.lightsOn);
+    this.reactToVisitors();
 
     this.renderer.render(this.scene, this.camera);
     if (!this.readyPosted) {
@@ -252,7 +334,10 @@ export class Showcase {
         console.info(`[vitrine] pronta em ${Math.round(performance.now())} ms; ${r.calls} draw calls, ${(r.triangles / 1e6).toFixed(2)} M triângulos`);
       }
       window.parent?.postMessage('supremo-vitrine:ready', '*');
+      // Só agora, com a página já mostrando a cena (e à vista), os visitantes ao vivo conectam.
+      if (!this.paused) this.live?.connect();
     }
+    if (this.readyPosted) this.postPlayers(this.live?.playerCount ?? 0);
   }
 
   /** Hora/clima reais → céu, luzes internas, telas. */
