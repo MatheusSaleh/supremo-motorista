@@ -35,7 +35,8 @@ import { CAMPAIGN, HEADLINE_VARIANTS, evaluateEnding, headlineKind, type EndingI
 import { Music, RADIO_PLAYLIST } from '../audio/Music';
 import { desktop } from './desktop';
 import { RoadGraph } from '../world/RoadGraph';
-import { AMBIENT_DENSITY, AmbientTraffic, type TrafficObstacle } from '../ambient/AmbientTraffic';
+import { AMBIENT_DENSITY, AmbientTraffic } from '../ambient/AmbientTraffic';
+import type { TrafficObstacle } from '../ambient/trafficMotion';
 import { Pedestrians, type CarThreat } from '../ambient/Pedestrians';
 import { SeatedDriver } from '../player/SeatedDriver';
 import { World } from '../world/World';

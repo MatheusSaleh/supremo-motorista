@@ -1,6 +1,6 @@
 // Vitrine do portfólio: Josué num escritório no alto, digitando, com a Esplanada dos Ministérios "ao vivo"
-// pela janela (hora, sol e clima reais de Brasília). Sem física, áudio, HUD nem tráfego: só a cidade
-// gerada pelo mesmo código do jogo, a sala e o personagem. Câmera fixa com um balanço leve.
+// pela janela (hora, sol e clima reais de Brasília). A cidade é gerada pelo mesmo código do jogo,
+// com tráfego ambiente numa simulação plana. Câmera fixa com um balanço leve.
 //
 // Quem está jogando perto do escritório aparece ao vivo (LiveVisitors, como espectador do servidor):
 // dentro da sala com o avatar animado, e dirigindo pela janela. A conexão só abre depois do primeiro
@@ -13,10 +13,11 @@
 // avisa { type: 'supremo-vitrine:players', count } quando muda quanta gente joga perto da sala.
 //
 // Parâmetros de teste: ?hora=0..24 força a hora; ?clima=rain|storm|fog|cloudy|clear força o tempo;
-// ?mp=ws://localhost:8787 troca o servidor dos visitantes ao vivo.
+// ?mp=ws://localhost:8787 troca o servidor dos visitantes ao vivo; ?debug mede também o tráfego.
 import * as THREE from 'three';
 import { config } from '../config';
 import { Assets } from '../core/Assets';
+import { isMobile } from '../core/platform';
 import { Environment, type WeatherOverride } from '../env/Environment';
 import { Rain } from '../env/Rain';
 import { loadCharacterAsset, type CharacterAsset } from '../player/CharacterAsset';
@@ -28,6 +29,7 @@ import type { Rect } from '../world/city/builder';
 import { buildOffice, CHAIR, CHAIR_SIDE, LANDSCAPE_CAMERA, OFFICE, officeFloorY, PORTRAIT_CAMERA, ROOM, type Office, type OfficeCamera } from '../world/office';
 import { CodeScreen, CommitScreen, DeskClock, StatsPanel, type Commit, type GithubActivity } from '../world/office/screens';
 import { ShowcaseSky } from './sky';
+import { WindowTraffic } from './WindowTraffic';
 
 /**
  * Piso da sala. O lugar, as medidas e as câmeras moram em src/world/office (o jogo lê as mesmas constantes); aqui a
@@ -69,6 +71,7 @@ export class Showcase {
   private pendingFace: THREE.Vector3 | null = null;
   /** Visitantes ao vivo (jogadores perto da sala), criados com o personagem já carregado. */
   private live: LiveVisitors | null = null;
+  private traffic!: WindowTraffic;
   /** No máximo uma reação do Josué a cada ~20 s por visitante. */
   private readonly reactionGate = new ReactionGate();
   private readonly faceTmp = new THREE.Vector3();
@@ -140,7 +143,9 @@ export class Showcase {
     progress('city', 0);
     const city = await createShowcaseCity(...viewProbe());
     progress('city', 1);
-    if (new URLSearchParams(location.search).has('debug')) console.info(`[vitrine] cidade em ${Math.round(performance.now() - t0)} ms`);
+    const debug = new URLSearchParams(location.search).has('debug');
+    if (debug) console.info(`[vitrine] cidade em ${Math.round(performance.now() - t0)} ms`);
+    this.traffic = new WindowTraffic(this.scene, city.roads, isMobile, debug);
     this.scene.add(city.root);
     city.root.traverse((o) => {
       o.matrixAutoUpdate = false;
@@ -169,6 +174,7 @@ export class Showcase {
     this.live = new LiveVisitors(this.scene, this.room, config, character, resolveMpUrl(location.search, config.multiplayer.url));
 
     this.resize();
+    this.traffic.seed(this.camera);
     this.applyEnvironment(1);
     progress('shaders', 0);
     await new Promise((r) => setTimeout(r, 0));
@@ -324,6 +330,7 @@ export class Showcase {
     this.camera.lookAt(this.lookAt);
     this.rain.update(dt, this.rainCenter, this.sky.rain, this.sky.night);
     this.live?.update(dt, this.camera, this.sky.lightsOn);
+    this.traffic.update(dt, this.camera, this.live?.trafficObstacles ?? [], this.sky.lightsOn);
     this.reactToVisitors();
 
     this.renderer.render(this.scene, this.camera);
@@ -366,6 +373,8 @@ export class Showcase {
     const vfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(preset.camera.hfov / 2)) / aspect);
     this.camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(vfov), 34, 80);
     this.camera.updateProjectionMatrix();
+    this.camera.position.copy(this.camBase);
+    this.camera.lookAt(this.lookAt);
   }
 }
 

@@ -1,9 +1,6 @@
 // Base do tráfego e dos pedestres (M6): um "andarilho" que percorre as ligações do grafo de ruas
 // (world/RoadGraph) com um deslocamento lateral (faixa da direita para carros, calçada para pedestres) e
-// escolhe a próxima ligação ao chegar num nó. Também a sonda de altura do chão (raio na física), para quem
-// passa pela Ponte JK e pelas lombadas das tesourinhas não andar dentro delas.
-import RAPIER from '@dimforge/rapier3d-compat';
-import { GROUP, groups } from '../core/collisionGroups';
+// escolhe a próxima ligação ao chegar num nó.
 import type { RoadGraph, RoadNode } from '../world/RoadGraph';
 
 export interface Walker {
@@ -111,28 +108,9 @@ export function randomNodeAround(graph: RoadGraph, x: number, z: number, rMin: n
   const nodes = graph.nodes;
   for (let i = 0; i < tries; i++) {
     const n = nodes[Math.floor(rng() * nodes.length)];
-    if (!n.edges.length) continue;
+    if (!n?.edges.length) continue;
     const d = Math.hypot(n.x - x, n.z - z);
     if (d >= rMin && d <= rMax) return n;
   }
   return null;
-}
-
-/** Altura do chão (colisores fixos do cenário; ignora carros, jogador e postes) com o relevo de reserva. */
-export class GroundProbe {
-  private readonly ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
-  private readonly filter = groups(0xffff, GROUP.WORLD);
-  private readonly flags = RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC | RAPIER.QueryFilterFlags.EXCLUDE_KINEMATIC | RAPIER.QueryFilterFlags.EXCLUDE_SENSORS;
-
-  constructor(
-    private readonly physics: RAPIER.World,
-    private readonly heightAt: (x: number, z: number) => number,
-  ) {}
-
-  /** `from`: altura de onde o raio parte (acima de qualquer tabuleiro por onde se possa passar ali). */
-  y(x: number, z: number, from = this.heightAt(x, z) + 30): number {
-    this.ray.origin = { x, y: from, z };
-    const hit = this.physics.castRay(this.ray, 80, true, this.flags, this.filter);
-    return hit ? from - hit.timeOfImpact : this.heightAt(x, z);
-  }
 }

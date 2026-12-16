@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { createRng } from '../core/random';
 import type { WaterArea } from '../world/Level';
 import type { RoadGraph, RoadNode } from '../world/RoadGraph';
-import { GroundProbe, advanceWalker, randomNodeAround, startWalker, type Walker } from './graphWalk';
+import { GroundProbe } from './GroundProbe';
+import { advanceWalker, randomNodeAround, startWalker, type Walker } from './graphWalk';
 
 interface Ped {
   walker: Walker | null; // null = parado (esperando na parada)
