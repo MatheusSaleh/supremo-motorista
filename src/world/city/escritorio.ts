@@ -185,8 +185,8 @@ export function buildEscritorio(b: CityBuilder): OfficeTower {
   box(STAIR_TOP_X - CORE.minX, 0.05, 0.08, mats.rail, (STAIR_TOP_X + CORE.minX) / 2, F + 1.02, STAIR.z1 + 0.03, { detail: true, solid: false });
 
   // --- A sala (a mesma da vitrine), com porta no fundo ---------------------------------------------------
-  // Telas vivas da vitrine: o editor digitando (as mãos do NPC seguem), o log do build no telão, o painel do GitHub
-  // sem dados (traços) e o relógio com a hora do jogo. O Game as atualiza só com a câmera por perto (OfficeLive).
+  // Telas da vitrine: o editor, os commits, o painel do GitHub e o relógio com a hora do jogo.
+  // OfficeLive atualiza as telas quando a câmera está por perto.
   const screens = { code: new CodeScreen(), commits: new CommitScreen(), stats: new StatsPanel(), clock: new DeskClock() };
   screens.clock.set('--:--', null, false);
   const office = buildOffice(
@@ -262,7 +262,7 @@ export function buildEscritorio(b: CityBuilder): OfficeTower {
         // Portaria.
         return y > -1 && y < pgY + pg.h && l.x > pg.minX && l.x < pg.maxX && l.z > pg.minZ && l.z < pg.maxZ;
       };
-      return { lifts, indoorAt, office: { room: office.root, code: screens.code, commits: screens.commits, clock: screens.clock, tally } };
+      return { lifts, indoorAt, office: { room: office.root, ...screens, tally } };
     },
   };
 
