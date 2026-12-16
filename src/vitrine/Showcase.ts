@@ -27,7 +27,8 @@ import { LiveVisitors } from './LiveVisitors';
 import { PAUSE_DISCONNECT_MS, ReactionGate, WAVE_RADIUS_M, resolveMpUrl } from './liveLogic';
 import type { Rect } from '../world/city/builder';
 import { buildOffice, CHAIR, CHAIR_SIDE, LANDSCAPE_CAMERA, OFFICE, officeFloorY, PORTRAIT_CAMERA, ROOM, type Office, type OfficeCamera } from '../world/office';
-import { CodeScreen, CommitScreen, DeskClock, StatsPanel, type Commit, type GithubActivity } from '../world/office/screens';
+import { parseGithubActivity, parseGithubCommits } from '../world/office/github';
+import { CodeScreen, CommitScreen, DeskClock, StatsPanel } from '../world/office/screens';
 import { ShowcaseSky } from './sky';
 import { WindowTraffic } from './WindowTraffic';
 
@@ -234,17 +235,9 @@ export class Showcase {
       const techs = Array.isArray(msg.techs) ? msg.techs.filter((t): t is string => typeof t === 'string').slice(0, 6).map((t) => t.slice(0, 24)) : [];
       this.code.showProject({ name: text(msg.name, 40), caption: text(msg.caption, 48), techs, english: msg.locale === 'en' });
     } else if (msg.type === 'supremo-vitrine:commits' && Array.isArray(msg.commits)) {
-      const commits: Commit[] = [];
-      for (const c of msg.commits.slice(0, CommitScreen.MAX) as unknown[]) {
-        if (typeof c !== 'object' || c === null) continue;
-        const { repo, message, date } = c as Record<string, unknown>;
-        const when = new Date(typeof date === 'string' ? date : NaN);
-        if (typeof repo !== 'string' || typeof message !== 'string' || Number.isNaN(when.getTime())) continue;
-        commits.push({ repo: repo.slice(0, 40), message: message.slice(0, 120), date: when });
-      }
-      this.commits.showCommits(commits, msg.locale === 'en');
+      this.commits.showCommits(parseGithubCommits(msg.commits), msg.locale === 'en');
     } else if (msg.type === 'supremo-vitrine:github') {
-      const stats = parseActivity(msg.stats);
+      const stats = parseGithubActivity(msg.stats);
       if (stats) this.stats.show(stats, msg.locale === 'en');
     }
   }
@@ -376,31 +369,6 @@ export class Showcase {
     this.camera.position.copy(this.camBase);
     this.camera.lookAt(this.lookAt);
   }
-}
-
-/** Valida os números do painel do GitHub (vêm de outra página): contagens inteiras, nomes curtos. */
-function parseActivity(data: unknown): GithubActivity | null {
-  if (typeof data !== 'object' || data === null) return null;
-  const d = data as Record<string, unknown>;
-  const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1e7 ? v : null);
-  const commits = count(d.commits);
-  const pullRequests = count(d.pullRequests);
-  const issues = count(d.issues);
-  if (commits === null || pullRequests === null || issues === null) return null;
-  const commitsByYear: GithubActivity['commitsByYear'] = [];
-  for (const y of (Array.isArray(d.commitsByYear) ? d.commitsByYear : []).slice(0, 6) as unknown[]) {
-    const { year, count: n } = (typeof y === 'object' && y !== null ? y : {}) as Record<string, unknown>;
-    const yy = count(year);
-    const nn = count(n);
-    if (yy !== null && yy > 1990 && yy < 3000 && nn !== null) commitsByYear.push({ year: yy, count: nn });
-  }
-  const languages: GithubActivity['languages'] = [];
-  for (const l of (Array.isArray(d.languages) ? d.languages : []).slice(0, 4) as unknown[]) {
-    const { name, share } = (typeof l === 'object' && l !== null ? l : {}) as Record<string, unknown>;
-    const pct = count(share);
-    if (typeof name === 'string' && name && pct !== null && pct <= 100) languages.push({ name: name.slice(0, 20), share: pct });
-  }
-  return { commits, pullRequests, issues, commitsByYear, languages };
 }
 
 /** Etapas da montagem, na ordem: personagem (download, 0..1), cidade e shaders (0 no início, 1 no fim). */

@@ -12,7 +12,8 @@ import type { Config } from '../../config';
 import type { CharacterAsset } from '../../player/CharacterAsset';
 import { OfficeCharacter, deskGrips, type Grips } from './character';
 import { CHAIR, CHAIR_SIDE } from './geometry';
-import type { CodeScreen, CommitScreen, DeskClock } from './screens';
+import { parseGithubActivity, parseGithubCommits } from './github';
+import type { CodeScreen, CommitScreen, DeskClock, StatsPanel } from './screens';
 
 /** O que a torre (src/world/city/escritorio.ts) entrega ao jogo: a sala montada, as telas e a luz do tripé. */
 export interface OfficeSite {
@@ -20,6 +21,7 @@ export interface OfficeSite {
   room: THREE.Object3D;
   code: CodeScreen;
   commits: CommitScreen;
+  stats: StatsPanel;
   clock: DeskClock;
   /** Material da luz vermelha do tripé (pisca). */
   tally: THREE.MeshStandardMaterial;
@@ -38,6 +40,9 @@ const WAVE_IN = 2;
 const WAVE_OUT = 3.2;
 /** Diferença de altura (m) entre o pé de quem chega e o piso da sala para contar como "na sala". */
 const SAME_FLOOR = 1.5;
+const GITHUB_ACTIVITY_URL = import.meta.env.VITE_GITHUB_ACTIVITY_URL || 'https://www.matheussaleh.com.br/api/github/activity';
+const GITHUB_REFRESH_MS = 5 * 60_000;
+const GITHUB_RETRY_MS = 60_000;
 
 export class OfficeLive {
   private readonly room = new THREE.Group();
@@ -51,6 +56,8 @@ export class OfficeLive {
   private armed = true;
   private time = 0;
   private clockTimer = 0;
+  private githubRequest: AbortController | null = null;
+  private githubRefreshAt = 0;
 
   constructor(private readonly site: OfficeSite, asset: CharacterAsset | null, cfg: Config, scene: THREE.Scene) {
     site.room.updateWorldMatrix(true, false);
@@ -83,6 +90,7 @@ export class OfficeLive {
     }
     if (!active) return;
 
+    if (!this.githubRequest && performance.now() >= this.githubRefreshAt) void this.refreshGithub();
     this.time += dt;
     const { code, commits } = this.site;
     code.update(dt);
@@ -98,6 +106,31 @@ export class OfficeLive {
     if (!this.npc) return;
     this.react(walkers);
     this.npc.update(dt, code.typing, this.grips);
+  }
+
+  private async refreshGithub(): Promise<void> {
+    const request = new AbortController();
+    this.githubRequest = request;
+    const timeout = setTimeout(() => request.abort(), 10_000);
+    let interval = GITHUB_RETRY_MS;
+    try {
+      const response = await fetch(GITHUB_ACTIVITY_URL, { signal: request.signal, credentials: 'omit' });
+      if (!response.ok) return;
+      const data: unknown = await response.json();
+      if (request.signal.aborted || typeof data !== 'object' || data === null) return;
+      const { activity, recentCommits } = data as Record<string, unknown>;
+      const stats = parseGithubActivity(activity);
+      const commits = parseGithubCommits(recentCommits);
+      if (stats) this.site.stats.show(stats, false);
+      if (commits.length > 0) this.site.commits.showCommits(commits, false);
+      if (stats) interval = GITHUB_REFRESH_MS;
+    } catch {
+      // As telas mantêm os dados anteriores (ou o conteúdo inicial) até a próxima tentativa.
+    } finally {
+      clearTimeout(timeout);
+      this.githubRefreshAt = performance.now() + interval;
+      this.githubRequest = null;
+    }
   }
 
   /** Aceno uma vez por chegada, virado para quem está mais perto. */
@@ -120,6 +153,7 @@ export class OfficeLive {
   }
 
   dispose(): void {
+    this.githubRequest?.abort();
     this.room.removeFromParent();
   }
 }
