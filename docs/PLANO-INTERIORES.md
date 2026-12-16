@@ -104,7 +104,7 @@ Acompanhamento no GitHub: épico #34.
 
 | Fase | Tema | Situação |
 |---|---|---|
-| I1 (#27) | Infraestrutura: `InteriorManager`, `space`, fade/teleporte, luz e áudio internos, câmera de interior, uma sala de teste | ✅ (aguardando teste) |
+| I1 (#27) | Infraestrutura: `InteriorManager`, `space`, fade/teleporte, luz e áudio internos, câmera de interior, uma sala de teste | ✅ |
 | I2 (#28) | Kit de interiores + saguão contínuo em 3 tipos de prédio (repartição, gabinete, Banco Confiança) | ⏳ |
 | I3 (#29) | NPCs internos, interação com E, balões, cadeia de burocracia (senha, balcão, carimbo) | ⏳ |
 | I4 (#30) | `DispatchManager`: oferta no rádio, fases, HUD, minimapa, pagamento | ⏳ |
@@ -135,6 +135,10 @@ Parar para teste ao fim de cada fase. `npm run build` precisa passar.
 - Áudio: ambiente abafado e bem baixo, e música de saguão (faixa `saguao`).
 - Medido (Chrome headless): 2º andar com cerca de 108 draw calls. Os colisores voltam ao número de antes
   ao sair.
+- Testado no jogo (#27): rua → térreo → elevador → 2º andar → térreo → rua com **E** e com o botão de
+  toque (`tb-e`), câmera do corredor estável a 3,6 m/FOV 66 sem atravessar parede, e saída automática
+  no "Menu principal" e no fim do expediente (este último não saía: `endShift` agora chama
+  `leaveInteriorNow` antes do contracheque).
 - **Ainda não feito (fica para as próximas fases):** paredes semitransparentes entre câmera e Josué (a
   colisão já resolve nos dois andares de teste), instanciar os móveis (I2) e outros jogadores visíveis
   dentro do prédio (I6; hoje eles veem o Josué parado na porta).
