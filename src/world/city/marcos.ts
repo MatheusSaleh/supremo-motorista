@@ -5,8 +5,10 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { t } from '../../core/i18n';
 import { formatAddress, sectorName } from '../../data/addresses';
+import { MISSION_BUILDINGS } from '../interiors/buildings';
 import { placeMatrix, rectOf, type CityBuilder } from './builder';
 import { canvasTexture, createGlassFacadeTexture } from './materials';
+import { buildLobby } from './saguao';
 import { createRng } from '../../core/random';
 import { BOUNDS, EIXAO, EIXO, MARCOS, ROAD, ROAD_CENTER, ROAD_INNER, VIA_SUL } from './layout';
 
@@ -17,6 +19,7 @@ export function buildMarcos(b: CityBuilder): void {
   buildPgr(b);
   buildInss(b);
   buildBanco(b);
+  buildReparticao(b);
   buildMuseuBiblioteca(b);
   buildPf(b);
   buildTeatro(b);
@@ -174,13 +177,82 @@ function buildInss(b: CityBuilder): void {
 function buildBanco(b: CityBuilder): void {
   const s = MARCOS.banco;
   const g = b.group('banco-confianca');
-  b.box(g, s.w + 20, 6, s.d + 20, b.mats.concreteDark, s.x, 3, s.z);
+  // I2 (#28): o embasamento deixa de ser maciço — a faixa oeste vira o saguão contínuo da sede, com
+  // caixas e o elevador para a diretoria (andar de bolso). A torre acima não muda.
+  const pod = { w: s.w + 20, d: s.d + 20, h: 6 };
+  const lobby = { minX: s.x - pod.w / 2, maxX: s.x - 1, minZ: s.z - 12, maxZ: s.z + 12 };
+  // Calçada de acesso acompanha o terreno até os degraus do saguão.
+  b.slab(g, { minX: lobby.minX - 6, maxX: lobby.minX, minZ: s.z - 4, maxZ: s.z + 4 }, 0.15, b.mats.walk);
+  const lg = buildLobby(b, g, {
+    building: MISSION_BUILDINGS.banco,
+    rect: lobby,
+    floorY: 0.15,
+    entranceSide: 'minX',
+    entranceAt: s.z,
+    signKey: 'interior.sign.banco',
+    signSubKey: 'interior.sign.bancoSub',
+    counterKey: 'interior.sign.caixas',
+    seed: 28131,
+  });
+  // Maciços do embasamento ao redor da cavidade, no grupo do saguão (mesma cota, fundação até −1,8 m;
+  // recuos de 0,3 m evitam faces coplanares com as paredes dele).
+  b.box(lg, pod.w, 0.5, pod.d, b.mats.concreteDark, s.x, pod.h - 0.25, s.z); // laje do embasamento
+  b.box(lg, s.x + pod.w / 2 - (lobby.maxX + 0.3), pod.h + 1.8, pod.d, b.mats.concreteDark, (lobby.maxX + 0.3 + s.x + pod.w / 2) / 2, (pod.h - 1.8) / 2, s.z);
+  for (const side of [-1, 1]) {
+    const z0 = side < 0 ? s.z - pod.d / 2 : lobby.maxZ + 0.3;
+    const z1 = side < 0 ? lobby.minZ - 0.3 : s.z + pod.d / 2;
+    b.box(lg, lobby.maxX + 0.3 - lobby.minX, pod.h + 1.8, z1 - z0, b.mats.concreteDark, (lobby.minX + lobby.maxX + 0.3) / 2, (pod.h - 1.8) / 2, (z0 + z1) / 2);
+  }
+  // Faixa sobre o vidro do saguão, fechando o embasamento de frente para a Via Sul.
+  b.box(lg, 0.4, 2, lobby.maxZ - lobby.minZ, b.mats.concreteDark, lobby.minX + 0.2, 4.9, s.z);
   b.box(g, s.w, s.h, s.d, glass(0xd8b45a, s.w / 3, s.h / 3.6, 0.5), s.x, s.h / 2 + 6, s.z, 'banco');
   b.box(g, s.w + 1, 4, s.d + 1, b.mats.metal, s.x, s.h + 8, s.z);
   b.letreiro(g, t('place.banco'), s.x - s.w / 2 - 0.6, s.h + 2, s.z, -Math.PI / 2, 28, 4, { bg: '#13213b', fg: '#e9c46a' });
   b.occupy(rectOf(s.x, s.z, s.w + 20, s.d + 20, 4));
-  b.landmarks.push({ name: t('place.banco'), x: s.x, z: s.z });
+  b.landmarks.push({ name: t('place.banco'), x: s.x, z: s.z, icon: 'mission' });
   b.address('banco', formatAddress('SBC', [{ kind: 'quadra', v: 1 }, { kind: 'bloco', v: 'C' }]), VIA_SUL.x + ROAD.local / 2 + 5, s.z);
+}
+
+/**
+ * Repartição Geral de Ofícios (FICTÍCIA, prédio de missão da I2): lâmina de vidro com brises sobre
+ * pilotis na Via Sul, térreo contínuo de protocolo e dois andares de bolso. Fica entre dois marcos
+ * reais que são só cenário (INSS ao norte) e o Banco Confiança ao sul.
+ */
+function buildReparticao(b: CityBuilder): void {
+  const s = MARCOS.reparticao;
+  const g = b.group('reparticao-geral');
+  const coreBottom = 4.4;
+  b.box(g, s.w, s.h - coreBottom, s.d, glass(0x8fa8b5, s.d / 4, s.h / 4), s.x, coreBottom + (s.h - coreBottom) / 2, s.z, 'reparticao');
+  b.box(g, s.w + 2, 0.3, s.d + 2, b.mats.white, s.x, coreBottom - 0.15, s.z); // forro dos pilotis
+  b.box(g, s.w + 3, 1.2, s.d + 3, b.mats.white, s.x, s.h + 0.6, s.z);
+  const fins: THREE.Matrix4[] = [];
+  for (let z = s.z - s.d / 2 + 2; z <= s.z + s.d / 2 - 2; z += 4) fins.push(placeMatrix(s.x - s.w / 2 - 0.8, (s.h + coreBottom) / 2, z));
+  const finMesh = b.instanced(g, new THREE.BoxGeometry(1.2, s.h - coreBottom, 0.5), b.mats.white, fins, undefined, 'brises-reparticao');
+  finMesh.userData.cameraIgnore = true;
+
+  const lobby = { minX: s.x - s.w / 2, maxX: s.x + 2, minZ: s.z - 12, maxZ: s.z + 12 };
+  b.slab(g, { minX: lobby.minX - 6, maxX: lobby.minX, minZ: s.z - 4, maxZ: s.z + 4 }, 0.15, b.mats.walk);
+  const lg = buildLobby(b, g, {
+    building: MISSION_BUILDINGS.reparticao,
+    rect: lobby,
+    floorY: 0.15,
+    entranceSide: 'minX',
+    entranceAt: s.z,
+    signKey: 'interior.sign.reparticao',
+    signSubKey: 'interior.sign.reparticaoSub',
+    counterKey: 'interior.sign.atendimento',
+    seed: 28121,
+  });
+  // Núcleo de serviços atrás do saguão e pilotis no térreo livre restante (no grupo do saguão,
+  // com fundação até −1,8 m para o lado baixo do terreno).
+  b.box(lg, s.x + s.w / 2 - (lobby.maxX + 0.3), coreBottom + 1.8, lobby.maxZ - lobby.minZ, b.mats.concrete, (lobby.maxX + 0.3 + s.x + s.w / 2) / 2, (coreBottom - 1.8) / 2, s.z);
+  for (const px of [s.x - s.w / 2 + 1, s.x + s.w / 2 - 1])
+    for (const pz of [s.z - s.d / 2 + 2, s.z - 15, s.z + 15, s.z + s.d / 2 - 2]) b.box(lg, 0.7, coreBottom + 1.8, 0.7, b.mats.white, px, (coreBottom - 1.8) / 2, pz);
+
+  b.letreiro(g, t('interior.name.reparticao'), s.x - s.w / 2 - 1.7, s.h - 2.5, s.z, -Math.PI / 2, 26, 2.6, { bg: '#f3f1ea', fg: '#1d2a33' });
+  b.occupy(rectOf(s.x, s.z, s.w, s.d, 4));
+  b.landmarks.push({ name: t('interior.name.reparticao'), x: s.x, z: s.z, icon: 'mission' });
+  b.address('reparticao', formatAddress('SBC', [{ kind: 'quadra', v: 1 }, { kind: 'bloco', v: 'R' }]), VIA_SUL.x + ROAD.local / 2 + 5, s.z);
 }
 
 /** Museu Nacional (cúpula branca com rampa) e Biblioteca Nacional (bloco branco com brises). */

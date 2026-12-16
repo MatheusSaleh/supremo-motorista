@@ -3,7 +3,9 @@
 import GUI from 'lil-gui';
 import Stats from 'stats.js';
 import type { Game } from './Game';
+import { t } from './i18n';
 import { drawOccupancy, type OccupancyReport } from '../world/city/occupancy';
+import { MISSION_BUILDINGS } from '../world/interiors/buildings';
 
 export function setupDevTools(game: Game): () => void {
   const cfg = game.cfg;
@@ -42,6 +44,20 @@ export function setupDevTools(game: Game): () => void {
       game.cameraRig.yaw = yaw + Math.PI;
     };
     tp.add({ go }, 'go').name(lm.name);
+  }
+  // Interiores I2 (#28): os saguões contínuos (a pé, em frente ao elevador) e os andares de bolso
+  // dos prédios de missão. Descer do bolso devolve ao saguão, como pelo elevador.
+  const ti = tp.addFolder('Interiores (I2)');
+  for (const building of Object.values(MISSION_BUILDINGS)) {
+    const door = level?.doors?.find((d) => d.id === building.doorId);
+    if (door) {
+      const go = () => game.debugTeleportCity(door.x, door.y + 0.3, door.z, door.yaw);
+      ti.add({ go }, 'go').name(`Saguão: ${t(building.nameKey)}`);
+    }
+    for (const floor of building.floors) {
+      const go = () => game.debugTeleportPocket(floor.space, building.doorId);
+      ti.add({ go }, 'go').name(`${t(building.nameKey)}: ${floor.level}º andar`);
+    }
   }
   tp.close();
 

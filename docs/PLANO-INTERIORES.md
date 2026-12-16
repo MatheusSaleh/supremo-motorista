@@ -105,7 +105,7 @@ Acompanhamento no GitHub: épico #34.
 | Fase | Tema | Situação |
 |---|---|---|
 | I1 (#27) | Infraestrutura: `InteriorManager`, `space`, fade/teleporte, luz e áudio internos, câmera de interior, uma sala de teste | ✅ |
-| I2 (#28) | Kit de interiores + saguão contínuo em 3 tipos de prédio (repartição, gabinete, Banco Confiança) | ⏳ |
+| I2 (#28) | Kit de interiores + saguão contínuo em 3 tipos de prédio (repartição, gabinete, Banco Confiança) | ✅ |
 | I3 (#29) | NPCs internos, interação com E, balões, cadeia de burocracia (senha, balcão, carimbo) | ⏳ |
 | I4 (#30) | `DispatchManager`: oferta no rádio, fases, HUD, minimapa, pagamento | ⏳ |
 | I5 (#31) | Complicações e integração: suspeição, perseguidores na porta, guincho, variações de documento | ⏳ |
@@ -142,6 +142,39 @@ Parar para teste ao fim de cada fase. `npm run build` precisa passar.
 - **Ainda não feito (fica para as próximas fases):** paredes semitransparentes entre câmera e Josué (a
   colisão já resolve nos dois andares de teste), instanciar os móveis (I2) e outros jogadores visíveis
   dentro do prédio (I6; hoje eles veem o Josué parado na porta).
+
+### I2 — térreo contínuo e três prédios de missão (feito, #28)
+- **Saguão contínuo como peça do kit** (`src/world/city/saguao.ts`): térreo aberto de vidro com
+  portaria/balcão, espera, painel de senha e elevadores, montado no lote pelo gerador da cidade. A
+  casca acima (palácio/torre) continua mesclada e instanciada como sempre. Balizadores no vão de
+  entrada: passa o Josué a pé, o carro oficial fica de fora. Cada saguão assenta como peça rígida na
+  cota mais alta do lote (fundação funda + degraus, como a torre do escritório): nivelado pela cota
+  mínima, a grama atravessava o piso — o terreno varia até 1,4 m sob o Banco Confiança.
+- **Três prédios, só fictícios** (`src/world/interiors/buildings.ts`): o Anexo de Protocolo (gabinete
+  do Tribunal, 1 andar de bolso), a nova **Repartição Geral de Ofícios** na Via Sul (2 andares) e a
+  sede do **Banco Confiança S.A.** (1 andar). A porta de bolso do Tribunal acabou: entra-se andando
+  pelo saguão e o elevador leva ao bolso; ao descer, o Josué reaparece no saguão, que é o `anchor`
+  dele no minimapa/multiplayer enquanto está lá em cima.
+- **Kit em módulos de 4 m** (`src/world/interiors/floorPlan.ts`, lógica pura): corredor central,
+  saguão do elevador e salas (recepção, protocolo, espera, gabinete, copa, cartório) combinadas pela
+  seed fixa de cada andar — a mesma seed gera o mesmo andar para todos. Teste:
+  `node tools/teste-interiores-i2.mjs`. O `spaces.ts` só traduz a planta para o `RoomKit`.
+- **Móveis instanciados:** cadeiras, luminárias, caixilhos, puxadores, pilhas de papel e folhagens
+  viraram `InstancedMesh` por material/geometria (`RoomKit.finish`). Medido no jogo (anexo-2, andar
+  com 8 salas): 151 peças em 7 malhas instanciadas e ~104 draw calls no frame, contra as ~108 da
+  salinha de duas peças da I1.
+- **LOD:** móveis, placas e luminárias dos saguões têm `cullDistance` de 80 m; de longe sobra só a
+  fachada de vidro e a casca.
+- **Pedestres:** `occupy` no lote e `Level.keepOut` com os retângulos dos saguões — trechos de
+  calçada que cruzam um saguão saem do grafo de passeio (`Pedestrians`).
+- **Câmera:** `indoorAt` cobre os saguões (distância/pitch de interior). As paredes sólidas de
+  saguões e andares têm material próprio com `alphaHash`; quando encurtar a câmera a deixaria colada
+  no Josué, o `CameraRig` dissolve a parede em dithering em vez de atravessá-la.
+- **Minimapa:** prédios de missão ganharam ícone próprio (`Landmark.icon = 'mission'`, folha de
+  ofício com carimbo).
+- Testado no jogo (Chrome headless, build `?debug`): entrar andando no saguão do Tribunal, elevador
+  nos três prédios (inclusive Repartição 2º → 3º → 2º → saguão), `anchor` no saguão, LOD a 80 m e as
+  draw calls acima. `npm run build` verde.
 
 ## Riscos
 

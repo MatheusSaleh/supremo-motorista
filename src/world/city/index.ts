@@ -7,7 +7,7 @@ import { buildCentro } from './centro';
 import { buildOeste } from './oeste';
 import { buildOrla } from './orla';
 import { buildVida } from './vida';
-import { CityBuilder, type Rect } from './builder';
+import { CityBuilder, inRect, type Rect } from './builder';
 import { buildEixao } from './eixao';
 import { buildEscritorio } from './escritorio';
 import { buildEsplanada } from './esplanada';
@@ -95,11 +95,39 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
     return { center: { x, z }, spawn: s.player, spawnYaw: s.playerYaw, fleet: s.fleet, lamp };
   });
   const home = garages[0];
-  const doors = b.doors.map((d) => ({ ...d, y: d.y + heightAt(d.x, d.z) }));
+  // Saguões contínuos (I2): cada grupo sobe inteiro para a cota mais alta do seu lote (como a torre
+  // do escritório), e a porta do elevador e o teste de interior passam a usar essa cota — não o
+  // relevo ponto a ponto, que deixaria a grama atravessar o piso no lado alto.
+  const lobbyBase = new Map<string, number>();
+  for (const e of b.indoorRects) {
+    if (!e.group || !e.doorId) continue;
+    const { rect } = e;
+    const base = Math.max(
+      heightAt(rect.minX, rect.minZ),
+      heightAt(rect.maxX, rect.minZ),
+      heightAt(rect.minX, rect.maxZ),
+      heightAt(rect.maxX, rect.maxZ),
+      heightAt((rect.minX + rect.maxX) / 2, (rect.minZ + rect.maxZ) / 2),
+    );
+    e.group.position.y = base;
+    lobbyBase.set(e.doorId, base);
+  }
+  b.root.updateMatrixWorld(true);
+  const doors = b.doors.map((d) => {
+    const base = lobbyBase.get(d.id);
+    return base === undefined ? { ...d, y: d.y + heightAt(d.x, d.z) } : { ...d, y: d.y + base };
+  });
+  const inLobby = (p: { x: number; y: number; z: number }) =>
+    b.indoorRects.some((e) => {
+      if (!inRect(e.rect, p.x, p.z)) return false;
+      const base = e.doorId ? (lobbyBase.get(e.doorId) ?? heightAt(p.x, p.z)) : heightAt(p.x, p.z);
+      return p.y > base + e.floorY - 0.5 && p.y < base + e.ceilY;
+    });
   return {
     doors,
     lifts: officeAccess.lifts,
-    indoorAt: officeAccess.indoorAt,
+    indoorAt: (p) => officeAccess.indoorAt(p) || inLobby(p),
+    keepOut: b.indoorRects.map(({ rect }) => ({ ...rect })),
     office: officeAccess.office,
     root: b.root,
     spawn: home.spawn,
