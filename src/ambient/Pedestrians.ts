@@ -5,7 +5,7 @@
 // Local a cada jogador (não sincroniza no multiplayer).
 import * as THREE from 'three';
 import { createRng } from '../core/random';
-import type { WaterArea } from '../world/Level';
+import type { LevelBounds, WaterArea } from '../world/Level';
 import type { RoadGraph, RoadNode } from '../world/RoadGraph';
 import { GroundProbe } from './GroundProbe';
 import { advanceWalker, randomNodeAround, startWalker, type Walker } from './graphWalk';
@@ -74,13 +74,17 @@ export class Pedestrians {
     private readonly heightAt: (x: number, z: number) => number,
     water: readonly WaterArea[],
     private readonly stops: readonly { x: number; z: number; yaw: number }[],
+    keepOut: readonly LevelBounds[] = [],
   ) {
     this.probe = new GroundProbe(physics, heightAt);
-    // Pedestre não anda sobre a água (a Ponte JK fica só para os carros).
+    // Pedestre não anda sobre a água (a Ponte JK fica só para os carros) nem atravessa os saguões
+    // contínuos dos prédios de missão (I2): trecho de calçada que cruza um deles (com folga para o
+    // deslocamento lateral da calçada) sai do grafo de passeio.
     this.allowed = (a, b) => {
       const mx = (a.x + b.x) / 2;
       const mz = (a.z + b.z) / 2;
-      return !water.some((w) => mx > w.minX && mx < w.maxX && mz > w.minZ && mz < w.maxZ);
+      if (water.some((w) => mx > w.minX && mx < w.maxX && mz > w.minZ && mz < w.maxZ)) return false;
+      return !keepOut.some((r) => segmentHitsRect(a.x, a.z, b.x, b.z, r.minX - 3, r.minZ - 3, r.maxX + 3, r.maxZ + 3));
     };
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
     const make = (geo: THREE.BufferGeometry, name: string) => {
@@ -254,4 +258,25 @@ export class Pedestrians {
 /** Calçada: à direita de quem anda, logo depois da borda da pista (um pouco aleatório por pedestre). */
 function sidewalkOffset(from: RoadNode, to: RoadNode): number {
   return Math.min(from.width, to.width) / 2 + 2.2;
+}
+
+/** O segmento (x1,z1)→(x2,z2) encosta no retângulo? (recorte de Liang–Barsky) */
+function segmentHitsRect(x1: number, z1: number, x2: number, z2: number, minX: number, minZ: number, maxX: number, maxZ: number): boolean {
+  const dx = x2 - x1;
+  const dz = z2 - z1;
+  let t0 = 0;
+  let t1 = 1;
+  const clip = (p: number, q: number) => {
+    if (p === 0) return q >= 0;
+    const r = q / p;
+    if (p < 0) {
+      if (r > t1) return false;
+      if (r > t0) t0 = r;
+    } else {
+      if (r < t0) return false;
+      if (r < t1) t1 = r;
+    }
+    return true;
+  };
+  return clip(-dx, x1 - minX) && clip(dx, maxX - x1) && clip(-dz, z1 - minZ) && clip(dz, maxZ - z1);
 }

@@ -114,7 +114,7 @@ export class InteriorManager {
     }
     for (const d of this.doors) {
       if (Math.hypot(feet.x - d.x, feet.z - d.z) <= 1.6 && Math.abs(feet.y - d.y) < 2) {
-        return { promptKey: 'interior.prompt.enter', nameKey: d.nameKey, to: { kind: 'space', space: d.space, spawn: d.spawn }, door: d };
+        return { promptKey: d.promptKey ?? 'interior.prompt.enter', nameKey: d.nameKey, to: { kind: 'space', space: d.space, spawn: d.spawn }, door: d };
       }
     }
     for (const l of this.lifts) {
@@ -203,6 +203,8 @@ export class InteriorManager {
             mat.map.dispose();
             mat.dispose();
           }
+          // Trechos de parede têm material próprio (dithering da câmera, kit.ts).
+          if (o.userData.fadeOccluder && !Array.isArray(o.material)) (o.material as THREE.Material).dispose();
         }
       });
     }

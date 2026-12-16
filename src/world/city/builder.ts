@@ -65,6 +65,13 @@ export class CityBuilder {
   readonly signs: SignSpec[] = [];
   /** Portas de prédios com interior (y relativo ao chão; o relevo é somado em createCity). */
   readonly doors: LevelDoor[] = [];
+  /**
+   * Saguões contínuos dos prédios de missão (I2): viram `indoorAt` (câmera de interior) e `keepOut`
+   * (pedestres ambiente não atravessam) no Level. O grupo do saguão não acompanha o relevo
+   * (noDrape): em createCity ele sobe inteiro para a cota mais alta do lote, como a torre do
+   * escritório — nivelado pela cota mínima, a grama atravessaria o piso no lado alto do terreno.
+   */
+  readonly indoorRects: { rect: Rect; floorY: number; ceilY: number; group?: THREE.Object3D; doorId?: string }[] = [];
   /** Árvores em posições escolhidas (cinturões das quadras, alamedas); plantadas antes dos bosques. */
   readonly treeSpots: { x: number; z: number; s: number }[] = [];
 

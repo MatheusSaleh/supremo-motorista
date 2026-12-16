@@ -103,8 +103,54 @@ export class RoomKit {
   readonly root = new THREE.Group();
   readonly boxes: BoxCollider[] = [];
   readonly cameraMeshes: THREE.Mesh[] = [];
+  /**
+   * Peças repetidas (cadeiras, luminárias, puxadores, caixilhos…) esperando virar InstancedMesh:
+   * caixas unitárias escaladas por matriz, agrupadas por material, e geometrias avulsas (folhagem).
+   * Um andar da I1 tinha ~108 draw calls com uma malha por peça; instanciando, cada grupo vira uma.
+   */
+  private readonly instBoxes = new Map<THREE.Material, THREE.Matrix4[]>();
+  private readonly instGeos = new Map<string, { geo: THREE.BufferGeometry; mat: THREE.Material; matrices: THREE.Matrix4[] }>();
 
   constructor(readonly mats: InteriorMaterials) {}
+
+  /** Caixa decorativa instanciada (sem colisor nem câmera própria; quem chama registra o colisor se precisar). */
+  private ibox(w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, yaw = 0): void {
+    let list = this.instBoxes.get(mat);
+    if (!list) this.instBoxes.set(mat, (list = []));
+    list.push(
+      new THREE.Matrix4().compose(
+        new THREE.Vector3(x, y, z),
+        new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw),
+        new THREE.Vector3(w, h, d),
+      ),
+    );
+  }
+
+  private igeo(key: string, geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, sy = 1): void {
+    let e = this.instGeos.get(key);
+    if (!e) this.instGeos.set(key, (e = { geo, mat, matrices: [] }));
+    e.matrices.push(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(1, sy, 1)));
+  }
+
+  /** Materializa as peças instanciadas (uma draw call por material/geometria). Chame ao fim da montagem. */
+  finish(): void {
+    for (const [mat, matrices] of this.instBoxes) {
+      const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, matrices.length);
+      matrices.forEach((mtx, i) => mesh.setMatrixAt(i, mtx));
+      mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      this.root.add(mesh);
+    }
+    this.instBoxes.clear();
+    for (const { geo, mat, matrices } of this.instGeos.values()) {
+      const mesh = new THREE.InstancedMesh(geo, mat, matrices.length);
+      matrices.forEach((mtx, i) => mesh.setMatrixAt(i, mtx));
+      mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      this.root.add(mesh);
+    }
+    this.instGeos.clear();
+  }
 
   /**
    * Caixa com UV em escala de mundo (texturas repetem a cada `uvScale` m). `collide` cria colisor;
@@ -167,8 +213,12 @@ export class RoomKit {
       const len = b - a;
       const mid = (a + b) / 2;
       const h = y1 - y0;
-      if (alongX) this.box(len, h, WALL, m.wall, mid, y0 + h / 2, fixed, { uvScale: 2 });
-      else this.box(WALL, h, len, m.wall, fixed, y0 + h / 2, mid, { uvScale: 2 });
+      // Material próprio por trecho de parede: a câmera o dissolve em dithering (alphaHash) quando ele
+      // fica entre ela e o Josué, sem precisar encurtar a distância de uma vez (CameraRig.fadeOccluder).
+      const wm = m.wall.clone();
+      wm.alphaHash = true;
+      const segMesh = alongX ? this.box(len, h, WALL, wm, mid, y0 + h / 2, fixed, { uvScale: 2 }) : this.box(WALL, h, len, wm, fixed, y0 + h / 2, mid, { uvScale: 2 });
+      segMesh.userData.fadeOccluder = true;
       // Lambri (faixa baixa mais escura), só visual e levemente saliente dos dois lados.
       if (wainscot && y0 === 0) {
         if (alongX) this.box(len, 0.9, WALL + 0.04, m.wallLow, mid, 0.45, fixed, { collide: false, camera: false });
@@ -184,10 +234,10 @@ export class RoomKit {
     seg(cursor, to, 0, height);
   }
 
-  /** Painéis de luz no teto (grade), só visuais. */
+  /** Painéis de luz no teto (grade), só visuais e instanciados. */
   ceilingLights(r: RoomRect, height: number, spacing = 3): void {
     for (let x = r.minX + spacing / 2; x < r.maxX; x += spacing)
-      for (let z = r.minZ + spacing / 2; z < r.maxZ; z += spacing) this.box(1.2, 0.04, 0.6, this.mats.lamp, x, height - 0.02, z, { collide: false });
+      for (let z = r.minZ + spacing / 2; z < r.maxZ; z += spacing) this.ibox(1.2, 0.04, 0.6, this.mats.lamp, x, height - 0.02, z);
   }
 
   /** Luz pontual (sem sombra) para dar volume ao cômodo. */
@@ -204,19 +254,24 @@ export class RoomKit {
     const off = fixed + inward * 0.02;
     if (alongX) this.box(width, height, 0.02, this.mats.window, at, y, off, { collide: false });
     else this.box(0.02, height, width, this.mats.window, off, y, at, { collide: false });
-    // Caixilho.
+    // Caixilho (instanciado).
     const frame = this.mats.darkMetal;
     if (alongX) {
-      this.box(width + 0.1, 0.08, 0.06, frame, at, y + height / 2, off, { collide: false });
-      this.box(width + 0.1, 0.08, 0.06, frame, at, y - height / 2, off, { collide: false });
+      this.ibox(width + 0.1, 0.08, 0.06, frame, at, y + height / 2, off);
+      this.ibox(width + 0.1, 0.08, 0.06, frame, at, y - height / 2, off);
     } else {
-      this.box(0.06, 0.08, width + 0.1, frame, off, y + height / 2, at, { collide: false });
-      this.box(0.06, 0.08, width + 0.1, frame, off, y - height / 2, at, { collide: false });
+      this.ibox(0.06, 0.08, width + 0.1, frame, off, y + height / 2, at);
+      this.ibox(0.06, 0.08, width + 0.1, frame, off, y - height / 2, at);
     }
   }
 
   /** Placa com texto (canvas), voltada para `yaw` (0 = olhando para +Z). */
   sign(textKey: StringKey, x: number, y: number, z: number, yaw: number, width = 2, opts: { sub?: StringKey; bg?: string; fg?: string } = {}): void {
+    this.signText(t(textKey), x, y, z, yaw, width, { ...opts, sub: opts.sub ? t(opts.sub) : undefined });
+  }
+
+  /** Como `sign`, com o texto já resolvido (plaquetas numeradas dos andares gerados por seed). */
+  signText(text: string, x: number, y: number, z: number, yaw: number, width = 2, opts: { sub?: string; bg?: string; fg?: string } = {}): void {
     const h = width / 4;
     const tex = canvasTexture(512, 128, (ctx) => {
       ctx.fillStyle = opts.bg ?? '#1f3b5a';
@@ -225,10 +280,10 @@ export class RoomKit {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = `bold ${opts.sub ? 50 : 60}px sans-serif`;
-      ctx.fillText(t(textKey), 256, opts.sub ? 48 : 66, 490);
+      ctx.fillText(text, 256, opts.sub ? 48 : 66, 490);
       if (opts.sub) {
         ctx.font = '30px sans-serif';
-        ctx.fillText(t(opts.sub), 256, 100, 490);
+        ctx.fillText(opts.sub, 256, 100, 490);
       }
     });
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -276,7 +331,7 @@ export class RoomKit {
     }
   }
 
-  /** Fileira de cadeiras de espera (um colisor só para a fileira); `yaw` = para onde os assentos olham. */
+  /** Fileira de cadeiras de espera (assentos instanciados, um colisor só para a fileira). */
   chairRow(x: number, z: number, count: number, alongX: boolean, faceSign: 1 | -1): void {
     const m = this.mats;
     const len = count * 0.6;
@@ -284,24 +339,22 @@ export class RoomKit {
       const o = -len / 2 + 0.3 + i * 0.6;
       const cx = alongX ? x + o : x;
       const cz = alongX ? z : z + o;
-      this.box(0.5, 0.08, 0.5, m.chair, cx, 0.45, cz, { collide: false, camera: false });
+      this.ibox(0.5, 0.08, 0.5, m.chair, cx, 0.45, cz);
       const bx = alongX ? cx : cx - faceSign * 0.23;
       const bz = alongX ? cz - faceSign * 0.23 : cz;
-      this.box(alongX ? 0.5 : 0.06, 0.5, alongX ? 0.06 : 0.5, m.chair, bx, 0.75, bz, { collide: false, camera: false });
+      this.ibox(alongX ? 0.5 : 0.06, 0.5, alongX ? 0.06 : 0.5, m.chair, bx, 0.75, bz);
     }
     // Estrutura metálica e colisor da fileira inteira.
-    this.box(alongX ? len : 0.1, 0.06, alongX ? 0.1 : len, m.darkMetal, x, 0.38, z, { collide: false, camera: false });
+    this.ibox(alongX ? len : 0.1, 0.06, alongX ? 0.1 : len, m.darkMetal, x, 0.38, z);
     this.boxes.push({ hx: alongX ? len / 2 : 0.3, hy: 0.5, hz: alongX ? 0.3 : len / 2, x, y: 0.5, z });
   }
 
-  /** Vaso com planta (colisor fino). */
+  /** Vaso com planta (vaso e folhagem instanciados; colisor fino). */
   plant(x: number, z: number): void {
     const m = this.mats;
-    this.box(0.5, 0.5, 0.5, m.plantPot, x, 0.25, z);
-    const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 0), m.plant);
-    leaves.position.set(x, 0.95, z);
-    leaves.scale.y = 1.3;
-    this.root.add(leaves);
+    this.ibox(0.5, 0.5, 0.5, m.plantPot, x, 0.25, z);
+    this.boxes.push({ hx: 0.25, hy: 0.25, hz: 0.25, x, y: 0.25, z });
+    this.igeo('folhagem', new THREE.IcosahedronGeometry(0.45, 0), m.plant, x, 0.95, z, 1.3);
   }
 
   /** Mesa com tampo e pilha de papéis. */
@@ -311,7 +364,7 @@ export class RoomKit {
     this.box(w - 0.1, 0.72, 0.04, m.wood, x, 0.37, z - d / 2 + 0.05, { collide: false, camera: false });
     this.boxes.push({ hx: w / 2, hy: 0.4, hz: d / 2, x, y: 0.4, z });
     if (papers) {
-      for (let i = 0; i < 4; i++) this.box(0.3, 0.06, 0.4, m.paper, x - w / 4 + i * 0.07, 0.82 + i * 0.06, z + (i % 2) * 0.03, { collide: false, camera: false });
+      for (let i = 0; i < 4; i++) this.ibox(0.3, 0.06, 0.4, m.paper, x - w / 4 + i * 0.07, 0.82 + i * 0.06, z + (i % 2) * 0.03);
     }
   }
 
@@ -323,7 +376,7 @@ export class RoomKit {
     for (let i = 0; i < 4; i++) {
       const fx = Math.sin(yaw) * 0.31;
       const fz = Math.cos(yaw) * 0.31;
-      this.box(alongX ? 0.2 : 0.02, 0.03, alongX ? 0.02 : 0.2, m.metal, x + fx, 0.25 + i * 0.32, z + fz, { collide: false, camera: false });
+      this.ibox(alongX ? 0.2 : 0.02, 0.03, alongX ? 0.02 : 0.2, m.metal, x + fx, 0.25 + i * 0.32, z + fz);
     }
   }
 

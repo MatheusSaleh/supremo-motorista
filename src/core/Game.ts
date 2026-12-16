@@ -299,7 +299,7 @@ export class Game {
     this.pursuers = new Pursuers(this.physics, cfg, this.world.scene, pursuerAssets, this.roadGraph, this.world, audio, this.carEffects);
     const heightAt = level.heightAt ?? (() => 0);
     this.traffic = this.roadGraph ? new AmbientTraffic(this.physics, this.world.scene, this.roadGraph, heightAt) : null;
-    this.pedestrians = this.roadGraph ? new Pedestrians(this.world.scene, this.roadGraph, this.physics, heightAt, level.water, level.busStops ?? []) : null;
+    this.pedestrians = this.roadGraph ? new Pedestrians(this.world.scene, this.roadGraph, this.physics, heightAt, level.water, level.busStops ?? [], level.keepOut ?? []) : null;
     this.env = new Environment(this.settings.realWorld);
     this.office = level.office ? new OfficeLive(level.office, character, cfg, this.world.scene) : null;
     this.atmosphere = new Atmosphere(this.world, audio);
@@ -806,7 +806,9 @@ export class Game {
   /** Atravessa uma porta ou pega o elevador: tela preta, teleporte, troca de cena e câmera. */
   private usePortal(p: ActivePortal): void {
     const to = p.to;
-    const elevator = (this.interiors.inside && to.kind === 'space') || to.kind === 'world';
+    // Elevador: entre andares de bolso, no mapa contínuo, ou do saguão contínuo para o bolso (I2 —
+    // a "porta" da cidade com promptKey próprio é o elevador do saguão, não uma porta de rua).
+    const elevator = (this.interiors.inside && to.kind === 'space') || to.kind === 'world' || !!p.door?.promptKey;
     this.audio.play(elevator ? 'uiNotify' : 'doorOpen');
     this.interiors.transition(() => {
       // Elevador do mapa contínuo: só teleporta (a cena continua a da cidade).
@@ -835,6 +837,40 @@ export class Game {
     this.cameraRig.indoor = on;
     this.ambientAudio.indoor = on;
     this.audio.setMuffled(on || this.mode === 'driving');
+  }
+
+  /**
+   * Teleporte de depuração (menu Debug > Teleporte) para um ponto da cidade — por exemplo o saguão
+   * contínuo de um prédio de missão — saindo do carro e de um interior de bolso se preciso.
+   */
+  debugTeleportCity(x: number, y: number, z: number, yaw: number): void {
+    this.leaveInteriorNow();
+    this.debugOnFoot();
+    this.placePlayer(x, y, z, yaw);
+  }
+
+  /**
+   * Teleporte de depuração para um andar de bolso: entra como se tivesse vindo pelo elevador do
+   * saguão (a porta `doorId` vira a saída e o anchor), então descer devolve ao saguão normalmente.
+   */
+  debugTeleportPocket(spaceId: string, doorId: string): void {
+    const door = this.world.level?.doors?.find((d) => d.id === doorId);
+    this.debugOnFoot();
+    const spot = this.interiors.enter(spaceId, 'elevador', door);
+    this.setIndoor(true);
+    this.placePlayer(spot.x, spot.y, spot.z, spot.yaw);
+  }
+
+  /** Força o modo a pé (teleporte de depuração não passa pelas regras de sair do carro). */
+  private debugOnFoot(): void {
+    if (this.mode !== 'driving') return;
+    this.localPlayer.setEnabled(true);
+    this.mode = 'onFoot';
+    this.carAudio.exit();
+    this.setCockpit(false);
+    if (this.driver) this.driver.visible = false;
+    this.audio.setMuffled(false);
+    this.input.reset();
   }
 
   /** Sai do prédio na hora (sem fade): fim do dia, menu principal. */

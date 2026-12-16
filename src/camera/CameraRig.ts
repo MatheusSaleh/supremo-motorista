@@ -25,6 +25,12 @@ export class CameraRig {
   indoor = false;
 
   private currentDistance: number;
+  /**
+   * Materiais de parede dissolvidos neste frame (dithering via alphaHash, interiores I2): quando uma
+   * parede marcada `fadeOccluder` fica entre a câmera e o Josué num interior/saguão, ela fica
+   * semitransparente em vez de a câmera pular para dentro do cômodo de uma vez.
+   */
+  private readonly faded = new Set<THREE.Material>();
   private lookIdle = Infinity; // tempo desde o último movimento do mouse
   private readonly smoothTarget = new THREE.Vector3();
   private readonly raycaster = new THREE.Raycaster();
@@ -148,11 +154,28 @@ export class CameraRig {
     this.dir.set(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp);
 
     // Colisão: se algo estiver entre o alvo e a câmera, aproxima na hora; afasta suavemente.
+    // Exceção (interiores): parede marcada para dithering se dissolve e a distância fica — sem o
+    // tranco de encurtar de uma vez ao virar num corredor ou encostar no vidro do saguão.
+    for (const m of this.faded) m.opacity = 1;
+    this.faded.clear();
     let allowed = distance;
     this.raycaster.set(this.smoothTarget, this.dir);
     this.raycaster.far = distance + padding;
     const hit = this.raycaster.intersectObjects(this.colliders(this.smoothTarget, this.dir, this.raycaster.far) as THREE.Object3D[], false)[0];
-    if (hit) allowed = Math.max(c.minDistance * 0.25, hit.distance - padding);
+    if (hit) {
+      // Dissolver é o último recurso: só quando encurtar deixaria a câmera colada no Josué (parede
+      // a menos de ~1 m das costas). Fora isso, encurtar mantém a câmera dentro do cômodo — atravessar
+      // a parede a colocaria dentro do núcleo de serviços ou do prédio vizinho.
+      if (this.indoor && hit.object.userData.fadeOccluder && hit.distance < 1.0) {
+        const mats = (hit.object as THREE.Mesh).material;
+        for (const m of Array.isArray(mats) ? mats : [mats]) {
+          m.opacity = 0.15;
+          this.faded.add(m);
+        }
+      } else {
+        allowed = Math.max(c.minDistance * 0.25, hit.distance - padding);
+      }
+    }
 
     if (allowed < this.currentDistance) this.currentDistance = allowed;
     else this.currentDistance += (allowed - this.currentDistance) * damp(c.zoomDamping, dt);

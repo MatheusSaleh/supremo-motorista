@@ -145,6 +145,8 @@ export const MARCOS = {
   // Setor bancário/autarquias (sul, perto da Rodoviária)
   inss: { x: 540, z: 640, w: 22, d: 70, h: 56 },
   banco: { x: 545, z: 830, w: 30, d: 30, h: 92 },
+  // Repartição Geral de Ofícios (FICTÍCIA, prédio de missão da I2): entre o INSS e o Banco Confiança.
+  reparticao: { x: 552, z: 738, w: 28, d: 40, h: 26 },
   // Setor cultural sul (ao lado da Catedral)
   museu: { x: 300, z: 560, r: 38 },
   biblioteca: { x: 300, z: 720, w: 34, d: 90, h: 22 },

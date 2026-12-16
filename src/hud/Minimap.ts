@@ -203,6 +203,9 @@ export class Minimap {
       if (lm.icon === 'office') {
         const k = inside ? 1 : (r - 9) / d;
         this.drawOfficeIcon(p.x * k, p.y * k, inside ? 7 : 5);
+      } else if (lm.icon === 'mission') {
+        const k = inside ? 1 : (r - 9) / d;
+        this.drawMissionIcon(p.x * k, p.y * k, inside ? 7 : 5);
       } else if (!lm.minor) {
         const k = inside ? 1 : (r - 8) / d;
         ctx.fillStyle = '#ffd34d';
@@ -276,6 +279,37 @@ export class Minimap {
     ctx.lineWidth = 3;
     ctx.strokeStyle = 'rgba(255,255,255,0.85)';
     ctx.stroke();
+  }
+
+  /** Prédio de missão (I2): folha de ofício âmbar com o carimbo vermelho no canto. */
+  private drawMissionIcon(x: number, y: number, half: number): void {
+    const ctx = this.ctx;
+    ctx.save();
+    const w = half * 1.5;
+    const h = half * 2;
+    ctx.fillStyle = '#f7f5ee';
+    ctx.strokeStyle = '#b7791f';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, 1.5);
+    ctx.fill();
+    ctx.stroke();
+    if (half >= 6) {
+      // Linhas do ofício e o carimbo.
+      ctx.strokeStyle = 'rgba(60,60,60,0.55)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x - w / 2 + 2.5, y - h / 2 + 3.5 + i * 3);
+        ctx.lineTo(x + w / 2 - 2.5, y - h / 2 + 3.5 + i * 3);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#c0392b';
+      ctx.beginPath();
+      ctx.arc(x + w / 2 - 3.5, y + h / 2 - 3.5, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   /** Escritório do Josué: quadradinho escuro com "</>" ciano (as cores da sala e da vitrine). */

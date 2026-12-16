@@ -1,125 +1,163 @@
-// Espaços (andares) jogáveis. Cada um tem um "slot" fixo, que define onde ele fica no bolso fora do mapa:
+// Espaços (andares) jogáveis de bolso. Cada um tem um "slot" fixo, que define onde ele fica fora do mapa:
 // a mesma coordenada para todos os jogadores (multiplayer, fase I6). Textos em src/data/i18n (interiors).
 //
-// I1: o Anexo de Protocolo do Tribunal (fictício), com térreo e 2º andar, para testar portas, elevador,
-// câmera e iluminação. Na I2 o térreo passa a ser contínuo (no próprio prédio) e entram mais tipos.
-import { RoomKit, type InteriorMaterials, type SpaceBuild } from './kit';
+// I2 (#28): o térreo NÃO é mais um espaço de bolso — virou saguão contínuo no próprio prédio
+// (city/saguao.ts). Aqui ficam só os andares de cima dos três prédios de missão (interiors/buildings.ts),
+// montados do kit de módulos de 4 m a partir da planta por seed (interiors/floorPlan.ts).
+import { t, type StringKey } from '../../core/i18n';
+import { MISSION_BUILDINGS, type MissionBuildingDef, type PocketFloorDef } from './buildings';
+import { planFloor, type PlanRoom } from './floorPlan';
+import { RoomKit, type InteriorMaterials, type PortalSpec, type SpaceBuild } from './kit';
 
 export interface SpaceDef {
   slot: number;
   build: (mats: InteriorMaterials) => SpaceBuild;
 }
 
-const H = 3.8; // pé-direito
+const H = 3.2; // pé-direito dos andares de bolso
 
-/** Térreo do Anexo: saguão de protocolo com balcão, senhas, cadeiras de espera e elevadores. */
-function anexoTerreo(mats: InteriorMaterials): SpaceBuild {
-  const k = new RoomKit(mats);
-  const m = mats;
-  const r = { minX: -8, maxX: 8, minZ: -6, maxZ: 6 };
-  k.room(r, H, { openings: [{ side: 'maxZ', at: 0, width: 2.2, height: 2.7 }] });
-  k.ceilingLights(r, H);
-  k.light(-4, H - 0.5, 0);
-  k.light(4, H - 0.5, 0);
+const MODULE_KEYS: Record<PlanRoom['type'], StringKey> = {
+  recepcao: 'interior.module.recepcao',
+  protocolo: 'interior.module.protocolo',
+  espera: 'interior.module.espera',
+  gabinete: 'interior.module.gabinete',
+  copa: 'interior.module.copa',
+  cartorio: 'interior.module.cartorio',
+};
 
-  // Porta de vidro da rua (fechada; o E leva de volta para fora).
-  k.box(2.2, 2.7, 0.08, m.doorGlass, 0, 1.35, r.maxZ + 0.1);
-  k.box(0.08, 2.7, 0.12, m.darkMetal, 0, 1.35, r.maxZ + 0.04, { collide: false });
-  k.sign('interior.sign.anexo', 0, 3.2, r.maxZ - 0.02, Math.PI, 3.4, { sub: 'interior.sign.anexoSub' });
+/** Mobília de uma sala conforme o módulo da planta (contagens pela `variant` da seed). */
+function furnish(k: RoomKit, room: PlanRoom): void {
+  const m = k.mats;
+  const r = room.rect;
+  const cx = (r.minX + r.maxX) / 2;
+  const cz = (r.minZ + r.maxZ) / 2;
+  // Parede externa é a do fundo da sala (longe do corredor): janelas e arquivos encostam nela.
+  const outX = room.side < 0 ? r.minX : r.maxX;
+  const outSign = room.side < 0 ? 1 : -1;
+  const n = (base: number, extra: number) => base + Math.floor(room.variant * extra);
 
-  // Balcão de protocolo (à direita de quem entra) com três guichês.
-  k.box(5, 1.1, 0.7, m.wood, 4.5, 0.55, -1.5);
-  k.box(5.2, 0.05, 0.9, m.counterTop, 4.5, 1.12, -1.5, { collide: false });
-  for (let i = 0; i < 3; i++) k.box(0.05, 0.6, 0.6, m.doorGlass, 2.4 + i * 1.65, 1.45, -1.5, { collide: false, camera: false });
-  k.sign('interior.sign.protocolo', 4.5, 3.0, r.minZ + 0.02, 0, 3, { sub: 'interior.sign.protocoloSub' });
-  // Painel de senha (sempre chamando outro número).
-  k.sign('interior.sign.senha', 4.5, 2.25, r.minZ + 0.02, 0, 1.6, { bg: '#111111', fg: '#ff4d3d', sub: 'interior.sign.guiche' });
-  k.desk(4.5, -4.2, 3, 0.8);
-  k.fileCabinet(7.3, -5.4, 0);
-  k.fileCabinet(6.6, -5.4, 0);
-
-  // Espera: duas fileiras de cadeiras viradas para o painel de senha.
-  k.chairRow(-3.2, 0.2, 6, true, -1);
-  k.chairRow(-3.2, 2.2, 6, true, -1);
-  k.sign('interior.sign.aguarde', -7.98, 2.4, 1.2, Math.PI / 2, 2.6);
-
-  // Elevadores ao fundo (à esquerda de quem entra).
-  k.elevatorDoor(-4.4, r.minZ, 0);
-  k.elevatorDoor(-2.2, r.minZ, 0);
-  k.sign('interior.sign.elevadores', -3.3, 3.05, r.minZ + 0.02, 0, 2);
-  k.marker(-3.3, -4.9, 1.1);
-  k.marker(0, 4.9, 1.1);
-
-  // Janelas e plantas.
-  for (const z of [-3, 0, 3]) k.window('maxX', r.maxX, z, 1.8, 1.9, 1.4);
-  for (const z of [-3, 3]) k.window('minX', r.minX, z, 1.8, 1.9, 1.4);
-  k.plant(-7.3, 5.3);
-  k.plant(7.3, 5.3);
-  k.plant(-7.3, -5.3);
-
-  return {
-    root: k.root,
-    boxes: k.boxes,
-    cameraMeshes: k.cameraMeshes,
-    spawns: {
-      entrada: { x: 0, y: 0, z: 4.6, yaw: Math.PI },
-      elevador: { x: -3.3, y: 0, z: -4.4, yaw: 0 },
-    },
-    portals: [
-      { x: 0, y: 0, z: 4.9, radius: 1.4, promptKey: 'interior.prompt.street', to: { kind: 'city', door: 'tribunal-anexo' } },
-      { x: -3.3, y: 0, z: -4.9, radius: 1.5, promptKey: 'interior.prompt.up', to: { kind: 'space', space: 'anexo-2', spawn: 'elevador' } },
-    ],
-  };
+  k.window(room.side < 0 ? 'minX' : 'maxX', outX, cz, 2.2, 1.9, 1.4);
+  switch (room.type) {
+    case 'recepcao':
+      k.desk(cx, cz, 2.4, 0.9);
+      k.chairRow(cx + outSign * 2.4, r.minZ + 0.7, 3, true, 1);
+      k.plant(outX - outSign * 0.6, r.maxZ - 0.6);
+      break;
+    case 'protocolo': {
+      // Balcão atravessando a sala, guichês de vidro e arquivos no fundo.
+      k.box(0.7, 1.1, 3.4, m.wood, cx - outSign * 1.2, 0.55, cz);
+      k.box(0.9, 0.05, 3.6, m.counterTop, cx - outSign * 1.2, 1.12, cz, { collide: false });
+      k.desk(outX - outSign * 1.2, cz, 1, 2.6);
+      for (let i = 0; i < n(2, 3); i++) k.fileCabinet(outX - outSign * 0.35, r.minZ + 0.7 + i * 0.65, room.side < 0 ? Math.PI / 2 : -Math.PI / 2);
+      break;
+    }
+    case 'espera':
+      k.chairRow(cx, cz - 0.9, n(4, 4), true, -1);
+      k.chairRow(cx, cz + 0.9, n(4, 4), true, -1);
+      k.plant(outX - outSign * 0.6, r.minZ + 0.6);
+      break;
+    case 'gabinete':
+      k.desk(cx + outSign * 0.8, cz, room.main ? 2.6 : 2, 1);
+      k.box(0.6, 1.0, 0.6, m.chair, cx + outSign * 0.8, 0.5, cz - 1);
+      for (let i = 0; i < n(1, 3); i++) k.fileCabinet(outX - outSign * 0.35, r.minZ + 0.7 + i * 0.65, room.side < 0 ? Math.PI / 2 : -Math.PI / 2);
+      if (room.main) k.sign('interior.sign.despacho', outX - outSign * 0.02, 2.5, cz, room.side < 0 ? Math.PI / 2 : -Math.PI / 2, 1.8, { bg: '#d8c9a3', fg: '#2b2b2b' });
+      k.plant(outX - outSign * 0.6, r.maxZ - 0.6);
+      break;
+    case 'copa':
+      // Bancada no fundo e mesinha com cadeiras (o cafezinho é sagrado).
+      k.box(0.6, 0.95, 3.2, m.woodLight, outX - outSign * 0.35, 0.475, cz);
+      k.desk(cx - outSign * 0.6, cz, 1.4, 1.4, false);
+      k.chairRow(cx - outSign * 0.6, cz - 1.3, 2, true, -1);
+      k.plant(outX - outSign * 0.6, r.minZ + 0.6);
+      break;
+    case 'cartorio':
+      for (let i = 0; i < n(4, 2); i++) k.fileCabinet(outX - outSign * 0.35, r.minZ + 0.55 + i * 0.65, room.side < 0 ? Math.PI / 2 : -Math.PI / 2);
+      for (let i = 0; i < n(2, 2); i++) k.fileCabinet(cx + outSign * 0.5, r.minZ + 0.55 + i * 0.65, room.side < 0 ? Math.PI / 2 : -Math.PI / 2);
+      k.desk(cx - outSign * 1.4, r.maxZ - 0.8, 1.6, 0.8);
+      break;
+  }
 }
 
-/** 2º andar do Anexo: corredor estreito com gabinetes e uma sala de despacho. */
-function anexoSegundo(mats: InteriorMaterials): SpaceBuild {
+/** Monta um andar de bolso a partir da planta modular da seed do prédio. */
+function buildPocketFloor(building: MissionBuildingDef, floor: PocketFloorDef, below: PocketFloorDef | undefined, above: PocketFloorDef | undefined, mats: InteriorMaterials): SpaceBuild {
   const k = new RoomKit(mats);
-  const m = mats;
-  const corr = { minX: -1.4, maxX: 1.4, minZ: -14, maxZ: 3 };
-  const office = { minX: 1.6, maxX: 9.6, minZ: -11, maxZ: -3 };
-  // A parede entre os dois fica só no corredor (com a porta da sala); a sala não repete a parede.
-  k.room(corr, H - 0.6, { openings: [{ side: 'maxX', at: -7, width: 1.2, height: 2.2 }] });
-  k.room(office, H - 0.6, { floor: m.carpet, skip: ['minX'] });
-  k.ceilingLights(corr, H - 0.6, 2.4);
-  k.ceilingLights(office, H - 0.6, 3);
-  k.light(0, H - 1.1, -4, 6, 10);
-  k.light(0, H - 1.1, -11, 6, 10);
-  k.light(5.6, H - 1.1, -7, 8, 12);
+  const plan = planFloor(floor.seed, building.kind, floor.level);
+  const corr = { ...plan.corridor, maxZ: plan.hall.minZ };
 
-  // Elevador no fim do corredor.
-  k.elevatorDoor(0, corr.maxZ, Math.PI);
-  k.sign('interior.sign.andar2', 0, 2.85, corr.maxZ - 0.02, Math.PI, 1.6);
-  k.marker(0, 1.9, 1.0);
+  // Corredor com a porta de cada sala; a boca para o saguão é a parede do próprio saguão.
+  k.room(corr, H, {
+    skip: ['maxZ'],
+    openings: plan.rooms.map((r) => ({ side: r.side < 0 ? ('minX' as const) : ('maxX' as const), at: r.doorAt, width: 1.2, height: 2.2 })),
+  });
+  // Saguão do elevador (largura toda), com a boca do corredor.
+  k.room(plan.hall, H, { openings: [{ side: 'minZ', at: 0, width: 4, height: H - 0.1 }] });
+  // Salas: a parede do corredor é a do corredor (skip no lado dele).
+  for (const r of plan.rooms) {
+    k.room(r.rect, H, { floor: r.type === 'gabinete' ? mats.carpet : undefined, skip: [r.side < 0 ? 'maxX' : 'minX'] });
+  }
 
-  // Gabinetes (portas fechadas) ao longo do corredor.
-  k.officeDoor(corr.minX, -2, Math.PI / 2, 'interior.plate.201');
-  k.officeDoor(corr.minX, -6, Math.PI / 2, 'interior.plate.203');
-  k.officeDoor(corr.minX, -10, Math.PI / 2, 'interior.plate.205');
-  k.officeDoor(corr.maxX, -1.5, -Math.PI / 2, 'interior.plate.202');
-  k.officeDoor(corr.maxX, -12.5, -Math.PI / 2, 'interior.plate.206');
-  k.sign('interior.sign.despacho', corr.maxX - 0.02, 2.55, -7, -Math.PI / 2, 1.4, { bg: '#d8c9a3', fg: '#2b2b2b' });
-  k.plant(-0.9, -13.4);
+  k.ceilingLights(corr, H, 2.4);
+  k.ceilingLights(plan.hall, H, 3);
+  for (const r of plan.rooms) k.ceilingLights(r.rect, H, 4);
+  k.light(0, H - 0.5, plan.hall.minZ + 2, 8, 16);
+  k.light(0, H - 0.5, (corr.minZ + corr.maxZ) / 2, 6, 12);
+  k.light(0, H - 0.5, corr.minZ + 2, 6, 12);
+
+  // Elevadores no fundo do saguão (o do meio é o que funciona; os vizinhos são cenário).
+  k.elevatorDoor(plan.elevator.x - 4, plan.hall.maxZ, Math.PI);
+  k.elevatorDoor(plan.elevator.x, plan.hall.maxZ, Math.PI);
+  k.elevatorDoor(plan.elevator.x + 4, plan.hall.maxZ, Math.PI);
+  const floorKey: StringKey = floor.level >= 3 ? 'interior.sign.andar3' : 'interior.sign.andar2';
+  k.sign(floorKey, 0, 2.85, plan.hall.maxZ - 0.02, Math.PI, 1.8);
+  k.signText(t(building.nameKey).toUpperCase(), -6, 2.6, plan.hall.maxZ - 0.02, Math.PI, 3.2);
+  k.marker(plan.elevator.x, plan.hall.maxZ - 1, 1.0);
+  k.chairRow(-6.5, plan.hall.minZ + 0.8, 4, true, -1);
+  k.plant(9.2, plan.hall.maxZ - 0.7);
+  k.plant(-9.2, plan.hall.maxZ - 0.7);
   k.sign('interior.sign.silencio', 0, 2.3, corr.minZ + 0.02, 0, 1.8, { sub: 'interior.sign.silencioSub' });
 
-  // Sala de despacho: mesa cheia de papel, arquivos e janelas.
-  k.desk(6.4, -7, 2.2, 1);
-  k.box(0.6, 1.0, 0.6, m.chair, 6.4, 0.5, -8.0);
-  for (let i = 0; i < 4; i++) k.fileCabinet(3 + i * 0.6, office.minZ + 0.35, 0);
-  k.chairRow(3.2, -4, 2, true, -1);
-  for (const z of [-9, -5]) k.window('maxX', office.maxX, z, 2.4, 1.9, 1.5);
-  k.plant(9, -3.6);
+  // Plaqueta numerada ao lado de cada porta, do lado do corredor, e a mobília do módulo.
+  for (const r of plan.rooms) {
+    const wallX = r.side < 0 ? corr.minX + 0.02 : corr.maxX - 0.02;
+    k.signText(`${r.plate}`, wallX, 1.8, r.doorAt - 1.1, r.side < 0 ? Math.PI / 2 : -Math.PI / 2, 0.55, {
+      sub: t(MODULE_KEYS[r.type]),
+      bg: '#d8c9a3',
+      fg: '#2b2b2b',
+    });
+    furnish(k, r);
+  }
+  k.finish();
+
+  const portals: PortalSpec[] = [
+    below
+      ? { x: plan.elevator.x, y: 0, z: plan.hall.maxZ - 1, radius: 1.5, promptKey: 'interior.prompt.down2', to: { kind: 'space', space: below.space, spawn: 'elevador' } }
+      : { x: plan.elevator.x, y: 0, z: plan.hall.maxZ - 1, radius: 1.5, promptKey: 'interior.prompt.down', to: { kind: 'city', door: building.doorId } },
+  ];
+  if (above) {
+    k.marker(plan.elevator.x - 4, plan.hall.maxZ - 1, 1.0);
+    // Segundo elevador do saguão sobe mais um andar (marcador no da esquerda).
+    portals.push({ x: plan.elevator.x - 4, y: 0, z: plan.hall.maxZ - 1, radius: 1.5, promptKey: 'interior.prompt.up3', to: { kind: 'space', space: above.space, spawn: 'elevador' } });
+  }
 
   return {
     root: k.root,
     boxes: k.boxes,
     cameraMeshes: k.cameraMeshes,
-    spawns: { elevador: { x: 0, y: 0, z: 1.4, yaw: Math.PI } },
-    portals: [{ x: 0, y: 0, z: 1.9, radius: 1.3, promptKey: 'interior.prompt.down', to: { kind: 'space', space: 'anexo-terreo', spawn: 'elevador' } }],
+    spawns: { elevador: { x: plan.spawn.x, y: 0, z: plan.spawn.z, yaw: plan.spawn.yaw } },
+    portals,
   };
 }
 
-export const SPACES: Record<string, SpaceDef> = {
-  'anexo-terreo': { slot: 0, build: anexoTerreo },
-  'anexo-2': { slot: 1, build: anexoSegundo },
-};
+/** Slots sequenciais na ordem do registro (anexo-2 mantém o slot 1 da I1; o 0 era o térreo de bolso, aposentado). */
+export const SPACES: Record<string, SpaceDef> = (() => {
+  const out: Record<string, SpaceDef> = {};
+  let slot = 1;
+  for (const building of Object.values(MISSION_BUILDINGS)) {
+    building.floors.forEach((floor, i) => {
+      const below = building.floors[i - 1];
+      const above = building.floors[i + 1];
+      out[floor.space] = { slot: slot++, build: (mats) => buildPocketFloor(building, floor, below, above, mats) };
+    });
+  }
+  return out;
+})();

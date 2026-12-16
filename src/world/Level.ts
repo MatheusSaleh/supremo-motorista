@@ -12,8 +12,8 @@ export interface Landmark {
   z: number;
   /** Nome de bairro/setor (não um marco): no minimapa, só o rótulo discreto, sem ponto na borda. */
   minor?: boolean;
-  /** Ícone próprio no minimapa no lugar do ponto amarelo ('office' = Escritório do Josué). */
-  icon?: 'office';
+  /** Ícone próprio no minimapa no lugar do ponto amarelo ('office' = Escritório, 'mission' = prédio de missão/despacho). */
+  icon?: 'office' | 'mission';
 }
 
 export interface LevelBounds {
@@ -51,6 +51,11 @@ export interface LevelDoor {
   spawn: string;
   /** Nome do prédio no aviso "E — Entrar". */
   nameKey: StringKey;
+  /**
+   * Aviso próprio em vez de "Entrar" (I2): nos prédios de missão a "porta" é o elevador do saguão
+   * contínuo, e (x, y, z) é o ponto no saguão, em frente a ele — também o anchor no bolso.
+   */
+  promptKey?: StringKey;
 }
 
 /**
@@ -104,6 +109,8 @@ export interface Level {
   lifts?: LevelLift[];
   /** Pontos cobertos do mapa contínuo (torre do escritório): a câmera se aproxima como num interior. */
   indoorAt?: (p: THREE.Vector3Like) => boolean;
+  /** Retângulos onde pedestres ambiente não entram (saguões contínuos dos prédios de missão, I2). */
+  keepOut?: LevelBounds[];
   /** Escritório do Josué (torre): sala, telas e tripé, para o Game pôr o Josué programando (OfficeLive). */
   office?: OfficeSite;
   /** Altura do chão em (x, z) (relevo); sem ela, o chão é plano em y = 0. */
