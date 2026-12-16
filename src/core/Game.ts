@@ -1037,6 +1037,8 @@ export class Game {
   }
 
   private endShift(): void {
+    // Fim do expediente dentro de um prédio: o Josué sai sozinho antes do resumo (#27).
+    this.leaveInteriorNow();
     const summary = this.career.closeDay(this.rides.money);
     this.rides.money = summary.balance;
     // Manchete do dia (Gazeta da Tesourinha) e, na campanha, o final (se chegou a hora).
