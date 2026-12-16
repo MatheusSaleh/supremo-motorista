@@ -2,6 +2,12 @@
 // O objeto é mutável de propósito: o painel de debug (lil-gui) edita os valores em tempo real.
 
 export const config = {
+  showcase: {
+    trafficDesktop: 24,
+    trafficMobile: 12,
+    trafficBudgetMs: 1,
+  },
+
   physics: {
     fixedStep: 1 / 60,
     maxSubSteps: 5, // evita "espiral da morte" quando o frame demora demais

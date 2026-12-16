@@ -12,6 +12,7 @@
 //    faixas de farol e lanterna — nenhum modelo de carro é baixado;
 //  - só o que cai no enquadramento atual é desenhado e animado.
 import * as THREE from 'three';
+import type { TrafficObstacle } from '../ambient/trafficMotion';
 import type { Config } from '../config';
 import { PRESS } from '../data/banker';
 import { FACTIONS } from '../data/factions';
@@ -184,6 +185,11 @@ export class LiveVisitors {
   /** Jogadores com pose recente na área (sala + janela; perseguidores não contam). */
   get playerCount(): number {
     return this.playerTotal;
+  }
+
+  /** Todas as poses de carros deste quadro, inclusive antes de entrarem no recorte da janela. */
+  get trafficObstacles(): readonly TrafficObstacle[] {
+    return this.windowCars;
   }
 
   /** Quem entrou na sala desde a última chamada (para o Josué olhar uma vez por entrada). */
@@ -401,6 +407,7 @@ export class LiveVisitors {
     for (const id of [...this.visitors.keys()]) this.removeVisitor(id);
     this.pursuers.clear();
     this.guests.length = 0;
+    this.windowCars.length = 0;
     this.entries = [];
     this.playerTotal = 0;
     this.cars.count = this.headlights.count = this.taillights.count = 0;

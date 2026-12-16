@@ -13,13 +13,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildAeroporto } from '../world/city/aeroporto';
 import { buildAsas } from '../world/city/asas';
-import { CityBuilder, type Rect } from '../world/city/builder';
+import { RoadGraph } from '../world/RoadGraph';
+import { CityBuilder, type Rect, type RoadSegment } from '../world/city/builder';
 import { buildCentro } from '../world/city/centro';
 import { buildEixao } from '../world/city/eixao';
 import { buildEsplanada } from '../world/city/esplanada';
 import { tintGround } from '../world/city/ground';
 import { buildLago } from '../world/city/lago';
-import { BOUNDS, EIXO, LAKE } from '../world/city/layout';
+import { BOUNDS, EIXO, LAKE, ROAD } from '../world/city/layout';
 import { buildMarcos } from '../world/city/marcos';
 import { lawnMaterial } from '../world/city/materials';
 import { buildOeste } from '../world/city/oeste';
@@ -32,6 +33,7 @@ import { buildVida } from '../world/city/vida';
 
 export interface ShowcaseCity {
   root: THREE.Group;
+  roads: RoadGraph;
 }
 
 /** Devolve a vez ao navegador entre as etapas (desenha a tela de carregamento, atende a rolagem). */
@@ -64,9 +66,13 @@ export async function createShowcaseCity(views: THREE.Frustum[], area: Rect, see
   }
   b.occupy({ minX: -EIXO.lawnHalfWidth, maxX: EIXO.lawnHalfWidth, minZ: EIXO.walkStartZ, maxZ: EIXO.walkEndZ });
 
+  buildEsplanada(b);
+  await breathe();
+  buildPraca(b);
+  await breathe();
+  const roads = new RoadGraph(windowRoads(b.roadSegments.filter((s) => s.width === ROAD.main), views));
+
   const steps: (() => void)[] = [
-    () => buildEsplanada(b),
-    () => buildPraca(b),
     () => buildLago(b),
     () => buildEixao(b),
     () => buildAeroporto(b),
@@ -95,7 +101,48 @@ export async function createShowcaseCity(views: THREE.Frustum[], area: Rect, see
   tintGround(b.root);
   b.root.updateMatrixWorld(true);
   mergeStatic(b.root);
-  return { root: b.root };
+  return { root: b.root, roads };
+}
+
+/** Trechos do Eixo e das transversais que a janela alcança, com espaço para entrar e sair do quadro. */
+function windowRoads(segments: readonly RoadSegment[], views: readonly THREE.Frustum[]): RoadSegment[] {
+  const roads: RoadSegment[] = [];
+  const start = new THREE.Vector3();
+  const end = new THREE.Vector3();
+  const margin = 120;
+  for (const s of segments) {
+    start.set(s.x1, 0, s.z1);
+    end.set(s.x2, 0, s.z2);
+    let first = 1;
+    let last = 0;
+    for (const view of views) {
+      let enter = 0;
+      let exit = 1;
+      for (const plane of view.planes) {
+        const a = plane.distanceToPoint(start) + margin;
+        const b = plane.distanceToPoint(end) + margin;
+        if (a < 0 && b < 0) {
+          exit = -1;
+          break;
+        }
+        if (a < 0) enter = Math.max(enter, a / (a - b));
+        else if (b < 0) exit = Math.min(exit, a / (a - b));
+      }
+      if (enter >= exit) continue;
+      first = Math.min(first, enter);
+      last = Math.max(last, exit);
+    }
+    if (first < last) {
+      roads.push({
+        x1: THREE.MathUtils.lerp(s.x1, s.x2, first),
+        z1: THREE.MathUtils.lerp(s.z1, s.z2, first),
+        x2: THREE.MathUtils.lerp(s.x1, s.x2, last),
+        z2: THREE.MathUtils.lerp(s.z1, s.z2, last),
+        width: s.width,
+      });
+    }
+  }
+  return roads;
 }
 
 /**

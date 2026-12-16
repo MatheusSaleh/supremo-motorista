@@ -8,22 +8,14 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { GROUP, groups } from '../core/collisionGroups';
 import { simpleCarGeometry } from '../vehicle/simpleCarGeometry';
 import { createRng } from '../core/random';
-import type { RoadGraph, RoadNode } from '../world/RoadGraph';
-import { GroundProbe, advanceWalker, randomNodeAround, startWalker, type Walker } from './graphWalk';
+import type { RoadGraph } from '../world/RoadGraph';
+import { randomNodeAround } from './graphWalk';
+import { GroundProbe } from './GroundProbe';
+import { advanceTrafficCar, createTrafficCar, startTrafficWalker, type TrafficCar, type TrafficObstacle } from './trafficMotion';
 
-/** Obstáculo móvel que o tráfego respeita (carro do jogador, perseguidores, outros jogadores). */
-export interface TrafficObstacle {
-  x: number;
-  z: number;
-}
-
-interface TrafficCar {
-  walker: Walker;
+interface PhysicsCar extends TrafficCar {
   body: RAPIER.RigidBody;
-  speed: number;
-  cruise: number;
   y: number;
-  color: THREE.Color;
   probeTimer: number;
 }
 
@@ -32,15 +24,15 @@ const SPAWN_MIN = 220;
 const SPAWN_MAX = 620;
 const DESPAWN = 780;
 const HALF = { x: 0.9, y: 0.7, z: 2.15 };
-const COLORS = [0xf2f2f2, 0xf2f2f2, 0xd9d9d9, 0xc9ccd0, 0x9da3a8, 0x2b2d31, 0x1f1f22, 0x9e1c1c, 0x23446e, 0x5b6b4a, 0xd8cfb8, 0x7a2e2e];
 
 export class AmbientTraffic {
-  private readonly cars: TrafficCar[] = [];
+  private readonly cars: PhysicsCar[] = [];
   private readonly pool: RAPIER.RigidBody[] = [];
   private readonly mesh: THREE.InstancedMesh;
   private readonly rng = createRng(4242);
   private readonly probe: GroundProbe;
   private target = 0;
+  private readonly color = new THREE.Color();
   private readonly m = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
   private readonly up = new THREE.Vector3(0, 1, 0);
@@ -82,30 +74,7 @@ export class AmbientTraffic {
     for (let i = 0; i < this.cars.length; i++) {
       const c = this.cars[i];
       const w = c.walker;
-      // Freia atrás do que estiver à frente na mesma faixa (cone estreito até 26 m).
-      const fx = Math.sin(w.yaw);
-      const fz = Math.cos(w.yaw);
-      let gap = Infinity;
-      const look = (ox: number, oz: number) => {
-        const rx = ox - w.x;
-        const rz = oz - w.z;
-        const ahead = rx * fx + rz * fz;
-        if (ahead <= 0 || ahead > 26) return;
-        if (Math.abs(rx * fz - rz * fx) > 2.4) return;
-        gap = Math.min(gap, ahead);
-      };
-      for (let j = 0; j < this.cars.length; j++) if (j !== i) look(this.cars[j].walker.x, this.cars[j].walker.z);
-      for (const o of obstacles) look(o.x, o.z);
-      // Curva fechada adiante: reduz.
-      let limit = c.cruise;
-      if (w.len - w.s < 14) {
-        const here = w.to;
-        const turn = here.edges.length > 2 ? 7 : here.edges.length === 1 ? 4 : c.cruise;
-        limit = Math.min(limit, turn);
-      }
-      const want = Number.isFinite(gap) ? Math.max(0, Math.min(limit, (gap - 7) * 0.9)) : limit;
-      c.speed += Math.max(-9 * dt, Math.min(3 * dt, want - c.speed));
-      advanceWalker(w, c.speed * dt, this.rng, laneOffset, nodes);
+      advanceTrafficCar(this.cars, i, dt, obstacles, nodes, this.rng);
       // Altura pela física, de vez em quando (o resto do tempo, a última altura suavizada).
       if ((c.probeTimer -= dt) <= 0) {
         c.probeTimer = 0.12 + this.rng() * 0.08;
@@ -117,7 +86,7 @@ export class AmbientTraffic {
       c.body.setNextKinematicRotation(this.q);
       this.m.compose(this.v.set(w.x, c.y + 0.75, w.z), this.q, this.one);
       this.mesh.setMatrixAt(i, this.m);
-      this.mesh.setColorAt(i, c.color);
+      this.mesh.setColorAt(i, this.color.setHex(c.color));
     }
     this.mesh.count = this.cars.length;
     this.mesh.instanceMatrix.needsUpdate = true;
@@ -139,13 +108,11 @@ export class AmbientTraffic {
       const n = randomNodeAround(this.graph, focus.x, focus.z, SPAWN_MIN, SPAWN_MAX, this.rng);
       if (!n) return;
       const next = this.graph.nodes[n.edges[Math.floor(this.rng() * n.edges.length)].to];
-      const w = startWalker(n, next, laneOffset, this.rng() * 20);
+      const w = startTrafficWalker(n, next, this.rng() * 20);
       const y = this.probe.y(w.x, w.z);
       if (this.frustum.containsPoint(this.v.set(w.x, y + 1, w.z))) continue; // não aparece na frente do jogador
       if (this.cars.some((c) => Math.hypot(c.walker.x - w.x, c.walker.z - w.z) < 12)) continue;
-      const wide = Math.min(n.width, next.width) >= 20;
-      const cruise = (wide ? 15 : 9.5) * (0.85 + this.rng() * 0.3);
-      this.cars.push({ walker: w, body: this.takeBody(w.x, y, w.z), speed: cruise * 0.6, cruise, y, color: new THREE.Color(COLORS[Math.floor(this.rng() * COLORS.length)]), probeTimer: 0 });
+      this.cars.push({ ...createTrafficCar(w, this.rng), body: this.takeBody(w.x, y, w.z), y, probeTimer: 0 });
     }
   }
 
@@ -180,13 +147,6 @@ export class AmbientTraffic {
     this.mesh.geometry.dispose();
   }
 }
-
-/** Faixa da direita: nas vias principais (24 m) a 5 m do eixo; nas locais (12 m), a 3 m. */
-function laneOffset(from: RoadNode, to: RoadNode): number {
-  return Math.min(from.width, to.width) >= 20 ? 5 : 3;
-}
-
-// A geometria do carro simples mora em vehicle/simpleCarGeometry (a vitrine usa a mesma, sem física).
 
 /** Quantos carros do tráfego e pedestres por qualidade gráfica (personalizada usa a média). */
 export const AMBIENT_DENSITY: Record<string, { traffic: number; peds: number }> = {
