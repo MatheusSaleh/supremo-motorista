@@ -5,6 +5,58 @@ export const interiorsPtBR = {
   'interior.name.reparticao': 'Repartição Geral de Ofícios',
   'interior.name.banco': 'Banco Confiança S.A.',
 
+  // NPCs internos e cadeia de burocracia (I3, #29). Humor só de burocracia genérica:
+  // nada de pessoas, órgãos ou casos reais.
+  'interior.npc.protocolista': 'a protocolista',
+  'interior.npc.secretaria': 'a secretária',
+  'interior.npc.assessor': 'o assessor',
+  'interior.npc.seguranca': 'o segurança',
+  'interior.prompt.talk': 'Falar com {name}',
+  'interior.prompt.ticket': 'Pegar uma senha',
+  'interior.sign.totem': 'SENHAS',
+  'interior.sign.painel': 'SENHA {ticket}',
+  'interior.sign.painelSub': 'GUICHÊ 3',
+
+  'interior.hint.waiting': 'Sua senha é a {ticket}. Aguarde o painel chamar… (ele chama todo mundo, menos você.)',
+  'interior.hint.counter': 'Senha {ticket}! Fale com a protocolista no balcão do saguão.',
+  'interior.hint.stamp': 'Falta um carimbo: suba de elevador e procure o assessor no gabinete principal.',
+  'interior.hint.deliver': 'Carimbado! Volte ao balcão do saguão e fale com a protocolista.',
+  'interior.hint.done': 'Atendimento concluído. O papel venceu a burocracia de hoje.',
+
+  'interior.line.totem.took': 'Senha {ticket}. Aguarde ser chamado (sente-se, vai demorar).',
+  'interior.line.totem.have': 'Você já tem a senha {ticket}. Uma de cada vez, por ordem do sistema.',
+  'interior.line.wrongBuilding': 'Essa senha é de outro prédio. Aqui a gente só carimba o que nasce aqui.',
+
+  'interior.line.proto.needTicket': 'Sem senha eu não existo para o senhor. Pegue uma no totem, ali do lado.',
+  'interior.line.proto.waiting': 'Ainda não chamou a {ticket}. O painel tem o ritmo dele.',
+  'interior.line.proto.toStamp': 'Protocolado! Agora falta o carimbo do assessor, lá em cima. Sem carimbo, isto é só um papel com esperança.',
+  'interior.line.proto.stampMissing': 'Cadê o carimbo? Sem o carimbo do assessor eu nem abro a pasta.',
+  'interior.line.proto.done': 'Pronto: protocolado, carimbado e conferido duas vezes. Guarde a segunda via, que a primeira some.',
+  'interior.line.proto.idle1': 'O sistema caiu duas vezes hoje. Na terceira, a gente protocola na mão e finge que foi ele.',
+  'interior.line.proto.idle2': 'Cada papel aqui tem três vias: uma para o arquivo, uma para o senhor e uma para o mistério.',
+  'interior.line.proto.idle3': 'Se a fila andar rápido demais, o painel desconfia e chama de novo.',
+
+  'interior.line.sec.wrongDesk1': 'Aqui é só informação. Atendimento mesmo é depois da senha, lá embaixo.',
+  'interior.line.sec.wrongDesk2': 'Não é aqui. Aqui nunca é aqui — mas a placa um dia fica pronta.',
+  'interior.line.sec.toCounter': 'Sua senha chamou! É no balcão do protocolo, no saguão. Guichê 3, o único aberto.',
+  'interior.line.sec.toStamp': 'Carimbo é com o assessor, no gabinete do fundo do corredor. Bata antes de entrar, que ele finge que não ouviu.',
+  'interior.line.sec.idle1': 'Ele entrou em reunião. A reunião entrou em outra reunião. Volte depois do cafezinho.',
+  'interior.line.sec.idle2': 'Eu organizo a agenda por ordem de chegada. A agenda, não as pessoas.',
+  'interior.line.sec.idle3': 'Se for urgente, preencha o formulário de urgência. Leva só dois dias úteis.',
+
+  'interior.line.ass.noProtocol1': 'Sem o protocolo do térreo, meu carimbo é só um enfeite de mesa.',
+  'interior.line.ass.noProtocol2': 'Primeiro o balcão protocola, depois eu carimbo. Inverter a ordem anula os dois, diz o manual.',
+  'interior.line.ass.stamped': 'Carimbado! Repare: tinta nova. Agora volte ao balcão antes que inventem uma segunda conferência.',
+  'interior.line.ass.idle1': 'Este carimbo já viu coisas que um ofício não deveria ver.',
+  'interior.line.ass.idle2': 'Despachei o processo em 1998. Outro dia ele mandou lembranças.',
+
+  'interior.line.guard.idle1': 'Tudo tranquilo. O senhor anda, eu observo, o painel chama: cada um no seu papel.',
+  'interior.line.guard.idle2': 'Documento com foto só precisa para sair. Para entrar nesta fila, baste fé.',
+  'interior.line.guard.idle3': 'Elevador é ali no fundo. A escada existe, mas é segredo de Estado.',
+  'interior.line.guard.run1': 'Ei! Aqui não é pista!',
+  'interior.line.guard.run2': 'Devagar, cidadão. O mármore demora para perdoar.',
+  'interior.line.guard.run3': 'Correndo assim o senhor só chega mais rápido na fila.',
+
   'interior.prompt.enter': 'Entrar: {name}',
   'interior.prompt.street': 'Sair para a rua',
   'interior.prompt.up': 'Elevador: subir para o 2º andar',

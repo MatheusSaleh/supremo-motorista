@@ -106,7 +106,7 @@ Acompanhamento no GitHub: épico #34.
 |---|---|---|
 | I1 (#27) | Infraestrutura: `InteriorManager`, `space`, fade/teleporte, luz e áudio internos, câmera de interior, uma sala de teste | ✅ |
 | I2 (#28) | Kit de interiores + saguão contínuo em 3 tipos de prédio (repartição, gabinete, Banco Confiança) | ✅ |
-| I3 (#29) | NPCs internos, interação com E, balões, cadeia de burocracia (senha, balcão, carimbo) | ⏳ |
+| I3 (#29) | NPCs internos, interação com E, balões, cadeia de burocracia (senha, balcão, carimbo) | ✅ |
 | I4 (#30) | `DispatchManager`: oferta no rádio, fases, HUD, minimapa, pagamento | ⏳ |
 | I5 (#31) | Complicações e integração: suspeição, perseguidores na porta, guincho, variações de documento | ⏳ |
 | I6 (#33) | Multiplayer no interior (`space` no protocolo, versão nova) | ⏳ |
@@ -175,6 +175,42 @@ Parar para teste ao fim de cada fase. `npm run build` precisa passar.
 - Testado no jogo (Chrome headless, build `?debug`): entrar andando no saguão do Tribunal, elevador
   nos três prédios (inclusive Repartição 2º → 3º → 2º → saguão), `anchor` no saguão, LOD a 80 m e as
   draw calls acima. `npm run build` verde.
+
+### I3 — NPCs, interação e cadeia de burocracia (feito, #29)
+- **Cadeia em dados** (`src/data/bureaucracy.ts`, lógica pura): senha no totem do saguão → espera o
+  painel chamar → balcão certo (a protocolista do térreo protocola) → carimbo em outro andar (o
+  assessor, no gabinete principal do bolso) → volta ao balcão e recebe o documento. A senha vale só
+  no prédio onde foi tirada, cada NPC responde conforme a etapa (a secretária é o "balcão errado"
+  que aponta o caminho) e as falas fiadas rodam em rodízio sem repetir em sequência. Teste:
+  `node tools/teste-interiores-i3.mjs`. A I4 (#30) reaproveita a mesma cadeia dentro do despacho;
+  aqui ela anda sozinha, sem relógio nem pagamento.
+- **NPCs com papel** (`src/world/interiors/npcs.ts`): protocolista, secretária, assessor e
+  segurança com os modelos de passageiro (`CharacterAsset` + `PASSENGER_LOOKS`, visual estável por
+  prédio/papel). De pé rodam o idle do `Avatar` e viram para o jogador de perto; sentados usam a
+  pose final do clip `Sitting` congelada (o mixer roda uma vez, como no motorista ao volante), com
+  o quadril assentado na cadeira. Os lugares saem da planta: o `spaces.ts` registra o NPC de cada
+  sala ao mobiliá-la (o assessor está sempre no gabinete principal) e o `saguao.ts` expõe as
+  âncoras do térreo (`Level.lobbies`). Cada NPC com papel tem cápsula de colisão própria.
+- **Interação com E** na prioridade NPC/totem > porta/elevador > carro (`Game.interact` e o prompt
+  seguem a mesma ordem), com o balão de fala do `RideHud` sobre a cabeça de quem fala e um aviso
+  com o próximo passo a cada avanço da cadeia.
+- **Painel de senha dinâmico** por saguão (canvas sobre a placa estática, redesenhado só quando o
+  número muda): chama outras senhas a cada ~4,5 s, pula a sua sem dó, e só depois de 2–4 chamadas
+  alheias chama a sua e libera o balcão. O totem de senhas é mobília nova do saguão.
+- **Segurança anticorrida:** correr (Shift) perto de um segurança rende um "aqui não é pista!" em
+  balão, com intervalo entre reclamações — sem nunca impedir o passo.
+- **Figurantes** sentados nas cadeiras de espera (saguões e salas de espera dos andares): os
+  bonecos baratos estilo `Pedestrians` em 4 `InstancedMesh`, matrizes calculadas uma única vez.
+- **Desempenho:** no máximo 3 mixers rodando por saguão/andar (os NPCs de pé mais perto; os
+  sentados não rodam mixer), saguões montam ao aproximar (80 m) e os andares de bolso montam ao
+  entrar e desmontam ao sair, como os colisores. Medido no jogo (anexo-2, com os NPCs): 4 NPCs com
+  papel, figurantes nas cadeiras e ~170 draw calls no frame do andar (a cena do bolso substitui a cidade).
+- Textos todos em i18n (`pt-BR.interiors`), humor só de burocracia genérica. No Debug (Teleporte →
+  Interiores): "painel: chamar minha senha" e "zerar a cadeia de burocracia".
+- Testado no jogo (Chrome headless, build `?debug`, tudo pela tecla E): cadeia completa no Anexo
+  (totem → painel → balcão → elevador → assessor → elevador → balcão), NPCs e teto de animados nos
+  quatro andares e nos três saguões, e a reclamação do segurança correndo no saguão.
+  `npm run build` verde; testes puros da I2 e da I3 verdes.
 
 ## Riscos
 

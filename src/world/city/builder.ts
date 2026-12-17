@@ -2,7 +2,7 @@
 // (para árvores/postes não nascerem dentro de prédios e pistas), pontos de interesse, endereços e placas.
 import * as THREE from 'three';
 import { createRng } from '../../core/random';
-import type { AddressPoint, Landmark, LevelDoor } from '../Level';
+import type { AddressPoint, Landmark, LevelDoor, LobbyAnchors } from '../Level';
 import { canvasTexture, createMaterials, type Materials } from './materials';
 import { ROAD } from './layout';
 
@@ -72,6 +72,8 @@ export class CityBuilder {
    * escritório — nivelado pela cota mínima, a grama atravessaria o piso no lado alto do terreno.
    */
   readonly indoorRects: { rect: Rect; floorY: number; ceilY: number; group?: THREE.Object3D; doorId?: string }[] = [];
+  /** Âncoras dos saguões para os NPCs internos (I3; y relativo ao chão, como as portas). */
+  readonly lobbies: LobbyAnchors[] = [];
   /** Árvores em posições escolhidas (cinturões das quadras, alamedas); plantadas antes dos bosques. */
   readonly treeSpots: { x: number; z: number; s: number }[] = [];
 

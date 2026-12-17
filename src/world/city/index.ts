@@ -117,6 +117,12 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
     const base = lobbyBase.get(d.id);
     return base === undefined ? { ...d, y: d.y + heightAt(d.x, d.z) } : { ...d, y: d.y + base };
   });
+  // Âncoras dos NPCs dos saguões (I3): sobem com a cota do lote, como a porta do elevador.
+  const lobbies = b.lobbies.map((l) => {
+    const base = lobbyBase.get(l.doorId) ?? 0;
+    const up = <T extends { y: number }>(s: T): T => ({ ...s, y: s.y + base });
+    return { ...l, npcs: l.npcs.map(up), seats: l.seats.map(up), panel: up(l.panel), ticket: up(l.ticket) };
+  });
   const inLobby = (p: { x: number; y: number; z: number }) =>
     b.indoorRects.some((e) => {
       if (!inRect(e.rect, p.x, p.z)) return false;
@@ -125,6 +131,7 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
     });
   return {
     doors,
+    lobbies,
     lifts: officeAccess.lifts,
     indoorAt: (p) => officeAccess.indoorAt(p) || inLobby(p),
     keepOut: b.indoorRects.map(({ rect }) => ({ ...rect })),

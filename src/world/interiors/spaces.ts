@@ -25,8 +25,13 @@ const MODULE_KEYS: Record<PlanRoom['type'], StringKey> = {
   cartorio: 'interior.module.cartorio',
 };
 
-/** Mobília de uma sala conforme o módulo da planta (contagens pela `variant` da seed). */
-function furnish(k: RoomKit, room: PlanRoom): void {
+/**
+ * Mobília de uma sala conforme o módulo da planta (contagens pela `variant` da seed) e, na primeira
+ * sala de cada tipo, o NPC com papel dela (I3): protocolista atrás do balcão, secretária na
+ * recepção (ou num gabinete comum, se o andar não tiver recepção) e o assessor no gabinete
+ * principal — é ele quem carimba, por isso o gabinete principal sempre tem um.
+ */
+function furnish(k: RoomKit, room: PlanRoom, staffed: Set<string>): void {
   const m = k.mats;
   const r = room.rect;
   const cx = (r.minX + r.maxX) / 2;
@@ -36,10 +41,16 @@ function furnish(k: RoomKit, room: PlanRoom): void {
   const outSign = room.side < 0 ? 1 : -1;
   const n = (base: number, extra: number) => base + Math.floor(room.variant * extra);
 
+  // Direção do fundo da sala para a porta/corredor (para onde os NPCs olham).
+  const toDoor = room.side < 0 ? Math.PI / 2 : -Math.PI / 2;
   k.window(room.side < 0 ? 'minX' : 'maxX', outX, cz, 2.2, 1.9, 1.4);
   switch (room.type) {
     case 'recepcao':
       k.desk(cx, cz, 2.4, 0.9);
+      if (!staffed.has('secretaria')) {
+        staffed.add('secretaria');
+        k.npcSpots.push({ role: 'secretaria', x: cx, y: 0, z: cz - 0.85, yaw: 0, seated: true });
+      }
       k.chairRow(cx + outSign * 2.4, r.minZ + 0.7, 3, true, 1);
       k.plant(outX - outSign * 0.6, r.maxZ - 0.6);
       break;
@@ -47,6 +58,10 @@ function furnish(k: RoomKit, room: PlanRoom): void {
       // Balcão atravessando a sala, guichês de vidro e arquivos no fundo.
       k.box(0.7, 1.1, 3.4, m.wood, cx - outSign * 1.2, 0.55, cz);
       k.box(0.9, 0.05, 3.6, m.counterTop, cx - outSign * 1.2, 1.12, cz, { collide: false });
+      if (!staffed.has('protocolista')) {
+        staffed.add('protocolista');
+        k.npcSpots.push({ role: 'protocolista', x: cx - outSign * 2.0, y: 0, z: cz, yaw: toDoor, seated: false });
+      }
       k.desk(outX - outSign * 1.2, cz, 1, 2.6);
       for (let i = 0; i < n(2, 3); i++) k.fileCabinet(outX - outSign * 0.35, r.minZ + 0.7 + i * 0.65, room.side < 0 ? Math.PI / 2 : -Math.PI / 2);
       break;
@@ -59,6 +74,13 @@ function furnish(k: RoomKit, room: PlanRoom): void {
     case 'gabinete':
       k.desk(cx + outSign * 0.8, cz, room.main ? 2.6 : 2, 1);
       k.box(0.6, 1.0, 0.6, m.chair, cx + outSign * 0.8, 0.5, cz - 1);
+      if (room.main) {
+        staffed.add('assessor');
+        k.npcSpots.push({ role: 'assessor', x: cx + outSign * 0.8, y: 0, z: cz - 1.05, yaw: 0, seated: true });
+      } else if (!staffed.has('secretaria')) {
+        staffed.add('secretaria');
+        k.npcSpots.push({ role: 'secretaria', x: cx + outSign * 0.8, y: 0, z: cz - 1.05, yaw: 0, seated: true });
+      }
       for (let i = 0; i < n(1, 3); i++) k.fileCabinet(outX - outSign * 0.35, r.minZ + 0.7 + i * 0.65, room.side < 0 ? Math.PI / 2 : -Math.PI / 2);
       if (room.main) k.sign('interior.sign.despacho', outX - outSign * 0.02, 2.5, cz, room.side < 0 ? Math.PI / 2 : -Math.PI / 2, 1.8, { bg: '#d8c9a3', fg: '#2b2b2b' });
       k.plant(outX - outSign * 0.6, r.maxZ - 0.6);
@@ -117,6 +139,7 @@ function buildPocketFloor(building: MissionBuildingDef, floor: PocketFloorDef, b
   k.sign('interior.sign.silencio', 0, 2.3, corr.minZ + 0.02, 0, 1.8, { sub: 'interior.sign.silencioSub' });
 
   // Plaqueta numerada ao lado de cada porta, do lado do corredor, e a mobília do módulo.
+  const staffed = new Set<string>();
   for (const r of plan.rooms) {
     const wallX = r.side < 0 ? corr.minX + 0.02 : corr.maxX - 0.02;
     k.signText(`${r.plate}`, wallX, 1.8, r.doorAt - 1.1, r.side < 0 ? Math.PI / 2 : -Math.PI / 2, 0.55, {
@@ -124,8 +147,10 @@ function buildPocketFloor(building: MissionBuildingDef, floor: PocketFloorDef, b
       bg: '#d8c9a3',
       fg: '#2b2b2b',
     });
-    furnish(k, r);
+    furnish(k, r, staffed);
   }
+  // Segurança de plantão no saguão do elevador, olhando para o corredor (I3).
+  k.npcSpots.push({ role: 'seguranca', x: plan.elevator.x + 3.4, y: 0, z: plan.hall.maxZ - 1.3, yaw: Math.PI, seated: false });
   k.finish();
 
   const portals: PortalSpec[] = [
@@ -145,6 +170,8 @@ function buildPocketFloor(building: MissionBuildingDef, floor: PocketFloorDef, b
     cameraMeshes: k.cameraMeshes,
     spawns: { elevador: { x: plan.spawn.x, y: 0, z: plan.spawn.z, yaw: plan.spawn.yaw } },
     portals,
+    npcs: k.npcSpots,
+    seats: k.seatSpots,
   };
 }
 
