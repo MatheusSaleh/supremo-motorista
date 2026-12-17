@@ -47,7 +47,7 @@ export function setupDevTools(game: Game): () => void {
   }
   // Interiores I2 (#28): os saguões contínuos (a pé, em frente ao elevador) e os andares de bolso
   // dos prédios de missão. Descer do bolso devolve ao saguão, como pelo elevador.
-  const ti = tp.addFolder('Interiores (I2)');
+  const ti = tp.addFolder('Interiores');
   for (const building of Object.values(MISSION_BUILDINGS)) {
     const door = level?.doors?.find((d) => d.id === building.doorId);
     if (door) {
@@ -59,6 +59,9 @@ export function setupDevTools(game: Game): () => void {
       ti.add({ go }, 'go').name(`${t(building.nameKey)}: ${floor.level}º andar`);
     }
   }
+  // NPCs e cadeia de burocracia (I3, #29): furar a fila do painel e recomeçar o atendimento.
+  ti.add({ call: () => game.npcs.callMineNow() }, 'call').name('painel: chamar minha senha');
+  ti.add({ reset: () => game.npcs.resetChain() }, 'reset').name('zerar a cadeia de burocracia');
   tp.close();
 
   // Ambiente: força hora/clima/feriado para testar (o resto do tempo vem do mundo real).

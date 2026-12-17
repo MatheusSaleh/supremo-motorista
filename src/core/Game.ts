@@ -41,6 +41,8 @@ import { Pedestrians, type CarThreat } from '../ambient/Pedestrians';
 import { SeatedDriver } from '../player/SeatedDriver';
 import { World } from '../world/World';
 import { InteriorManager, type ActivePortal } from '../world/interiors/InteriorManager';
+import { InteriorNpcs } from '../world/interiors/npcs';
+import { ROLE_NAME_KEYS } from '../data/bureaucracy';
 import { OfficeLive } from '../world/office/live';
 import { createCity } from '../world/city';
 import { levelFromGLTF, type GarageSlot, type Level } from '../world/Level';
@@ -98,6 +100,8 @@ export class Game {
   readonly pedestrians: Pedestrians | null;
   /** Interiores de bolso (docs/PLANO-INTERIORES.md): portas, elevadores e a cena de dentro dos prédios. */
   readonly interiors: InteriorManager;
+  /** NPCs internos e a cadeia de burocracia (I3): saguões e andares de bolso dos prédios de missão. */
+  readonly npcs: InteriorNpcs;
   /** Escritório do Josué (torre): o Josué programando, as telas e o tripé "AO VIVO" (issue #8). */
   private readonly office: OfficeLive | null;
   private readonly officeWalkers: THREE.Vector3Like[] = [];
@@ -396,6 +400,8 @@ export class Game {
       },
     });
     this.rides.setVehicle(this.car);
+    // NPCs dos interiores (I3): mesmos modelos dos passageiros, nos saguões e nos andares de bolso.
+    this.npcs = new InteriorNpcs(passengerModels, cfg, this.physics, this.world.scene, this.interiors, level.lobbies ?? []);
 
     // Carreira salva: dinheiro, suspeição, melhorias, carros e o expediente em andamento.
     const loaded = Career.load();
@@ -531,6 +537,7 @@ export class Game {
     this.pursuers.dispose();
     this.traffic?.dispose();
     this.pedestrians?.dispose();
+    this.npcs.dispose();
     this.interiors.dispose();
     this.atmosphere.dispose();
     this.rides.dispose();
@@ -569,8 +576,12 @@ export class Game {
     this.world.update(focus, this.camera.position);
     const driving = this.mode === 'driving';
     const anchor = this.interiors.anchor;
+    // Balão de fala: o mesmo do passageiro (RideHud); falando com um NPC, o texto é o dele.
+    const rideView = this.rides.view(focus);
+    const npcBubble = this.npcs.bubble;
+    if (npcBubble) rideView.bubble = npcBubble.text;
     this.hud.update({
-      ride: this.rides.view(focus),
+      ride: rideView,
       bubbleAt: this.bubbleScreenPosition(),
       dt,
       // Dentro de um prédio, o minimapa mostra o Josué na porta por onde entrou.
@@ -709,6 +720,7 @@ export class Game {
 
     this.updatePedestrians(dt, driving);
     this.updateOffice(dt, driving);
+    this.updateNpcs(dt, driving);
     this.updateRides(dt, driving, carEvents);
 
     // 4) Câmera
@@ -796,8 +808,22 @@ export class Game {
     Object.assign(this.safeCar, { x: p.x, y: this.groundAt(p.x, p.z), z: p.z, yaw: car.heading });
   }
 
-  /** E a pé: porta/elevador ao alcance tem prioridade; senão, o carro mais próximo. */
+  /** NPCs internos (I3): painel de senhas, animações e avisos da cadeia viram toast/som. */
+  private updateNpcs(dt: number, driving: boolean): void {
+    this.npcs.update(dt, this.localPlayer.position, !driving && this.localPlayer.state.moveState === 'run');
+    for (const e of this.npcs.drainEvents()) {
+      if (e.kind === 'toast' && e.text) this.showToast(e.text, 4.5, 'info');
+      else if (e.kind === 'sound' && e.sound) this.audio.play(e.sound);
+    }
+  }
+
+  /** E a pé, por prioridade (I3): NPC/totem > porta/elevador > carro mais próximo. */
   private interact(): void {
+    const npc = this.npcs.near(this.localPlayer.position);
+    if (npc) {
+      this.npcs.interact(npc);
+      return;
+    }
     const portal = this.interiors.nearPortal(this.localPlayer.position);
     if (portal) this.usePortal(portal);
     else if (!this.interiors.inside) this.tryEnterCar();
@@ -873,8 +899,9 @@ export class Game {
     this.input.reset();
   }
 
-  /** Sai do prédio na hora (sem fade): fim do dia, menu principal. */
+  /** Sai do prédio na hora (sem fade): fim do dia, menu principal. O atendimento em curso fica para trás. */
   private leaveInteriorNow(): void {
+    this.npcs.resetChain();
     this.interiors.cancel();
     if (!this.interiors.inside) return;
     const spot = this.interiors.exitToCity();
@@ -1516,14 +1543,20 @@ export class Game {
     this.frameSplashed = false;
   }
 
-  /** Onde desenhar o balão do passageiro: acima do carro; no cockpit, no alto da tela. */
+  /** Onde desenhar o balão de fala: acima do NPC (I3) ou do carro (passageiro); no cockpit, no alto da tela. */
   private bubbleScreenPosition(): { x: number; y: number } | null {
-    if (!this.rides.passengerAboard) return null;
     const w = this.renderer.domElement.clientWidth;
     const h = this.renderer.domElement.clientHeight;
-    if (this.mode === 'driving' && this.cockpit) return { x: w / 2, y: h * 0.2 };
-    const p = this.tmpProj.copy(this.car.position);
-    p.y += 2.0;
+    const npc = this.npcs.bubble;
+    const p = this.tmpProj;
+    if (npc) {
+      p.set(npc.x, npc.y, npc.z);
+    } else {
+      if (!this.rides.passengerAboard) return null;
+      if (this.mode === 'driving' && this.cockpit) return { x: w / 2, y: h * 0.2 };
+      p.copy(this.car.position);
+      p.y += 2.0;
+    }
     p.project(this.camera);
     if (p.z > 1 || Math.abs(p.x) > 1.1 || Math.abs(p.y) > 1.1) return null;
     return { x: (p.x * 0.5 + 0.5) * w, y: (-p.y * 0.5 + 0.5) * h };
@@ -1574,6 +1607,9 @@ export class Game {
     if (this.toast && performance.now() < this.toast.until) return { text: this.toast.text };
     this.toast = null;
     if (this.mode === 'onFoot' && !this.paused && !this.interiors.busy) {
+      const npc = this.npcs.near(this.localPlayer.position);
+      if (npc?.kind === 'ticket') return { key: 'E', text: t('interior.prompt.ticket') };
+      if (npc?.role) return { key: 'E', text: t('interior.prompt.talk', { name: t(ROLE_NAME_KEYS[npc.role]) }) };
       const portal = this.interiors.nearPortal(this.localPlayer.position);
       if (portal) return { key: 'E', text: t(portal.promptKey, portal.nameKey ? { name: t(portal.nameKey) } : undefined) };
       if (this.interiors.inside) return null;

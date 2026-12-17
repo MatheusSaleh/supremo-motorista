@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { StringKey } from '../../core/i18n';
 import type { LevelDoor, LevelLift } from '../Level';
-import { createInteriorMaterials, type InteriorMaterials, type PortalTarget, type SpaceBuild } from './kit';
+import { createInteriorMaterials, type InteriorMaterials, type NpcSpot, type PortalTarget, type SeatSpot, type SpaceBuild } from './kit';
 import { SPACES } from './spaces';
 
 /** Onde ficam os bolsos: longe do mapa (±2,6 km), na mesma altura, um a cada SPACING m. */
@@ -99,6 +99,26 @@ export class InteriorManager {
   /** Malhas do interior atual para a colisão da câmera. */
   get cameraMeshes(): readonly THREE.Object3D[] {
     return this.current?.build.cameraMeshes ?? [];
+  }
+
+  /** Origem (bolso) do espaço atual em coordenadas de mundo, para os NPCs da I3. */
+  get origin(): THREE.Vector3 | null {
+    return this.current?.origin ?? null;
+  }
+
+  /** NPCs com papel do andar atual (coordenadas locais do espaço). */
+  get npcSpots(): readonly NpcSpot[] {
+    return this.current?.build.npcs ?? [];
+  }
+
+  /** Cadeiras de espera do andar atual (figurantes sentados). */
+  get seatSpots(): readonly SeatSpot[] {
+    return this.current?.build.seats ?? [];
+  }
+
+  /** Prédio do andar atual, pela porta (do saguão) de onde se subiu; '' fora de um bolso. */
+  get buildingId(): string {
+    return this.current ? (this.entry?.building ?? '') : '';
   }
 
   /** Porta/elevador ao alcance de `feet` (no interior atual ou nas portas da cidade). */

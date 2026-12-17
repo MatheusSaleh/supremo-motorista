@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { RoadSegment } from './city/builder';
 import type { StringKey } from '../core/i18n';
+import type { NpcRole } from '../data/bureaucracy';
 import type { OfficeSite } from './office/live';
 
 export interface Landmark {
@@ -56,6 +57,32 @@ export interface LevelDoor {
    * contínuo, e (x, y, z) é o ponto no saguão, em frente a ele — também o anchor no bolso.
    */
   promptKey?: StringKey;
+  /** Prédio de missão dono desta porta/elevador (I3: a cadeia de burocracia é por prédio). */
+  building?: string;
+}
+
+/** Ponto com direção (pés e para onde olha; 0 = +Z). */
+export interface LevelSpot {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
+
+/**
+ * Âncoras de um saguão contínuo para os NPCs internos (I3, #29): onde ficam a protocolista e o
+ * segurança, as cadeiras dos figurantes, o painel de senhas dinâmico e o totem de senhas.
+ * Coordenadas de mundo já com o relevo somado (como as portas).
+ */
+export interface LobbyAnchors {
+  building: string;
+  doorId: string;
+  npcs: (LevelSpot & { role: NpcRole; seated: boolean })[];
+  seats: LevelSpot[];
+  /** Centro do painel de senhas (o número muda: quem o desenha é interiors/npcs). */
+  panel: LevelSpot;
+  /** Totem de senhas: ponto de interação para tirar a senha. */
+  ticket: LevelSpot;
 }
 
 /**
@@ -105,6 +132,8 @@ export interface Level {
   water: WaterArea[];
   /** Portas de prédios com interior (opcional). */
   doors?: LevelDoor[];
+  /** Saguões contínuos dos prédios de missão, para os NPCs internos (I3). */
+  lobbies?: LobbyAnchors[];
   /** Elevadores no próprio mapa (opcional). */
   lifts?: LevelLift[];
   /** Pontos cobertos do mapa contínuo (torre do escritório): a câmera se aproxima como num interior. */

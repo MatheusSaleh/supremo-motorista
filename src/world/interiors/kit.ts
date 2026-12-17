@@ -39,6 +39,25 @@ export interface PortalSpec {
   to: PortalTarget;
 }
 
+/** Onde fica um NPC com papel (I3): pés no chão local do espaço, olhando para `yaw` (0 = +Z). */
+export interface NpcSpot {
+  role: 'protocolista' | 'secretaria' | 'assessor' | 'seguranca';
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  /** Sentado numa cadeira/mesa (pose `Sitting`); senão, de pé em idle. */
+  seated: boolean;
+}
+
+/** Assento de espera (figurante barato da I3 pode sentar aqui): centro da cadeira e para onde olha. */
+export interface SeatSpot {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
+
 /** Resultado da montagem de um espaço (um andar). */
 export interface SpaceBuild {
   root: THREE.Group;
@@ -47,6 +66,10 @@ export interface SpaceBuild {
   cameraMeshes: THREE.Mesh[];
   spawns: Record<string, SpawnSpec>;
   portals: PortalSpec[];
+  /** NPCs com papel deste andar (I3; quem os desenha é interiors/npcs). */
+  npcs: NpcSpot[];
+  /** Cadeiras de espera deste andar, para os figurantes sentados (I3). */
+  seats: SeatSpot[];
 }
 
 export type Side = 'minX' | 'maxX' | 'minZ' | 'maxZ';
@@ -103,6 +126,9 @@ export class RoomKit {
   readonly root = new THREE.Group();
   readonly boxes: BoxCollider[] = [];
   readonly cameraMeshes: THREE.Mesh[] = [];
+  /** NPCs com papel e cadeiras de espera registrados durante a montagem (I3, #29). */
+  readonly npcSpots: NpcSpot[] = [];
+  readonly seatSpots: SeatSpot[] = [];
   /**
    * Peças repetidas (cadeiras, luminárias, puxadores, caixilhos…) esperando virar InstancedMesh:
    * caixas unitárias escaladas por matriz, agrupadas por material, e geometrias avulsas (folhagem).
@@ -340,6 +366,8 @@ export class RoomKit {
       const cx = alongX ? x + o : x;
       const cz = alongX ? z : z + o;
       this.ibox(0.5, 0.08, 0.5, m.chair, cx, 0.45, cz);
+      // Figurantes da I3 sentam nestas cadeiras: frente = lado oposto ao encosto.
+      this.seatSpots.push({ x: cx, y: 0, z: cz, yaw: alongX ? (faceSign > 0 ? 0 : Math.PI) : faceSign > 0 ? Math.PI / 2 : -Math.PI / 2 });
       const bx = alongX ? cx : cx - faceSign * 0.23;
       const bz = alongX ? cz - faceSign * 0.23 : cz;
       this.ibox(alongX ? 0.5 : 0.06, 0.5, alongX ? 0.06 : 0.5, m.chair, bx, 0.75, bz);

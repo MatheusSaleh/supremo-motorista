@@ -157,13 +157,23 @@ export function buildLobby(b: CityBuilder, parent: THREE.Object3D, spec: LobbySp
     glass.castShadow = false;
   }
   sign(spec.counterKey, W / 2 - 0.03, y0 + 3.0, counterV, yawSide(1), 3.2, 0.6);
+  // Painel de fundo do painel de senhas: a placa estática some sob o painel dinâmico da I3
+  // (interiors/npcs desenha o número por cima, na mesma parede, um passo para dentro).
   sign('interior.sign.senha', W / 2 - 0.03, y0 + 2.3, counterV, yawSide(1), 1.6, 0.45, { bg: '#111111', fg: '#ff4d3d' });
   // Mesa de trabalho atrás do balcão.
   box(0.8, 0.05, 3, mats.counter, W / 2 - 0.45, y0 + 0.76, counterV + 4.2, { detail: true, solid: false });
+  // Totem de senhas (I3): caixinha com a fendinha do papel, em frente ao balcão.
+  const totemU = W / 2 - 2.3;
+  const totemV = counterV - 4.0;
+  box(0.45, 1.2, 0.35, mats.frame, totemU, y0 + 0.6, totemV, { detail: true });
+  box(0.3, 0.04, 0.06, mats.lamp, totemU - 0.2, y0 + 0.95, totemV, { detail: true, solid: false });
+  sign('interior.sign.totem', totemU - 0.24, y0 + 1.45, totemV, yawSide(1), 0.9, 0.3, { bg: '#111111', fg: '#ffd34d' });
 
   // --- Espera: fileiras de cadeiras instanciadas (parede lateral −u) ----------------------------
   const seats: THREE.Matrix4[] = [];
   const backs: THREE.Matrix4[] = [];
+  // As mesmas cadeiras, como pontos para os figurantes sentados da I3 (olhando para o balcão).
+  const seatSpots: { x: number; y: number; z: number; yaw: number }[] = [];
   const rows = 2 + Math.floor(rng() * 2);
   for (let row = 0; row < rows; row++) {
     const count = 4 + Math.floor(rng() * 3);
@@ -171,6 +181,7 @@ export function buildLobby(b: CityBuilder, parent: THREE.Object3D, spec: LobbySp
     for (let i = 0; i < count; i++) {
       const p = P(-W / 2 + 1.2, vBase + i * 0.62);
       const yaw = alongX ? Math.PI / 2 : 0; // assentos olhando para o balcão (+u)
+      seatSpots.push({ x: p.x, y: y0, z: p.z, yaw });
       seats.push(placeMatrix(p.x, y0 + 0.45, p.z, yaw));
       const bp = P(-W / 2 + 0.95, vBase + i * 0.62);
       backs.push(placeMatrix(bp.x, y0 + 0.75, bp.z, yaw));
@@ -228,6 +239,21 @@ export function buildLobby(b: CityBuilder, parent: THREE.Object3D, spec: LobbySp
     spawn: 'elevador',
     nameKey: spec.building.nameKey,
     promptKey: 'interior.prompt.up',
+    building: spec.building.id,
+  });
+  // Âncoras dos NPCs internos (I3): protocolista atrás do balcão (olhando para o saguão),
+  // segurança junto à entrada, painel dinâmico sobre a placa estática e o totem de senhas.
+  const at = (u: number, y: number, v: number, yaw: number) => ({ ...P(u, v), y, yaw });
+  b.lobbies.push({
+    building: spec.building.id,
+    doorId: spec.building.doorId,
+    npcs: [
+      { ...at(W / 2 - 0.25, y0, counterV, yawSide(1)), role: 'protocolista', seated: false },
+      { ...at(uE + 2.3, y0, 1.4, yawToEntrance), role: 'seguranca', seated: false },
+    ],
+    seats: seatSpots,
+    panel: at(W / 2 - 0.12, y0 + 2.3, counterV, yawSide(1)),
+    ticket: at(totemU, y0, totemV, yawSide(1)),
   });
   b.occupy({ minX: r.minX - 1, maxX: r.maxX + 1, minZ: r.minZ - 1, maxZ: r.maxZ + 1 });
   b.indoorRects.push({ rect: { ...r }, floorY: y0, ceilY: y0 + H, group: g, doorId: spec.building.doorId });
