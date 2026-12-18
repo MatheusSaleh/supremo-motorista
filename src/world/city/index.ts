@@ -1,6 +1,6 @@
 // Gerador procedural da "Brasília condensada". Só produz um Level: o World cria os colisores a partir
 // das malhas. Para trocar por um .glb do OpenStreetMap (Blosm), use levelFromGLTF() e não mexa no resto.
-import type { GarageSlot, Level } from '../Level';
+import { BACK_DOOR_PREFIX, type GarageSlot, type Level, type LevelLift } from '../Level';
 import { buildAeroporto } from './aeroporto';
 import { buildAsas } from './asas';
 import { buildCentro } from './centro';
@@ -122,8 +122,20 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
     const base = lobbyBase.get(l.doorId) ?? 0;
     const up = <T extends { y: number }>(s: T): T => ({ ...s, y: s.y + base });
     const parking = { ...l.parking, y: heightAt(l.parking.x, l.parking.z) };
-    return { ...l, npcs: l.npcs.map(up), seats: l.seats.map(up), panel: up(l.panel), ticket: up(l.ticket), entrance: up(l.entrance), parking, floorY: l.floorY + base };
+    // Saída dos fundos (I5): no chão lá fora, nunca abaixo do piso do saguão (plataformas e degraus).
+    const backExit = { ...l.backExit, y: Math.max(heightAt(l.backExit.x, l.backExit.z), l.floorY + base - 0.6) };
+    return { ...l, npcs: l.npcs.map(up), seats: l.seats.map(up), panel: up(l.panel), ticket: up(l.ticket), entrance: up(l.entrance), parking, backDoor: up(l.backDoor), backExit, floorY: l.floorY + base };
   });
+  // Porta dos fundos de cada saguão (I5): um "elevador" do mapa contínuo (fade e teleporte) para fora.
+  const backLifts: LevelLift[] = lobbies.map((l) => ({
+    id: `${BACK_DOOR_PREFIX}${l.building}`,
+    x: l.backDoor.x,
+    y: l.backDoor.y,
+    z: l.backDoor.z,
+    radius: 1.3,
+    promptKey: 'interior.prompt.backDoor',
+    to: { x: l.backExit.x, y: l.backExit.y + 0.3, z: l.backExit.z, yaw: l.backExit.yaw },
+  }));
   const inLobby = (p: { x: number; y: number; z: number }) =>
     b.indoorRects.some((e) => {
       if (!inRect(e.rect, p.x, p.z)) return false;
@@ -133,7 +145,7 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
   return {
     doors,
     lobbies,
-    lifts: officeAccess.lifts,
+    lifts: [...officeAccess.lifts, ...backLifts],
     indoorAt: (p) => officeAccess.indoorAt(p) || inLobby(p),
     keepOut: b.indoorRects.map(({ rect }) => ({ ...rect })),
     office: officeAccess.office,

@@ -114,7 +114,7 @@ export interface RideHooks {
    * Despacho (I4, #30): o rádio sorteou despacho no lugar desta corrida comum. Retorna true se o
    * DispatchManager ofereceu (o rádio fica com ele até o despacho terminar); false segue com corrida.
    */
-  offerDispatch?(carPos: THREE.Vector3Like): boolean;
+  offerDispatch?(carPos: THREE.Vector3Like, opts?: { favor?: boolean }): boolean;
 }
 
 const COLORS = { pickup: 0xffd34d, dropoff: 0x3ddc84, stop: 0xb388ff };
@@ -483,6 +483,13 @@ export class RideManager {
     // Despacho (I4): às vezes o chamado comum é um papel para levar, não um passageiro. O rádio
     // espera o despacho acabar (o Game desliga callsAllowed) e depois volta a chamar normalmente.
     if (!favor && allowDispatch && Math.random() < DISPATCH_TIMING.chance && this.hooks.offerDispatch?.(carPos)) {
+      this.ride = null;
+      this.phase = 'idle';
+      this.timer = T.nextCallDelay;
+      return;
+    }
+    // Despacho particular do Dr. Caixeta (I5): às vezes o favor é um envelope sigiloso, não uma corrida.
+    if (favor && allowDispatch && Math.random() < FAVORS.dispatchChance && this.hooks.offerDispatch?.(carPos, { favor: true })) {
       this.ride = null;
       this.phase = 'idle';
       this.timer = T.nextCallDelay;

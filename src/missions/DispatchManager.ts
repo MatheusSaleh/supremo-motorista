@@ -13,14 +13,23 @@ import type { SoundId } from '../audio/sounds';
 import { t, type StringKey } from '../core/i18n';
 import type { NpcLine, NpcRole } from '../data/bureaucracy';
 import {
+  CAIXETA_DISPATCHES,
   DISPATCH_BUILDINGS,
+  DISPATCH_PARKING,
   DISPATCH_TIMING as T,
+  DISPATCH_TWISTS,
+  ParkingWatch,
   dispatchPayment,
   dispatchTalk,
   dispatchTimeLimit,
   pickDispatch,
+  pickTwist,
+  twistChainRules,
   type DispatchTemplate,
+  type DispatchTwist,
 } from '../data/dispatch';
+import { DEFAULT_RULES, type ChainRules } from '../data/bureaucracy';
+import { FAVORS } from '../data/banker';
 import { PAYMENT, type RideConditions } from '../data/rides';
 import type { Config } from '../config';
 import type { CarEvent } from '../vehicle/Car';
@@ -41,6 +50,13 @@ interface ActiveDispatch {
   overdue: number;
   hasDoc: boolean;
   stats: { crashes: number; props: number; lake: boolean };
+  /** I5: papel sigiloso, favor do Dr. Caixeta e a variação sorteada. */
+  secret: boolean;
+  favor: boolean;
+  twist: DispatchTwist;
+  /** Almoço de quem recebe no destino (ver DispatchTalkState.lunch). */
+  lunch: 'pending' | number | null;
+  parking: ParkingWatch;
 }
 
 /** Entrada por frame (vinda do Game). */
@@ -58,6 +74,8 @@ export interface DispatchFrame {
   splashed: boolean;
   arrowAnchor: THREE.Vector3;
   arrowScale: number;
+  /** Onde está o carro que o Josué largou (vaga marcada, multa e guincho, I5). */
+  carPos: THREE.Vector3Like;
 }
 
 export interface DispatchHooks {
@@ -65,11 +83,15 @@ export interface DispatchHooks {
   toast(text: string): void;
   /** Dinheiro da conta (o caixa é o mesmo das corridas). */
   pay(amount: number): void;
-  /** Despacho aceito: a cadeia de burocracia recomeça do zero para este papel. */
-  accepted?(): void;
+  /** Despacho aceito: a cadeia de burocracia recomeça do zero para este papel, com as regras da variação. */
+  accepted?(info: { favor: boolean }): void;
   /** Papel pego em A: a cadeia de A está concluída e pode ser zerada. */
   pickedUp?(): void;
-  finished?(info: { late: boolean; lost: boolean }): void;
+  finished?(info: { late: boolean; lost: boolean; favor: boolean }): void;
+  /** Oferta do Dr. Caixeta não atendida (recusa, como nos favores de corrida). */
+  favorDeclined?(): void;
+  /** Guincho (I5): reboca o carro largado até a vaga marcada (posição e direção da vaga). */
+  tow?(at: { x: number; y: number; z: number; yaw: number }): void;
 }
 
 const COLORS = { pickup: 0xffd34d, dropoff: 0x3ddc84 };
@@ -81,6 +103,8 @@ export class DispatchManager {
   /** Prédio em que o Josué está a pé agora (último frame). */
   private where: string | null = null;
   private result: RideView['result'] = null;
+  /** Debug: variação da próxima oferta. */
+  private forceTwist: DispatchTwist | null = null;
   private conditions: RideConditions = { holiday: false, holidayEve: false, rain: false, dry: false, night: false };
   /** Multas reduzidas pelo seguro da Oficina (o Game copia da carreira). */
   penaltyMul = 1;
@@ -133,14 +157,31 @@ export class DispatchManager {
    * Oferta um despacho (chamado pelo RideManager quando o rádio sorteia despacho). Retorna false se não
    * deu (mapa sem prédios, já ocupado): o rádio segue com uma corrida comum.
    */
-  offer(from: THREE.Vector3Like): boolean {
+  offer(from: THREE.Vector3Like, opts: { favor?: boolean } = {}): boolean {
     if (this.phase !== 'idle' || !this.available) return false;
-    const pick = pickDispatch([...this.lobbies.keys()] as MissionBuildingId[]);
+    const favor = !!opts.favor;
+    const pick = pickDispatch([...this.lobbies.keys()] as MissionBuildingId[], Math.random, favor ? CAIXETA_DISPATCHES : undefined);
     if (!pick) return false;
     const a = this.lobbies.get(pick.from)!;
     const b = this.lobbies.get(pick.to)!;
-    const timeLimit = dispatchTimeLimit(from, a.parking, b.parking, this.conditions.rain ? PAYMENT.rainTimeMul : 1);
-    this.job = { template: pick.template, from: a, to: b, timeLimit, timeLeft: timeLimit, overdue: 0, hasDoc: false, stats: { crashes: 0, props: 0, lake: false } };
+    const twist = this.forceTwist ?? pickTwist(pick.from, pick.to);
+    this.forceTwist = null;
+    const timeLimit = dispatchTimeLimit(from, a.parking, b.parking, this.conditions.rain ? PAYMENT.rainTimeMul : 1, DISPATCH_TWISTS.extraTime[twist]);
+    this.job = {
+      template: pick.template,
+      from: a,
+      to: b,
+      timeLimit,
+      timeLeft: timeLimit,
+      overdue: 0,
+      hasDoc: false,
+      stats: { crashes: 0, props: 0, lake: false },
+      secret: favor || !!pick.template.secret || Math.random() < T.secretChance,
+      favor,
+      twist,
+      lunch: twist === 'lunch' ? 'pending' : null,
+      parking: new ParkingWatch(),
+    };
     this.result = null;
     this.phase = 'offered';
     this.timer = T.callExpires;
@@ -148,20 +189,49 @@ export class DispatchManager {
     return true;
   }
 
-  /** Debug: oferta agora (mesmo com o rádio ocupado por uma oferta de corrida). */
-  offerNow(from: THREE.Vector3Like): boolean {
+  /** Debug: oferta agora (mesmo com o rádio ocupado por uma oferta de corrida), com variação forçada. */
+  offerNow(from: THREE.Vector3Like, opts: { favor?: boolean; twist?: DispatchTwist; secret?: boolean } = {}): boolean {
     if (this.inProgress) return false;
     this.clear();
-    return this.offer(from);
+    this.forceTwist = opts.twist ?? null;
+    const ok = this.offer(from, opts);
+    if (ok && opts.secret !== undefined) this.job!.secret = opts.secret || this.job!.favor;
+    return ok;
   }
 
   accept(): void {
     if (this.phase !== 'offered' || !this.job) return;
+    const j = this.job;
     this.phase = 'toPickup';
     this.placeBeacon();
-    this.hooks.accepted?.();
-    this.hooks.toast(t('dispatch.accepted'));
+    this.hooks.accepted?.({ favor: j.favor });
+    this.hooks.toast(t(j.favor ? 'dispatch.acceptedFavor' : j.secret ? 'dispatch.acceptedSecret' : 'dispatch.accepted'));
     this.hooks.sound('uiConfirm');
+  }
+
+  /**
+   * Regras da cadeia de burocracia agora (I5): as da variação enquanto o papel não foi pego; depois (e
+   * sem despacho), as de sempre. O Game copia para a cadeia a cada frame.
+   */
+  get chainRules(): Readonly<ChainRules> {
+    const j = this.job;
+    return j && this.inProgress && !j.hasDoc ? twistChainRules(j.twist) : DEFAULT_RULES;
+  }
+
+  /** Despacho particular do Dr. Caixeta em andamento (aceito e não entregue): a suspeição sobe. */
+  get activeFavor(): boolean {
+    return this.inProgress && !!this.job?.favor;
+  }
+
+  /** Papel sigiloso na mão: a suspeição sobe e a foto da imprensa vira flagrante. */
+  get secretInHand(): boolean {
+    return this.hasDoc && !!this.job?.secret;
+  }
+
+  /** Prédio da vez (origem sem o papel, destino com ele) enquanto o despacho anda; null fora disso. */
+  get currentBuilding(): string | null {
+    const j = this.job;
+    return j && this.inProgress ? (j.hasDoc ? j.to.building : j.from.building) : null;
   }
 
   /** A cadeia de burocracia terminou num prédio (o documento foi entregue ao jogador lá). */
@@ -195,11 +265,16 @@ export class DispatchManager {
         late: j.timeLeft <= 0,
         doc: t(j.template.docKey),
         toName: this.buildingName(j.to),
+        lunch: j.lunch,
       },
       role,
       building,
     );
     if (!r) return null;
+    if (r.startLunch) {
+      j.lunch = DISPATCH_TWISTS.lunchSeconds;
+      this.hooks.toast(t('dispatch.lunchToast', { s: DISPATCH_TWISTS.lunchSeconds }));
+    }
     if (r.delivered) this.finish(false);
     return { line: r.line, advanced: r.delivered };
   }
@@ -212,7 +287,9 @@ export class DispatchManager {
 
   /** Escândalo: uma oferta aberta é retirada (como no rádio das corridas). */
   scandal(): void {
-    if (this.phase === 'offered' || this.phase === 'result') this.clear();
+    // Escândalo: oferta aberta é retirada; o despacho particular do Caixeta é cancelado (o envelope
+    // "nunca existiu"). Despacho do rádio em andamento continua.
+    if (this.phase === 'offered' || this.phase === 'result' || this.activeFavor) this.clear();
   }
 
   update(f: DispatchFrame): void {
@@ -224,8 +301,10 @@ export class DispatchManager {
         break;
       case 'offered':
         if ((this.timer -= f.dt) <= 0) {
+          const favor = !!j?.favor;
           this.clear();
-          this.hooks.toast(t('dispatch.expired'));
+          if (favor) this.hooks.favorDeclined?.();
+          this.hooks.toast(t(favor ? 'favor.declined' : 'dispatch.expired'));
         }
         break;
       case 'result':
@@ -234,10 +313,15 @@ export class DispatchManager {
       default: {
         const inA = f.building === j!.from.building;
         const inB = f.building === j!.to.building;
+        const wasInside = this.phase === 'insideA' || this.phase === 'insideB';
         if (this.phase === 'toPickup' && inA) this.phase = 'insideA';
         else if (this.phase === 'insideA' && !inA) this.phase = 'toPickup';
         else if (this.phase === 'toDropoff' && inB) this.phase = 'insideB';
         else if (this.phase === 'insideB' && !inB) this.phase = 'toDropoff';
+        const inside = this.phase === 'insideA' || this.phase === 'insideB';
+        if (inside && !wasInside) j!.parking.visit();
+        if (typeof j!.lunch === 'number') j!.lunch = j!.lunch > f.dt ? j!.lunch - f.dt : null;
+        if (inside) this.watchParking(f);
         this.track(f);
       }
     }
@@ -255,16 +339,23 @@ export class DispatchManager {
     if (!j) return empty;
     if (this.phase === 'offered') {
       const doc = t(j.template.docKey);
+      const route = t('dispatch.route', { from: this.buildingName(j.from), to: this.buildingName(j.to), recipient: t(RECIPIENT_KEYS[j.template.recipient]) });
+      // A variação aparece na oferta só como um aviso vago (o rádio "ouviu falar").
+      const twist = j.twist !== 'none' ? `\n${t(TWIST_KEYS[j.twist])}` : '';
       return {
         ...empty,
         offer: {
-          title: t('radio.title'),
-          text: t('dispatch.call', { reason: t(j.template.reasonKey), doc }),
-          route: t('dispatch.route', { from: this.buildingName(j.from), to: this.buildingName(j.to), recipient: t(RECIPIENT_KEYS[j.template.recipient]) }),
+          title: t(j.favor ? 'phone.title' : 'radio.title'),
+          text: j.favor ? t('dispatch.callFavor', { reason: t(j.template.reasonKey), doc }) : t('dispatch.call', { reason: t(j.template.reasonKey), doc }),
+          route: route + twist,
           time: t('radio.time', { time: formatClock(j.timeLimit) }),
           expiresIn: this.timer,
-          leaning: { text: t('dispatch.tag'), color: '#7fc8ff' },
-          favor: false,
+          leaning: j.favor
+            ? { text: t('favor.pay', { value: (PAYMENT.base * FAVORS.dispatchMul).toLocaleString('pt-BR') }), color: '#ff9f43' }
+            : j.secret
+              ? { text: t('dispatch.tagSecret'), color: '#ff6b6b' }
+              : { text: t('dispatch.tag'), color: '#7fc8ff' },
+          favor: j.favor,
           profile: null,
         },
       };
@@ -284,7 +375,7 @@ export class DispatchManager {
         hint: this.hint(distance),
         urgent: j.timeLeft < 20,
         status: j.timeLeft <= 0 ? t('dispatch.overdue', { s: Math.max(0, Math.ceil(T.lateGrace - j.overdue)) }) : null,
-        doc: j.hasDoc ? t('dispatch.docInHand', { doc }) : null,
+        doc: j.hasDoc ? t(j.secret ? 'dispatch.docInHandSecret' : 'dispatch.docInHand', { doc }) : null,
       },
       target: { x: dest.entrance.x, z: dest.entrance.z, kind: j.hasDoc ? 'dropoff' : 'pickup' },
     };
@@ -301,8 +392,11 @@ export class DispatchManager {
 
   private hint(distance: number): string | null {
     const j = this.job!;
-    if (this.phase === 'insideA') return t('dispatch.hint.pickup');
-    if (this.phase === 'insideB') return t('dispatch.hint.deliver', { recipient: t(RECIPIENT_KEYS[j.template.recipient]) });
+    if (this.phase === 'insideA') return t(j.twist === 'stamps' ? 'dispatch.hint.pickupStamps' : 'dispatch.hint.pickup');
+    if (this.phase === 'insideB') {
+      if (typeof j.lunch === 'number') return t('dispatch.hint.lunch', { s: Math.ceil(j.lunch) });
+      return t('dispatch.hint.deliver', { recipient: t(RECIPIENT_KEYS[j.template.recipient]) });
+    }
     // Papel pego e ainda dentro do prédio de origem: hora de voltar para o carro.
     if (j.hasDoc && this.where !== null) return t('dispatch.hint.leave');
     return distance < T.nearDoor ? t('dispatch.hint.park') : null;
@@ -325,6 +419,21 @@ export class DispatchManager {
     if (f.splashed) j.stats.lake = true;
   }
 
+  /** Vaga marcada (I5): carro largado fora dela enquanto o Josué está lá dentro → multa, depois guincho. */
+  private watchParking(f: DispatchFrame): void {
+    const j = this.job!;
+    const bay = (this.phase === 'insideA' ? j.from : j.to).parking;
+    const ev = j.parking.update(f.dt, Math.hypot(f.carPos.x - bay.x, f.carPos.z - bay.z));
+    if (ev === 'fine') {
+      this.hooks.toast(t('dispatch.parking.fine', { value: DISPATCH_PARKING.fine }));
+      this.hooks.sound('uiError');
+    } else if (ev === 'tow') {
+      this.hooks.tow?.(bay);
+      this.hooks.toast(t('dispatch.parking.tow', { value: DISPATCH_PARKING.towFee }));
+      this.hooks.sound('uiError');
+    }
+  }
+
   private finish(lost: boolean): void {
     const j = this.job!;
     const late = !lost && j.timeLeft <= 0;
@@ -338,13 +447,17 @@ export class DispatchManager {
       lake: j.stats.lake,
       penaltyMul: this.penaltyMul,
       fines: { crash: PAYMENT.crashPenalty, prop: PAYMENT.propPenalty, lake: PAYMENT.lakePenalty },
+      secret: j.secret,
+      favorPay: j.favor ? PAYMENT.base * FAVORS.dispatchMul : null,
+      parkingFines: j.parking.fines,
+      towFees: j.parking.tows,
     });
     this.hooks.pay(total);
-    const title: StringKey = lost ? 'dispatch.result.title.lost' : late ? 'dispatch.result.title.late' : 'dispatch.result.title.ok';
+    const title: StringKey = lost ? 'dispatch.result.title.lost' : late ? 'dispatch.result.title.late' : j.favor ? 'dispatch.result.title.favor' : 'dispatch.result.title.ok';
     this.result = { title: t(title), lines: lines.map((l) => ({ label: t(l.key, l.params), value: l.value })), total, late: late || lost };
     if (lost) this.hooks.toast(t('dispatch.lostToast'));
     this.hooks.sound(late || lost ? 'uiError' : 'uiConfirm');
-    this.hooks.finished?.({ late, lost });
+    this.hooks.finished?.({ late, lost, favor: j.favor });
     this.job = null;
     this.beacon.hide();
     this.bay.hide();
@@ -389,6 +502,13 @@ export class DispatchManager {
 const RECIPIENT_KEYS: Record<DispatchTemplate['recipient'], StringKey> = {
   assessor: 'dispatch.recipient.assessor',
   protocolista: 'dispatch.recipient.protocolista',
+};
+
+/** Aviso da variação na oferta do rádio. */
+const TWIST_KEYS: Record<Exclude<DispatchTwist, 'none'>, StringKey> = {
+  stamps: 'dispatch.twist.stamps',
+  systemDown: 'dispatch.twist.systemDown',
+  lunch: 'dispatch.twist.lunch',
 };
 
 function formatClock(seconds: number): string {

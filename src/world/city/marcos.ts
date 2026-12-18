@@ -194,6 +194,8 @@ function buildBanco(b: CityBuilder): void {
     counterKey: 'interior.sign.caixas',
     seed: 28131,
     parkingOut: 14,
+    // A porta dos fundos dá no embasamento maciço: a saída é do lado de fora dele.
+    backOut: pod.d / 2 - (s.z - lobby.minZ) + 2.5,
   });
   // Maciços do embasamento ao redor da cavidade, no grupo do saguão (mesma cota, fundação até −1,8 m;
   // recuos de 0,3 m evitam faces coplanares com as paredes dele).

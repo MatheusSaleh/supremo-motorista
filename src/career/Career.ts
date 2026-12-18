@@ -230,8 +230,8 @@ export class Career {
     if (favor) this.stats.favors++;
   }
 
-  /** Despacho terminado (I4): entregue (no tempo ou atrasado) ou vencido. */
-  dispatchFinished(late: boolean, lost: boolean): void {
+  /** Despacho terminado (I4): entregue (no tempo ou atrasado) ou vencido. O do Dr. Caixeta conta como favor (I5). */
+  dispatchFinished(late: boolean, lost: boolean, favor = false): void {
     if (lost) {
       this.stats.dispatchesLost++;
       return;
@@ -239,6 +239,7 @@ export class Career {
     this.stats.dispatches++;
     this.totals.dispatches++;
     if (late) this.stats.dispatchesLate++;
+    if (favor) this.stats.favors++;
   }
 
   scandal(): void {

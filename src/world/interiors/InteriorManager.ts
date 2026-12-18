@@ -31,6 +31,8 @@ export interface ActivePortal {
   to: PortalTarget;
   /** Porta da cidade (para entrar). */
   door?: LevelDoor;
+  /** Elevador/porta do mapa contínuo (LevelLift.id), ex.: a porta dos fundos de um saguão (I5). */
+  liftId?: string;
 }
 
 export interface WorldSpawn {
@@ -138,7 +140,7 @@ export class InteriorManager {
       }
     }
     for (const l of this.lifts) {
-      if (Math.hypot(feet.x - l.x, feet.z - l.z) <= l.radius && Math.abs(feet.y - l.y) < 1.5) return { promptKey: l.promptKey, to: { kind: 'world', ...l.to } };
+      if (Math.hypot(feet.x - l.x, feet.z - l.z) <= l.radius && Math.abs(feet.y - l.y) < 1.5) return { promptKey: l.promptKey, to: { kind: 'world', ...l.to }, liftId: l.id };
     }
     return null;
   }
