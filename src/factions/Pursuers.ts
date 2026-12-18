@@ -51,6 +51,11 @@ export interface PursuitTarget {
   velocity: { x: number; y: number; z: number };
   /** Colisor do carro (batidas); null a pé ou sem corpo. */
   collider: RAPIER.Collider | null;
+  /**
+   * "Imprensa de plantão" (interiores I5, #31): o jogador entrou num prédio e `position` é a porta. Os
+   * perseguidores chegam, param por perto e esperam: sem tomate, sem foto, sem desistir.
+   */
+  waiting?: boolean;
 }
 
 /** Evento para um alvo remoto (o anfitrião manda pela rede). */
@@ -224,6 +229,23 @@ export class Pursuers {
   /** Facção perseguindo o jogador deste computador (a polarização dela não esfria durante a perseguição). */
   chasing(f: FactionId): boolean {
     return this.pool.some((p) => p.side === f && p.target === LOCAL_TARGET && !p.leaving);
+  }
+
+  /**
+   * Saiu pela porta dos fundos (I5): quem esperava na porta da frente desiste — conta como fuga (um
+   * evento 'escape' por perseguidor). Só o anfitrião/offline decide; na réplica não faz nada.
+   */
+  shakeOff(id = LOCAL_TARGET): PursuitEvent[] {
+    if (this.replica) return [];
+    const out: PursuitEvent[] = [];
+    for (const p of this.pool) {
+      if (!p.side || p.target !== id || p.leaving) continue;
+      if (id === LOCAL_TARGET) out.push({ type: 'escape', faction: p.side });
+      else this.remoteEvents.push({ to: id, kind: 'escape', side: p.side });
+      this.despawn(p);
+    }
+    if (out.length) this.spawnTimer = Math.max(this.spawnTimer, P.escapeBreather);
+    return out;
   }
 
   /** Imprensa atrás do jogador deste computador. */
@@ -537,8 +559,8 @@ export class Pursuers {
     const pv = target.velocity;
     const d = Math.hypot(tp.x - pos.x, tp.z - pos.z);
 
-    // Saídas de cena.
-    p.lose = d > P.loseDistance ? p.lose + dt : 0;
+    // Saídas de cena (de plantão na porta ninguém desiste: está esperando).
+    p.lose = d > P.loseDistance && !target.waiting ? p.lose + dt : 0;
     if (p.lose > P.loseTime) {
       this.emit(p, 'escape', { type: 'escape', faction: f });
       this.despawn(p);
@@ -559,6 +581,18 @@ export class Pursuers {
       c.offroad = this.world.surfaceAt(pos) === 'grass';
     }
 
+    // De plantão (I5): chega perto da porta e espera, de freio de mão puxado, buzinando de vez em quando.
+    if (target.waiting && d < P.waitDistance) {
+      Object.assign(ctl, { throttle: 0, steer: 0, handbrake: true, turbo: false });
+      p.flash.visible = false;
+      if (f !== 'imprensa' && (p.horn -= dt) <= 0) {
+        p.horn = 5 + Math.random() * 6;
+        p.hornToggle = !p.hornToggle;
+        this.audio.play('horn', { position: pos, rate: 0.85 + Math.random() * 0.35 });
+      }
+      return;
+    }
+
     // Batida no carro do alvo.
     let touching = false;
     if (target.collider)
@@ -571,7 +605,7 @@ export class Pursuers {
     }
     p.touching = touching;
     const press = f === 'imprensa';
-    if (press) this.pressCamera(p, dt, d);
+    if (press && !target.waiting) this.pressCamera(p, dt, d);
 
     // Para onde ir.
     const attack = d < P.attackDistance || !this.graph;
@@ -640,8 +674,8 @@ export class Pursuers {
       if ((p.movingTime += dt) > 8) p.stuckCount = 0;
     }
 
-    // Buzinaço e tomates quando está colado (só as facções).
-    if (attack && !press) {
+    // Buzinaço e tomates quando está colado (só as facções; de plantão, só esperam).
+    if (attack && !press && !target.waiting) {
       if ((p.horn -= dt) <= 0) {
         p.horn = 2.5 + Math.random() * 3;
         p.hornToggle = !p.hornToggle;

@@ -43,6 +43,11 @@ export interface LobbySpec {
   seed: number;
   /** Despacho (I4): distância (m) da parede de vidro até a vaga marcada, na direção da rua. */
   parkingOut: number;
+  /**
+   * Porta dos fundos (I5, #31), na parede lateral −u perto do fundo: distância (m) da parede até o ponto
+   * de saída lá fora (padrão 2,5; maior quando o embasamento do prédio cerca o saguão).
+   */
+  backOut?: number;
 }
 
 /**
@@ -229,6 +234,18 @@ export function buildLobby(b: CityBuilder, parent: THREE.Object3D, spec: LobbySp
     g.add(leaves);
   }
 
+  // --- Porta dos fundos (I5): saída de serviço na parede lateral −u, perto do fundo ---------------
+  // Sair por ela despista quem espera na porta da frente ("imprensa de plantão"). É uma porta cega
+  // (o E escurece a tela e leva o Josué para fora), como os elevadores do mapa contínuo.
+  const backV = D - 3;
+  const backDoor = std(0x5b6168, 0.55, { metalness: 0.3 });
+  for (const side of [1, -1]) {
+    // Folha da porta nas duas faces da parede (dentro e fora), sem colisão (a parede segue fechada).
+    box(0.04, 2.2, 1.1, backDoor, -W / 2 + side * 0.02 - (side < 0 ? 0.25 : 0), y0 + 1.1, backV, { detail: side > 0, solid: false });
+  }
+  box(0.06, 0.08, 0.3, mats.frame, -W / 2 + 0.05, y0 + 1.05, backV + 0.35, { detail: true, solid: false }); // barra antipânico
+  sign('interior.sign.fundos', -W / 2 + 0.03, y0 + 2.55, backV, yawSide(-1), 1.4, 0.32, { bg: '#1f7a3a', fg: '#ffffff' });
+
   // --- Registro: elevador (porta para o bolso), ocupação e retângulo coberto --------------------
   const front = P(uE, D - 1.1);
   b.doors.push({
@@ -262,6 +279,9 @@ export function buildLobby(b: CityBuilder, parent: THREE.Object3D, spec: LobbySp
     parking: at(uE, 0, -spec.parkingOut, yawToEntrance + Math.PI),
     rect: { ...r },
     floorY: y0,
+    // Porta dos fundos (I5): onde apertar E (lado de dentro) e onde o Josué sai (lado de fora, no chão).
+    backDoor: at(-W / 2 + 0.8, y0, backV, yawSide(1)),
+    backExit: at(-W / 2 - (spec.backOut ?? 2.5), 0, backV, yawSide(1)),
   });
   b.occupy({ minX: r.minX - 1, maxX: r.maxX + 1, minZ: r.minZ - 1, maxZ: r.maxZ + 1 });
   b.indoorRects.push({ rect: { ...r }, floorY: y0, ceilY: y0 + H, group: g, doorId: spec.building.doorId });

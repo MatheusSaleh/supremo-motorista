@@ -31,6 +31,19 @@ export const PANEL_SKIPS_MAX = 4;
 /** Segurança: raio (m) e intervalo (s) entre reclamações para quem corre no saguão/andar. */
 export const SECURITY_RADIUS = 7;
 export const SECURITY_COOLDOWN_S = 14;
+/**
+ * Variações da cadeia (I5, #31), ligadas pelo despacho: quantos carimbos o papel exige (1 = só o do
+ * assessor; mais que 1 = um de cada papel em STAMP_ROLES, em qualquer ordem) e se "o sistema cai" no
+ * balcão (segundos fora do ar, 0 = não cai). Sem despacho, a cadeia usa DEFAULT_RULES.
+ */
+export interface ChainRules {
+  stamps: number;
+  systemDownS: number;
+}
+export const DEFAULT_RULES: Readonly<ChainRules> = { stamps: 1, systemDownS: 0 };
+/** Quem tem carimbo quando o papel pede mais de um (até o segurança tem o dele). */
+export const STAMP_ROLES: readonly NpcRole[] = ['assessor', 'secretaria', 'seguranca'];
+
 /** Teto de NPCs com mixer rodando por andar/saguão (desempenho); o resto fica em pose congelada. */
 export const MAX_ANIMATED_NPCS = 3;
 
@@ -78,6 +91,13 @@ const LINES = {
   assIdle: ['interior.line.ass.idle1', 'interior.line.ass.idle2'],
   guardIdle: ['interior.line.guard.idle1', 'interior.line.guard.idle2', 'interior.line.guard.idle3'],
   wrongBuilding: ['interior.line.wrongBuilding'],
+  protoSystemDown: ['interior.line.proto.systemDown'],
+  protoSystemBack: ['interior.line.proto.systemBack'],
+  protoStampsMissing: ['interior.line.proto.stampsMissing'],
+  stampAss: ['interior.line.stamp.assessor'],
+  stampSec: ['interior.line.stamp.secretaria'],
+  stampGuard: ['interior.line.stamp.seguranca'],
+  stampAgain: ['interior.line.stamp.again'],
 } as const satisfies Record<string, readonly StringKey[]>;
 
 /** Reclamações do segurança para quem corre (sem impedir ninguém). */
@@ -109,6 +129,13 @@ export class BureaucracyChain {
   ticket = 0;
   /** Número exibido no painel agora. */
   called = 41;
+  /** Variações em vigor: quem manda é o despacho (o Game copia a cada frame); reset() não mexe nelas. */
+  rules: Readonly<ChainRules> = DEFAULT_RULES;
+  /** Carimbos já dados (papéis), quando rules.stamps > 1. */
+  readonly stamped = new Set<NpcRole>();
+  /** "O sistema caiu": segundos até voltar (0 = no ar); systemWent = já caiu neste atendimento. */
+  systemDownLeft = 0;
+  private systemWent = false;
   private nextTicket = 44;
   private skipsLeft = 0;
   private panelTimer = 0;
@@ -125,6 +152,9 @@ export class BureaucracyChain {
       return { line: { key: 'interior.line.totem.have', params: { ticket: formatTicket(this.ticket) } }, taken: false };
     }
     this.building = building;
+    this.stamped.clear();
+    this.systemWent = false;
+    this.systemDownLeft = 0;
     this.ticket = Math.max(this.nextTicket, this.called + 3);
     this.nextTicket = this.ticket + 1;
     this.skipsLeft = PANEL_SKIPS_MIN + Math.floor(this.rng() * (PANEL_SKIPS_MAX - PANEL_SKIPS_MIN + 1));
@@ -139,6 +169,7 @@ export class BureaucracyChain {
    * alheias, chama a dele e libera o balcão.
    */
   tickPanel(dt: number): PanelTick {
+    this.systemDownLeft = Math.max(0, this.systemDownLeft - dt);
     this.panelTimer += dt;
     if (this.panelTimer < PANEL_CALL_S) return { called: null, calledMine: false };
     this.panelTimer = 0;
@@ -176,6 +207,14 @@ export class BureaucracyChain {
     if (role !== 'seguranca' && this.building && building !== this.building && this.step !== 'idle' && this.step !== 'done') {
       return say('wrongBuilding');
     }
+    // Vários carimbos (I5): cada papel de STAMP_ROLES dá o seu, em qualquer ordem.
+    if (this.step === 'stamp' && this.rules.stamps > 1 && STAMP_ROLES.includes(role) && building === this.building) {
+      if (this.stamped.has(role)) return say('stampAgain');
+      this.stamped.add(role);
+      if (this.stamped.size >= this.rules.stamps) this.step = 'deliver';
+      const group = role === 'assessor' ? 'stampAss' : role === 'secretaria' ? 'stampSec' : 'stampGuard';
+      return { line: { key: this.pick(group), params: { ...mine, have: this.stamped.size, need: this.rules.stamps } }, advanced: true, completed: false };
+    }
     switch (role) {
       case 'seguranca':
         return say('guardIdle');
@@ -197,10 +236,18 @@ export class BureaucracyChain {
             return say('protoNeedTicket');
           case 'waiting':
             return say('protoWaiting');
-          case 'counter':
+          case 'counter': {
+            // "O sistema caiu" (I5): uma vez por atendimento, o balcão fica fora do ar por um tempo.
+            if (this.rules.systemDownS > 0 && !this.systemWent) {
+              this.systemWent = true;
+              this.systemDownLeft = this.rules.systemDownS;
+            }
+            if (this.systemDownLeft > 0) return { line: { key: this.pick('protoSystemDown'), params: { ...mine, s: Math.ceil(this.systemDownLeft) } }, advanced: false, completed: false };
             this.step = 'stamp';
-            return say('protoToStamp', true);
+            return say(this.systemWent && this.rules.systemDownS > 0 ? 'protoSystemBack' : 'protoToStamp', true);
+          }
           case 'stamp':
+            if (this.rules.stamps > 1) return { line: { key: this.pick('protoStampsMissing'), params: { ...mine, have: this.stamped.size, need: this.rules.stamps } }, advanced: false, completed: false };
             return say('protoStampMissing');
           case 'deliver': {
             this.step = 'done';
@@ -220,6 +267,9 @@ export class BureaucracyChain {
 
   /** Dica da etapa atual para o aviso na tela, ou null. */
   hint(): NpcLine | null {
+    if (this.step === 'stamp' && this.rules.stamps > 1) {
+      return { key: 'interior.hint.stamps', params: { have: this.stamped.size, need: this.rules.stamps } };
+    }
     const key = STEP_HINT_KEYS[this.step];
     return key ? { key, params: { ticket: formatTicket(this.ticket) } } : null;
   }
@@ -230,6 +280,9 @@ export class BureaucracyChain {
     this.building = '';
     this.ticket = 0;
     this.skipsLeft = 0;
+    this.stamped.clear();
+    this.systemDownLeft = 0;
+    this.systemWent = false;
   }
 
   private pick(group: keyof typeof LINES): StringKey {

@@ -108,7 +108,7 @@ Acompanhamento no GitHub: épico #34.
 | I2 (#28) | Kit de interiores + saguão contínuo em 3 tipos de prédio (repartição, gabinete, Banco Confiança) | ✅ |
 | I3 (#29) | NPCs internos, interação com E, balões, cadeia de burocracia (senha, balcão, carimbo) | ✅ |
 | I4 (#30) | `DispatchManager`: oferta no rádio, fases, HUD, minimapa, pagamento | ✅ |
-| I5 (#31) | Complicações e integração: suspeição, perseguidores na porta, guincho, variações de documento | ⏳ |
+| I5 (#31) | Complicações e integração: suspeição, perseguidores na porta, guincho, variações de documento | ✅ |
 | I6 (#33) | Multiplayer no interior (`space` no protocolo, versão nova) | ⏳ |
 | I7 (#32) | Polimento: áudio, balanceamento, conquistas, mais tipos de prédio | ⏳ |
 
@@ -249,6 +249,42 @@ Parar para teste ao fim de cada fase. `npm run build` precisa passar.
   verde; testes puros da I2, I3 e I4 verdes.
 - **Fica para a I5:** "saiu para almoçar", guincho/multa na vaga, perseguidores na porta, suspeição de
   papel sigiloso e variações de documento.
+
+### I5 — complicações do despacho (feito, #31)
+- **Documento sigiloso:** 25% dos despachos do rádio vêm carimbados "sigiloso" (etiqueta vermelha na oferta,
+  "· SIGILOSO" no selo do papel). Com ele na mão, a suspeição sobe `SUSPICION.secretDoc` (0,3/s) e a foto
+  da imprensa vale como flagrante. Paga um adicional de sigilo (R$ 120).
+- **Despacho particular do Dr. Caixeta:** quando o celular dele toca, 35% das vezes (`FAVORS.dispatchChance`)
+  o favor é um despacho em vez de corrida (`CAIXETA_DISPATCHES`: "o envelope pardo" do banco para um
+  gabinete, ou "a procuração genérica" de volta ao banco; sempre sigiloso). Aceitar, recusar (deixar
+  expirar) e entregar mexem na suspeição como os outros favores; paga "consultoria" (4× a diária da
+  corrida, metade se atrasar), conta como favor no dia (manchete "favores", finais) e é cancelado no
+  escândalo.
+- **Imprensa de plantão:** dentro de um prédio de missão (saguão ou andar de bolso), o alvo dos
+  perseguidores vira a porta da frente (`PursuitTarget.waiting`): eles chegam, param a ~20 m
+  (`PURSUIT.waitDistance`) e esperam, sem tomate, sem foto, sem desistir, buzinando de vez em quando.
+  Cada saguão ganhou uma **porta dos fundos** (parede lateral, placa "SAÍDA · FUNDOS", `LevelLift`
+  `fundos-<prédio>`): sair por ela despacha todos que esperavam (`Pursuers.shakeOff`), com polarização e
+  corrida contando como fuga. No Banco, a saída fica do lado de fora do embasamento maciço.
+- **Vaga marcada:** com o Josué lá dentro e o carro a mais de 9 m da vaga (e a menos de 140 m do prédio),
+  12 s rendem multa (R$ 80) e 50 s o guincho (R$ 250), que reboca o carro… até a vaga oficial. As duas
+  cobranças entram na conta do despacho (`ParkingWatch`, relógio zera a cada visita).
+- **Variações** (no máximo uma por despacho, peso por prédio, `pickTwist`; o rádio avisa na oferta e o
+  prazo ganha folga): **"precisa de 3 carimbos"** (assessor, secretária e até o segurança, em qualquer
+  ordem; a dica conta "1 de 3"), **"o sistema caiu"** (o balcão da origem fica 18 s fora do ar, uma vez)
+  e **"o destinatário saiu para almoçar"** (quem recebe está ali, comendo, e só recebe 20 s depois da
+  primeira conversa). As duas primeiras são regras da cadeia da I3 (`ChainRules`), que o Game copia do
+  despacho a cada frame (`DispatchManager.chainRules`) — zerar a cadeia não apaga a variação.
+- **Manchete:** dia com 3+ despachos entregues tem manchete própria da Gazeta da Tesourinha
+  (`headlineKind` → `dispatches`), depois de escândalo, favores, perseguição e atrasos.
+- Debug (Teleporte → Interiores): "variação do próximo", "próximo sigiloso", "despacho com a variação" e
+  "despacho do Caixeta agora". Teste puro: `node tools/teste-interiores-i5.mjs`.
+- Testado no jogo (Chromium headless, build `?debug`; a simulação avançada sem render, porque o
+  headless desenha a ~1,5 fps): porta dos fundos nos três saguões (sai fora do prédio, no chão),
+  três perseguidores parados a 17–21 m da porta sem sujar o carro e zerados ao sair pelos fundos,
+  despacho do Caixeta (oferta no celular, suspeição +10 ao aceitar, conta de consultoria, favor no dia),
+  carimbo do segurança em balão, almoço (20 s → 12 s → recebe) e multa + guincho com o carro de volta na
+  vaga e as duas linhas na conta. `npm run build` verde; testes puros da I2 a I5 verdes.
 
 ## Riscos
 

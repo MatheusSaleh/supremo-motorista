@@ -20,6 +20,10 @@ export const FAVORS = {
   maxSuspicion: 90,
   /** Pagamento: múltiplo da diária, como "consultoria". Atrasado, paga metade. */
   payMul: { carona: 3, maleta: 5 } satisfies Record<FavorKind, number>,
+  /** I5 (#31): chance de o favor ser um despacho particular (papel sigiloso) em vez de corrida. */
+  dispatchChance: 0.35,
+  /** Pagamento do despacho particular (múltiplo da diária da corrida), atrasado paga metade. */
+  dispatchMul: 4,
   /** Favores podem ir mais longe que as corridas normais (o Lago Sul fica do outro lado do lago). */
   maxDistance: 3600,
 };
@@ -39,6 +43,8 @@ export const SUSPICION = {
   /** Contínuos. */
   favorActive: 0.4,
   decay: 0.12,
+  /** I5: papel sigiloso na mão (por segundo; vale também para o despacho particular do Caixeta). */
+  secretDoc: 0.3,
   /** Foto da imprensa: com favor a bordo (flagrante) ou sem (só fofoca). */
   photoFavor: 8,
   photoClean: 1.5,

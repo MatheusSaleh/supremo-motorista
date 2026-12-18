@@ -46,7 +46,7 @@ import { InteriorNpcs } from '../world/interiors/npcs';
 import { ROLE_NAME_KEYS } from '../data/bureaucracy';
 import { OfficeLive } from '../world/office/live';
 import { createCity } from '../world/city';
-import { levelFromGLTF, type GarageSlot, type Level } from '../world/Level';
+import { BACK_DOOR_PREFIX, levelFromGLTF, type GarageSlot, type Level } from '../world/Level';
 import { createTestArena } from '../world/testArena';
 import { Assets } from './Assets';
 import { installBVH } from './bvh';
@@ -401,7 +401,7 @@ export class Game {
         else this.suspicion.cleanRide();
         if (toBank && !favor) this.suspicion.cafezinho();
       },
-      offerDispatch: (carPos) => this.dispatch.offer(carPos),
+      offerDispatch: (carPos, opts) => this.dispatch.offer(carPos, opts),
     });
     this.rides.setVehicle(this.car);
     // NPCs dos interiores (I3): mesmos modelos dos passageiros, nos saguões e nos andares de bolso.
@@ -412,12 +412,18 @@ export class Game {
       sound: (id) => audio.play(id),
       toast: (text) => this.showToast(text, 4, 'info'),
       pay: (amount) => (this.rides.money += amount),
-      accepted: () => this.npcs.resetChain(),
+      accepted: ({ favor }) => {
+        this.npcs.resetChain();
+        if (favor) this.suspicion.accepted();
+      },
       pickedUp: () => this.npcs.chain.reset(),
-      finished: ({ late, lost }) => {
-        this.career.dispatchFinished(late, lost);
+      finished: ({ late, lost, favor }) => {
+        this.career.dispatchFinished(late, lost, favor);
+        if (favor && !lost) this.suspicion.deliveredFavor();
         this.saveCareer();
       },
+      favorDeclined: () => this.suspicion.declined(),
+      tow: (at) => this.towCar(at),
     });
     this.npcs.interceptor = (role, building) => this.dispatch.talk(role, building);
 
@@ -664,10 +670,20 @@ export class Game {
     // roda a IA (o anfitrião) caça também os outros jogadores; os eventos que me atingem podem vir da rede.
     this.myWants = allocateWants(this.polarization, this.suspicion.wantedPress(), MAX_PURSUERS[this.settings.quality]);
     const lt = this.localTarget;
-    const lv = this.car.body.linvel();
-    lt.position.copy(this.car.position);
-    Object.assign(lt.velocity, { x: lv.x, y: lv.y, z: lv.z });
-    lt.collider = this.car.body.collider(0);
+    // Dentro de um prédio de missão (I5): os perseguidores esperam na porta da frente ("de plantão").
+    const door = this.plantaoDoor();
+    if (door) {
+      lt.position.set(door.x, door.y, door.z);
+      Object.assign(lt.velocity, { x: 0, y: 0, z: 0 });
+      lt.collider = null;
+    } else {
+      const lv = this.car.body.linvel();
+      lt.position.copy(this.car.position);
+      Object.assign(lt.velocity, { x: lv.x, y: lv.y, z: lv.z });
+      lt.collider = this.car.body.collider(0);
+    }
+    if (door && !lt.waiting && this.pursuers.count > 0) this.showToast(t('toast.plantao'), 3.5, 'info');
+    lt.waiting = !!door;
     const pursuit = [
       ...this.pursuers.think(dt, [{ target: lt, wants: this.myWants }, ...this.net.remoteTargets()], this.camera),
       ...this.net.drainPursuitEvents(),
@@ -831,6 +847,8 @@ export class Game {
 
   /** NPCs internos (I3): painel de senhas, animações e avisos da cadeia viram toast/som. */
   private updateNpcs(dt: number, driving: boolean): void {
+    // I5: a variação do despacho (3 carimbos, sistema caiu) é a regra da cadeia enquanto vale.
+    this.npcs.chain.rules = this.dispatch.chainRules;
     this.npcs.update(dt, this.localPlayer.position, !driving && this.localPlayer.state.moveState === 'run');
     for (const e of this.npcs.drainEvents()) {
       if (e.kind === 'toast' && e.text) this.showToast(e.text, 4.5, 'info');
@@ -856,7 +874,8 @@ export class Game {
     const to = p.to;
     // Elevador: entre andares de bolso, no mapa contínuo, ou do saguão contínuo para o bolso (I2 —
     // a "porta" da cidade com promptKey próprio é o elevador do saguão, não uma porta de rua).
-    const elevator = (this.interiors.inside && to.kind === 'space') || to.kind === 'world' || !!p.door?.promptKey;
+    const backDoor = !!p.liftId?.startsWith(BACK_DOOR_PREFIX);
+    const elevator = !backDoor && ((this.interiors.inside && to.kind === 'space') || to.kind === 'world' || !!p.door?.promptKey);
     this.audio.play(elevator ? 'uiNotify' : 'doorOpen');
     this.interiors.transition(() => {
       // Elevador do mapa contínuo: só teleporta (a cena continua a da cidade).
@@ -864,6 +883,7 @@ export class Game {
       this.setIndoor(this.interiors.inside);
       if (spot) this.placePlayer(spot.x, spot.y, spot.z, spot.yaw);
       if (!elevator) this.audio.play('doorClose');
+      if (p.liftId?.startsWith(BACK_DOOR_PREFIX)) this.backDoorEscape();
     });
   }
 
@@ -1009,6 +1029,11 @@ export class Game {
     }
     this.territory = here;
 
+    this.handlePursuit(pursuit);
+  }
+
+  /** Eventos dos perseguidores (do frame, da rede ou da porta dos fundos): avisos, polarização e corrida. */
+  private handlePursuit(pursuit: readonly PursuitEvent[]): void {
     for (const e of pursuit) {
       if (e.faction === 'imprensa') {
         this.handlePress(e.type);
@@ -1031,6 +1056,39 @@ export class Game {
         if (this.car.speedKmh > POLARIZATION.hitMinKmh) this.polarization.hitFactionCar(e.faction);
       }
     }
+  }
+
+  /**
+   * Porta da frente do prédio de missão onde o Josué está a pé (saguão contínuo ou andar de bolso):
+   * é ali que os perseguidores ficam de plantão (I5). null fora dos prédios de missão.
+   */
+  private plantaoDoor(): THREE.Vector3Like | null {
+    const building = this.missionBuildingHere();
+    if (!building) return null;
+    return this.world.level?.lobbies?.find((l) => l.building === building)?.entrance ?? null;
+  }
+
+  /** Saiu pela porta dos fundos (I5): quem esperava na porta da frente desiste — conta como fuga. */
+  private backDoorEscape(): void {
+    const escaped = this.pursuers.shakeOff();
+    if (!escaped.length) return;
+    this.showToast(t('toast.backDoor', { n: escaped.length }), 4, 'info');
+    // Avisos da fuga um a um seriam ruído: a polarização e a corrida contam cada um, o aviso é um só.
+    for (const e of escaped) {
+      if (e.faction === 'imprensa' || e.type !== 'escape') continue;
+      this.polarization.escaped(e.faction);
+      this.rides.pursuerEscaped();
+    }
+  }
+
+  /**
+   * Guincho do despacho (I5): o carro largado fora da vaga vai parar… na vaga oficial. Só se o Josué
+   * não estiver nele (ele está lá dentro do prédio, a pé).
+   */
+  private towCar(at: { x: number; y: number; z: number; yaw: number }): void {
+    if (this.mode === 'driving') return;
+    this.car.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.car.reset({ x: at.x, y: at.y + 0.6, z: at.z }, at.yaw);
   }
 
   // ---------------------------------------------------------------------------
@@ -1129,7 +1187,7 @@ export class Game {
     this.rides.money = summary.balance;
     // Manchete do dia (Gazeta da Tesourinha) e, na campanha, o final (se chegou a hora).
     // Despachos contam como trabalho do dia na manchete ("dia cheio" / "dia parado").
-    const kind = headlineKind({ ...summary.stats, rides: summary.stats.rides + summary.stats.dispatches, chases: this.dayChases });
+    const kind = headlineKind({ ...summary.stats, rides: summary.stats.rides + summary.stats.dispatches, dispatches: summary.stats.dispatches, chases: this.dayChases });
     const n = 1 + Math.floor(Math.random() * HEADLINE_VARIANTS);
     const news = { paper: t('news.paper'), title: t(`news.${kind}.${n}` as Parameters<typeof t>[0]) };
     if (!this.career.campaignDone) {
@@ -1376,7 +1434,8 @@ export class Game {
     } else if (type === 'escape') {
       this.showToast(t('toast.press.escape'), 3, 'info');
     } else if (type === 'photo') {
-      const favor = this.rides.favorAboard !== null;
+      // Papel sigiloso na mão (I5) na foto também é flagrante.
+      const favor = this.rides.favorAboard !== null || this.dispatch.secretInHand;
       this.suspicion.photographed(favor, this.career.photoMul);
       this.rides.photographed();
       if (favor) this.showToast(t('toast.press.photo'), 1.5, 'error');
@@ -1389,7 +1448,8 @@ export class Game {
    */
   private updateSuspicion(dt: number, carEvents: readonly CarEvent[]): void {
     const sus = this.suspicion;
-    sus.update(dt, this.rides.activeFavor !== null);
+    // I5: o despacho particular do Caixeta é favor em andamento; papel sigiloso na mão também pesa.
+    sus.update(dt, this.rides.activeFavor !== null || this.dispatch.activeFavor, this.dispatch.secretInHand);
     this.rides.favorsAllowed = sus.value < FAVORS.maxSuspicion;
     // Maleta a bordo + batida forte: abre e voa dinheiro (pastelão).
     if (this.rides.favorAboard === 'maleta' && carEvents.some((e) => e.type === 'impact' && e.strength > 5)) {
@@ -1580,6 +1640,7 @@ export class Game {
       splashed: this.frameSplashed,
       arrowAnchor: a,
       arrowScale: scale,
+      carPos: this.car.position,
     });
     this.framePropsBroken = 0;
     this.frameSplashed = false;

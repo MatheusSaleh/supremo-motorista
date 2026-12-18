@@ -2,6 +2,7 @@
 // então nada daqui entra no build de produção.
 import GUI from 'lil-gui';
 import Stats from 'stats.js';
+import type { DispatchTwist } from '../data/dispatch';
 import type { Game } from './Game';
 import { t } from './i18n';
 import { drawOccupancy, type OccupancyReport } from '../world/city/occupancy';
@@ -64,6 +65,13 @@ export function setupDevTools(game: Game): () => void {
   ti.add({ reset: () => game.npcs.resetChain() }, 'reset').name('zerar a cadeia de burocracia');
   // Despacho (I4, #30): oferta agora (o rádio de corridas fica quieto até o despacho acabar).
   ti.add({ offer: () => game.dispatch.offerNow(game.car.position) }, 'offer').name('despacho do rádio agora');
+  // Complicações (I5, #31): variação forçada, sigilo e o despacho particular do Dr. Caixeta.
+  const forced = { variacao: 'sorteio' as 'sorteio' | DispatchTwist, sigiloso: false };
+  ti.add(forced, 'variacao', ['sorteio', 'none', 'stamps', 'systemDown', 'lunch']).name('variação do próximo');
+  ti.add(forced, 'sigiloso').name('próximo sigiloso');
+  const opts = () => ({ twist: forced.variacao === 'sorteio' ? undefined : forced.variacao, secret: forced.sigiloso || undefined });
+  ti.add({ offer: () => game.dispatch.offerNow(game.car.position, opts()) }, 'offer').name('despacho com a variação');
+  ti.add({ offer: () => game.dispatch.offerNow(game.car.position, { ...opts(), favor: true }) }, 'offer').name('despacho do Caixeta agora');
   tp.close();
 
   // Ambiente: força hora/clima/feriado para testar (o resto do tempo vem do mundo real).

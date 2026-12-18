@@ -98,6 +98,8 @@ export const PURSUIT = {
   /** Intervalo mínimo entre surgimentos (s), e o respiro depois de despistar alguém. */
   spawnInterval: 3,
   escapeBreather: 10,
+  /** De plantão na porta de um prédio (I5): param a esta distância (m) dela. */
+  waitDistance: 22,
   /** Desiste se ficar a mais disto do jogador por `loseTime` segundos (despistado). */
   loseDistance: 420,
   loseTime: 4,

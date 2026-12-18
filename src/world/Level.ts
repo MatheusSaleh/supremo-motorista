@@ -74,6 +74,9 @@ export interface LevelSpot {
  * segurança, as cadeiras dos figurantes, o painel de senhas dinâmico e o totem de senhas.
  * Coordenadas de mundo já com o relevo somado (como as portas).
  */
+/** Id das portas dos fundos dos saguões (LevelLift): `fundos-<prédio>` (I5, #31). */
+export const BACK_DOOR_PREFIX = 'fundos-';
+
 export interface LobbyAnchors {
   building: string;
   doorId: string;
@@ -90,6 +93,9 @@ export interface LobbyAnchors {
   /** Pegada do saguão no plano (x/z) e a cota do piso: "está dentro do prédio" no térreo contínuo. */
   rect: LevelBounds;
   floorY: number;
+  /** Porta dos fundos (I5, #31): ponto de interação (dentro) e saída lá fora (y do chão no ponto). */
+  backDoor: LevelSpot;
+  backExit: LevelSpot;
 }
 
 /**

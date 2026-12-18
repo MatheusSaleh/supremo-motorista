@@ -11,8 +11,8 @@ export class Suspicion {
   scandals = 0;
 
   /** Por frame. favorActive = há um favor em andamento (aceito e ainda não entregue). */
-  update(dt: number, favorActive: boolean): void {
-    this.add((favorActive ? S.favorActive : -S.decay) * dt);
+  update(dt: number, favorActive: boolean, secretDoc = false): void {
+    this.add((favorActive ? S.favorActive : -S.decay) * dt + (secretDoc ? S.secretDoc * dt : 0));
   }
 
   accepted(): void {

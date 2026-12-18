@@ -26,6 +26,9 @@ export const bankerPtBR = {
   'toast.press.start': 'A Gazeta da Tesourinha está seguindo o carro oficial. Sorria (ou não).',
   'toast.press.photo': 'Flash! A imprensa fotografou o carro oficial.',
   'toast.press.escape': 'Despistou a imprensa. A matéria vai sair sem foto.',
+  // Interiores I5 (#31): de plantão na porta e a fuga pelos fundos.
+  'toast.plantao': 'Plantão na porta: quem te perseguia agora espera na entrada do prédio. Há uma saída pelos fundos.',
+  'toast.backDoor': 'Saiu pelos fundos! Quem estava de plantão ({n}) ficou esperando na porta errada. Conta como fuga.',
   'toast.suspicion.warning': 'A Corregedoria do Tribunal está de olho em você. Mais um deslize e vira manchete.',
 
   'scandal.paper': 'GAZETA DA TESOURINHA · Edição extra',
