@@ -205,6 +205,7 @@ function buildAnexoLobby(b: CityBuilder, g: THREE.Object3D, s: { x: number; z: n
     signSubKey: 'interior.sign.anexoSub',
     counterKey: 'interior.sign.protocolo',
     seed: 28101,
+    parkingOut: 14,
   });
 
   // Núcleo de serviços atrás do saguão e pilotis soltos no restante do térreo livre (no grupo do

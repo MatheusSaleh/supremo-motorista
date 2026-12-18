@@ -3,6 +3,7 @@ import { bankerPtBR } from './pt-BR.banker';
 import { campaignPtBR } from './pt-BR.campaign';
 import { careerPtBR } from './pt-BR.career';
 import { cidadePtBR } from './pt-BR.cidade';
+import { dispatchPtBR } from './pt-BR.dispatch';
 import { environmentPtBR } from './pt-BR.environment';
 import { factionsPtBR } from './pt-BR.factions';
 import { interiorsPtBR } from './pt-BR.interiors';
@@ -26,6 +27,7 @@ export const ptBR = {
   ...netPtBR,
   ...cidadePtBR,
   ...interiorsPtBR,
+  ...dispatchPtBR,
   'game.title': 'Supremo Motorista',
   'game.subtitle': 'Transporte Oficial do Tribunal',
 

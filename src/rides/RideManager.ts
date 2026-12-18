@@ -27,6 +27,7 @@ import type { AddressPoint, Level } from '../world/Level';
 import { Beacon, DirectionArrow, Maleta, PassengerNpc } from './RideVisuals';
 import { Quirk } from './Quirk';
 import { ARCHETYPE_RULES } from '../data/archetypes';
+import { DISPATCH_TIMING } from '../data/dispatch';
 
 export type RidePhase = 'idle' | 'offered' | 'toPickup' | 'toDropoff' | 'result';
 
@@ -74,6 +75,8 @@ export interface RideView {
     urgent: boolean;
     /** Fase 10: situação do arquétipo (discurso, exposição, parada…). */
     status: string | null;
+    /** Despacho (I4): o papel na mão ("📄 o ofício na mão"), ou null. */
+    doc?: string | null;
   } | null;
   result: { title: string; lines: ResultLine[]; total: number; late: boolean } | null;
   bubble: string | null;
@@ -107,6 +110,11 @@ export interface RideHooks {
   favorAccepted?(): void;
   favorDeclined?(): void;
   finished?(info: { favor: FavorKind | null; late: boolean; toBank: boolean }): void;
+  /**
+   * Despacho (I4, #30): o rádio sorteou despacho no lugar desta corrida comum. Retorna true se o
+   * DispatchManager ofereceu (o rádio fica com ele até o despacho terminar); false segue com corrida.
+   */
+  offerDispatch?(carPos: THREE.Vector3Like): boolean;
 }
 
 const COLORS = { pickup: 0xffd34d, dropoff: 0x3ddc84, stop: 0xb388ff };
@@ -195,7 +203,7 @@ export class RideManager {
   callNow(carPos: THREE.Vector3Like): void {
     if (this.phase !== 'idle' && this.phase !== 'offered' && this.phase !== 'result') return;
     this.forceFavor = true;
-    this.offer(carPos);
+    this.offer(carPos, false);
   }
 
   /** Novo dia (Fase 11): sem corrida, sem passageiro, rádio chama logo no começo do expediente. */
@@ -221,7 +229,7 @@ export class RideManager {
     if (this.phase !== 'idle' && this.phase !== 'offered' && this.phase !== 'result') return;
     this.ride = null;
     this.phase = 'idle';
-    this.offer(carPos);
+    this.offer(carPos, false);
   }
 
   /** A imprensa fotografou: quem está a bordo reage. */
@@ -465,13 +473,21 @@ export class RideManager {
   }
 
   /** Sorteia uma corrida: embarque entre os endereços mais próximos do carro, destino a distância razoável. */
-  private offer(carPos: THREE.Vector3Like): void {
+  private offer(carPos: THREE.Vector3Like, allowDispatch = true): void {
     // Feriado ou véspera: todo mundo quer ir para o aeroporto "emendar".
     const c = this.conditions;
     const recess = c.holiday || c.holidayEve;
     // Favor do Dr. Caixeta (de vez em quando, se o Game permitir) ou corrida comum.
     const favor = this.forceFavor || (this.favorsAllowed && Math.random() < FAVORS.callChance);
     this.forceFavor = false;
+    // Despacho (I4): às vezes o chamado comum é um papel para levar, não um passageiro. O rádio
+    // espera o despacho acabar (o Game desliga callsAllowed) e depois volta a chamar normalmente.
+    if (!favor && allowDispatch && Math.random() < DISPATCH_TIMING.chance && this.hooks.offerDispatch?.(carPos)) {
+      this.ride = null;
+      this.phase = 'idle';
+      this.timer = T.nextCallDelay;
+      return;
+    }
     const pool = RIDES.filter((r) => !!r.favor === favor);
     const templates = recess
       ? pool.map((r) => (r.to.includes('aeroporto') ? { ...r, weight: (r.weight ?? 1) * PAYMENT.holidayAirportMul, reasonKey: 'ride.reason.emendar' as const } : r))

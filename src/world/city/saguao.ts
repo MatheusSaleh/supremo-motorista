@@ -41,6 +41,8 @@ export interface LobbySpec {
   counterKey: StringKey;
   /** Seed própria do miolo (fileiras de cadeiras e afins), fixa por prédio. */
   seed: number;
+  /** Despacho (I4): distância (m) da parede de vidro até a vaga marcada, na direção da rua. */
+  parkingOut: number;
 }
 
 /**
@@ -254,6 +256,12 @@ export function buildLobby(b: CityBuilder, parent: THREE.Object3D, spec: LobbySp
     seats: seatSpots,
     panel: at(W / 2 - 0.12, y0 + 2.3, counterV, yawSide(1)),
     ticket: at(totemU, y0, totemV, yawSide(1)),
+    // Despacho (I4): a calçada em frente ao vão (o alvo a pé) e a vaga marcada (o alvo de carro).
+    // A vaga sai do relevo no próprio ponto (não da cota do lote): ver city/index.
+    entrance: at(uE, y0, -1.6, yawToEntrance + Math.PI),
+    parking: at(uE, 0, -spec.parkingOut, yawToEntrance + Math.PI),
+    rect: { ...r },
+    floorY: y0,
   });
   b.occupy({ minX: r.minX - 1, maxX: r.maxX + 1, minZ: r.minZ - 1, maxZ: r.maxZ + 1 });
   b.indoorRects.push({ rect: { ...r }, floorY: y0, ceilY: y0 + H, group: g, doorId: spec.building.doorId });

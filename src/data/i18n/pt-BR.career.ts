@@ -10,6 +10,7 @@ export const careerPtBR = {
 
   'summary.title': 'Contracheque · Dia {day}',
   'summary.rides': 'Corridas concluídas: {n} (atrasadas: {late})',
+  'summary.dispatches': 'Despachos entregues: {n} (atrasados: {late}, vencidos: {lost})',
   'summary.favors': 'Favores do Dr. Caixeta: {n}',
   'summary.scandals': 'Escândalos: {n}',
   'summary.earned': 'Faturamento do dia',

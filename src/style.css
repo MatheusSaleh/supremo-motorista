@@ -464,6 +464,17 @@ kbd {
   font-size: 13px;
 }
 
+.ride-panel-doc {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #f4f1e6;
+  color: #3a2a12;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .ride-panel-status {
   margin-top: 6px;
   color: #c9b3ff;
@@ -1306,6 +1317,11 @@ kbd {
 
 #hud.touch .ride-timer {
   font-size: 17px;
+}
+
+#hud.touch .ride-panel-doc {
+  margin-bottom: 3px;
+  font-size: 11px;
 }
 
 #hud.touch .ride-panel-status,

@@ -8,6 +8,10 @@ export interface DayStats {
   late: number;
   favors: number;
   scandals: number;
+  /** Despachos (I4, #30): entregues, entregues atrasados e vencidos (sem entrega). */
+  dispatches: number;
+  dispatchesLate: number;
+  dispatchesLost: number;
 }
 
 /** O que mais entra no salvamento (vem de outros sistemas). */
@@ -22,7 +26,7 @@ interface SaveData extends SaveExtras {
   warnings: number;
   upgrades: Partial<Record<UpgradeId, number>>;
   cars: string[];
-  totals: { rides: number; late: number };
+  totals: { rides: number; late: number; dispatches?: number };
   /** Fase 12 (opcionais: salvamentos antigos não têm). */
   campaignDone?: boolean;
   ending?: EndingId | null;
@@ -45,14 +49,14 @@ export interface ShiftSummary {
 
 export type ShiftEvent = 'start' | 'warn' | 'overtime' | 'end';
 
-const emptyStats = (): DayStats => ({ rides: 0, late: 0, favors: 0, scandals: 0 });
+const emptyStats = (): DayStats => ({ rides: 0, late: 0, favors: 0, scandals: 0, dispatches: 0, dispatchesLate: 0, dispatchesLost: 0 });
 
 export class Career {
   day = 1;
   warnings = 0;
   readonly upgrades: Partial<Record<UpgradeId, number>> = {};
   readonly cars = new Set<string>();
-  totals = { rides: 0, late: 0 };
+  totals = { rides: 0, late: 0, dispatches: 0 };
   /** Fase 12: a campanha terminou (modo livre) e com qual final. */
   campaignDone = false;
   ending: EndingId | null = null;
@@ -76,7 +80,7 @@ export class Career {
       c.warnings = d.warnings;
       Object.assign(c.upgrades, d.upgrades);
       for (const id of d.cars) c.cars.add(id);
-      c.totals = { ...d.totals };
+      c.totals = { ...c.totals, ...d.totals };
       c.campaignDone = d.campaignDone ?? false;
       c.ending = d.ending ?? null;
       Object.assign(c, { started: d.shift.started, timeLeft: d.shift.timeLeft, overtime: d.shift.overtime, dayStartMoney: d.shift.dayStartMoney });
@@ -193,7 +197,7 @@ export class Career {
 
   /**
    * Por frame (fora de pausa/menus). O expediente começa quando Josué dirige pela primeira vez no dia; no
-   * fim, se há corrida em andamento, vira hora extra até ela terminar.
+   * fim, se há corrida (ou despacho) em andamento, vira hora extra até ela terminar.
    */
   update(dt: number, driving: boolean, rideInProgress: boolean, money: number): ShiftEvent | null {
     if (!this.started) {
@@ -224,6 +228,17 @@ export class Career {
       this.totals.late++;
     }
     if (favor) this.stats.favors++;
+  }
+
+  /** Despacho terminado (I4): entregue (no tempo ou atrasado) ou vencido. */
+  dispatchFinished(late: boolean, lost: boolean): void {
+    if (lost) {
+      this.stats.dispatchesLost++;
+      return;
+    }
+    this.stats.dispatches++;
+    this.totals.dispatches++;
+    if (late) this.stats.dispatchesLate++;
   }
 
   scandal(): void {
