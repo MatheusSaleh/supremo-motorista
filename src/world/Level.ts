@@ -83,6 +83,13 @@ export interface LobbyAnchors {
   panel: LevelSpot;
   /** Totem de senhas: ponto de interação para tirar a senha. */
   ticket: LevelSpot;
+  /** Despacho (I4, #30): calçada logo à frente do vão de entrada (yaw olhando para fora). */
+  entrance: LevelSpot;
+  /** Despacho (I4): a vaga marcada em frente ao prédio, onde o farol aparece para estacionar. */
+  parking: LevelSpot;
+  /** Pegada do saguão no plano (x/z) e a cota do piso: "está dentro do prédio" no térreo contínuo. */
+  rect: LevelBounds;
+  floorY: number;
 }
 
 /**

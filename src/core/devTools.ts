@@ -62,6 +62,8 @@ export function setupDevTools(game: Game): () => void {
   // NPCs e cadeia de burocracia (I3, #29): furar a fila do painel e recomeçar o atendimento.
   ti.add({ call: () => game.npcs.callMineNow() }, 'call').name('painel: chamar minha senha');
   ti.add({ reset: () => game.npcs.resetChain() }, 'reset').name('zerar a cadeia de burocracia');
+  // Despacho (I4, #30): oferta agora (o rádio de corridas fica quieto até o despacho acabar).
+  ti.add({ offer: () => game.dispatch.offerNow(game.car.position) }, 'offer').name('despacho do rádio agora');
   tp.close();
 
   // Ambiente: força hora/clima/feriado para testar (o resto do tempo vem do mundo real).

@@ -31,6 +31,7 @@ export class RideHud {
         <div class="ride-radio-expire"><div data-ref="radioBar"></div></div>
       </div>
       <div class="ride-panel" data-ref="panel" hidden>
+        <div class="ride-panel-doc" data-ref="doc" hidden></div>
         <div class="ride-panel-title" data-ref="title"></div>
         <div class="ride-panel-address" data-ref="address"></div>
         <div class="ride-panel-row"><span data-ref="distance"></span><span class="ride-timer" data-ref="timer"></span></div>
@@ -78,13 +79,17 @@ export class RideHud {
     if (v.ride) {
       this.q('title').textContent = v.ride.title;
       this.q('address').textContent = v.ride.address;
-      this.q('distance').textContent = t('ride.distance', { m: Math.round(v.ride.distance) });
+      // Dentro do prédio (despacho, I4) não há distância a mostrar: o alvo é o balcão/gabinete.
+      this.q('distance').textContent = v.ride.distance > 0 ? t('ride.distance', { m: Math.round(v.ride.distance) }) : '';
       const timer = this.q('timer');
       timer.textContent = v.ride.timeLeft !== null ? formatTime(v.ride.timeLeft) : '';
       timer.classList.toggle('urgent', v.ride.urgent);
       const status = this.q('status');
       status.hidden = !v.ride.status;
       if (v.ride.status && status.textContent !== v.ride.status) status.textContent = v.ride.status;
+      const doc = this.q('doc');
+      doc.hidden = !v.ride.doc;
+      if (v.ride.doc && doc.textContent !== v.ride.doc) doc.textContent = v.ride.doc;
       const hint = this.q('hint');
       hint.hidden = !v.ride.hint;
       if (v.ride.hint) hint.textContent = v.ride.hint;

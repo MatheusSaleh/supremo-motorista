@@ -42,10 +42,18 @@ export interface NpcTarget {
 
 /** Aviso para a tela (o Game mostra como toast) gerado pela cadeia. */
 export interface NpcEvent {
-  kind: 'toast' | 'sound';
+  kind: 'toast' | 'sound' | 'chainDone';
   text?: string;
   sound?: 'uiConfirm' | 'uiNotify';
+  /** chainDone: prédio onde o documento foi entregue ao jogador (o despacho, I4, escuta isto). */
+  building?: string;
 }
+
+/**
+ * Quem pode tomar a conversa da cadeia (o despacho da I4: entregar o papel no destino). Devolve a
+ * fala, ou null para deixar a conversa com a cadeia de burocracia.
+ */
+export type NpcTalkInterceptor = (role: NpcRole, building: string) => { line: NpcLine; advanced: boolean } | null;
 
 const TALK_RADIUS = 2.3;
 const TICKET_RADIUS = 1.8;
@@ -93,6 +101,8 @@ export class InteriorNpcs {
   private readonly events: NpcEvent[] = [];
   private securityCooldown = 0;
   private lookSeed = 0;
+  /** Despacho (I4): conversa que vem antes da cadeia (null = só a cadeia). */
+  interceptor: NpcTalkInterceptor | null = null;
   /** Quantos mixers avançaram no último frame (teto: MAX_ANIMATED_NPCS). */
   animatedLastFrame = 0;
 
@@ -156,12 +166,20 @@ export class InteriorNpcs {
       return;
     }
     const rig = this.rigOf(target);
+    const at = { x: target.x, y: target.y + (rig?.seated ? 1.55 : 2.05), z: target.z };
+    const taken = this.interceptor?.(target.role!, target.building);
+    if (taken) {
+      this.say(taken.line, at);
+      if (taken.advanced) this.events.push({ kind: 'sound', sound: 'uiConfirm' });
+      return;
+    }
     const result = this.chain.talk(target.role!, target.building);
-    this.say(result.line, { x: target.x, y: target.y + (rig?.seated ? 1.55 : 2.05), z: target.z });
+    this.say(result.line, at);
     if (result.advanced) {
       this.events.push({ kind: 'sound', sound: 'uiConfirm' });
       this.toastHint();
     }
+    if (result.completed) this.events.push({ kind: 'chainDone', building: target.building });
   }
 
   /** Avisos gerados desde o último frame (o Game esvazia a cada frame). */

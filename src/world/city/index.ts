@@ -121,7 +121,8 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
   const lobbies = b.lobbies.map((l) => {
     const base = lobbyBase.get(l.doorId) ?? 0;
     const up = <T extends { y: number }>(s: T): T => ({ ...s, y: s.y + base });
-    return { ...l, npcs: l.npcs.map(up), seats: l.seats.map(up), panel: up(l.panel), ticket: up(l.ticket) };
+    const parking = { ...l.parking, y: heightAt(l.parking.x, l.parking.z) };
+    return { ...l, npcs: l.npcs.map(up), seats: l.seats.map(up), panel: up(l.panel), ticket: up(l.ticket), entrance: up(l.entrance), parking, floorY: l.floorY + base };
   });
   const inLobby = (p: { x: number; y: number; z: number }) =>
     b.indoorRects.some((e) => {

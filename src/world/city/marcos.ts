@@ -193,6 +193,7 @@ function buildBanco(b: CityBuilder): void {
     signSubKey: 'interior.sign.bancoSub',
     counterKey: 'interior.sign.caixas',
     seed: 28131,
+    parkingOut: 14,
   });
   // Maciços do embasamento ao redor da cavidade, no grupo do saguão (mesma cota, fundação até −1,8 m;
   // recuos de 0,3 m evitam faces coplanares com as paredes dele).
@@ -242,6 +243,7 @@ function buildReparticao(b: CityBuilder): void {
     signSubKey: 'interior.sign.reparticaoSub',
     counterKey: 'interior.sign.atendimento',
     seed: 28121,
+    parkingOut: 14,
   });
   // Núcleo de serviços atrás do saguão e pilotis no térreo livre restante (no grupo do saguão,
   // com fundação até −1,8 m para o lado baixo do terreno).

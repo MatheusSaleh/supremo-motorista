@@ -16,6 +16,7 @@ import { Avatar } from '../player/Avatar';
 import { loadCharacterAsset, type CharacterAsset } from '../player/CharacterAsset';
 import { Player, type MoveIntent } from '../player/Player';
 import { RideManager } from '../rides/RideManager';
+import { DispatchManager } from '../missions/DispatchManager';
 import { Car, type CarControls, type CarEvent } from '../vehicle/Car';
 import { CarEffects } from '../vehicle/CarEffects';
 import type { CarAsset } from '../vehicle/CarVisual';
@@ -88,6 +89,8 @@ export class Game {
   private readonly driver: SeatedDriver | null;
   private serviceTimer = 0;
   readonly rides: RideManager;
+  /** Missão de despacho (I4, #30): buscar um papel num prédio de missão e entregar em outro. */
+  readonly dispatch: DispatchManager;
   /** Hora, clima e feriados reais de Brasília (e o efeito deles no visual/física). */
   readonly env: Environment;
   private readonly atmosphere: Atmosphere;
@@ -358,7 +361,7 @@ export class Game {
         onToMenu: () => this.toMainMenu(),
       },
       touch ? new TouchControls(this.input, () => this.setPaused(!this.paused)) : null,
-      () => this.rides.accept(),
+      () => this.acceptOffer(),
     );
     // Interiores: a tela preta da troca de cena fica por baixo do resto do HUD (avisos continuam visíveis).
     const fadeEl = document.createElement('div');
@@ -398,10 +401,25 @@ export class Game {
         else this.suspicion.cleanRide();
         if (toBank && !favor) this.suspicion.cafezinho();
       },
+      offerDispatch: (carPos) => this.dispatch.offer(carPos),
     });
     this.rides.setVehicle(this.car);
     // NPCs dos interiores (I3): mesmos modelos dos passageiros, nos saguões e nos andares de bolso.
     this.npcs = new InteriorNpcs(passengerModels, cfg, this.physics, this.world.scene, this.interiors, level.lobbies ?? []);
+    // Despacho (I4): o rádio sorteia entre corrida e despacho; buscar o papel é a cadeia da I3 e
+    // entregar é falar com quem recebe no destino (a conversa passa antes pelo despacho).
+    this.dispatch = new DispatchManager(level.lobbies ?? [], this.world.scene, this.localPlayer.avatar.root, cfg, {
+      sound: (id) => audio.play(id),
+      toast: (text) => this.showToast(text, 4, 'info'),
+      pay: (amount) => (this.rides.money += amount),
+      accepted: () => this.npcs.resetChain(),
+      pickedUp: () => this.npcs.chain.reset(),
+      finished: ({ late, lost }) => {
+        this.career.dispatchFinished(late, lost);
+        this.saveCareer();
+      },
+    });
+    this.npcs.interceptor = (role, building) => this.dispatch.talk(role, building);
 
     // Carreira salva: dinheiro, suspeição, melhorias, carros e o expediente em andamento.
     const loaded = Career.load();
@@ -541,6 +559,7 @@ export class Game {
     this.interiors.dispose();
     this.atmosphere.dispose();
     this.rides.dispose();
+    this.dispatch.dispose();
     this.net.dispose();
     this.driver?.dispose();
     this.physics.free();
@@ -578,6 +597,8 @@ export class Game {
     const anchor = this.interiors.anchor;
     // Balão de fala: o mesmo do passageiro (RideHud); falando com um NPC, o texto é o dele.
     const rideView = this.rides.view(focus);
+    // Despacho (I4): o rádio nunca tem os dois ao mesmo tempo; o painel é o mesmo das corridas.
+    if (this.dispatch.busy) Object.assign(rideView, this.dispatch.view(focus));
     const npcBubble = this.npcs.bubble;
     if (npcBubble) rideView.bubble = npcBubble.text;
     this.hud.update({
@@ -622,7 +643,7 @@ export class Game {
       if (this.mode === 'onFoot') this.interact();
       else this.tryExitCar();
     }
-    if (this.input.consumePressed('Enter') || this.input.consumePressed('NumpadEnter')) this.rides.accept();
+    if (this.input.consumePressed('Enter') || this.input.consumePressed('NumpadEnter')) this.acceptOffer();
     const driving = this.mode === 'driving';
     if (driving) {
       this.readCarControls();
@@ -814,6 +835,7 @@ export class Game {
     for (const e of this.npcs.drainEvents()) {
       if (e.kind === 'toast' && e.text) this.showToast(e.text, 4.5, 'info');
       else if (e.kind === 'sound' && e.sound) this.audio.play(e.sound);
+      else if (e.kind === 'chainDone' && e.building) this.dispatch.chainCompleted(e.building);
     }
   }
 
@@ -1071,6 +1093,7 @@ export class Game {
     const mods = this.career.carMods();
     for (const c of this.cars) c.setMods(mods);
     this.rides.penaltyMul = this.career.penaltyMul;
+    this.dispatch.penaltyMul = this.career.penaltyMul;
   }
 
   saveCareer(): void {
@@ -1084,8 +1107,8 @@ export class Game {
   /** Expediente: começo, aviso de fim, hora extra e fechamento do dia; Oficina na tecla O. */
   private updateCareer(dt: number, driving: boolean): void {
     const c = this.career;
-    this.rides.callsAllowed = c.started && !c.overtime;
-    const ev: ShiftEvent | null = c.update(dt, driving, this.rides.rideInProgress, this.rides.money);
+    this.rides.callsAllowed = c.started && !c.overtime && !this.dispatch.busy;
+    const ev: ShiftEvent | null = c.update(dt, driving, this.rides.rideInProgress || this.dispatch.inProgress, this.rides.money);
     if (ev === 'start') {
       this.showToast(t('shift.start', { day: c.day, goal: c.goal.toLocaleString('pt-BR') }), 4, 'info');
       this.saveCareer();
@@ -1105,7 +1128,8 @@ export class Game {
     const summary = this.career.closeDay(this.rides.money);
     this.rides.money = summary.balance;
     // Manchete do dia (Gazeta da Tesourinha) e, na campanha, o final (se chegou a hora).
-    const kind = headlineKind({ ...summary.stats, chases: this.dayChases });
+    // Despachos contam como trabalho do dia na manchete ("dia cheio" / "dia parado").
+    const kind = headlineKind({ ...summary.stats, rides: summary.stats.rides + summary.stats.dispatches, chases: this.dayChases });
     const n = 1 + Math.floor(Math.random() * HEADLINE_VARIANTS);
     const news = { paper: t('news.paper'), title: t(`news.${kind}.${n}` as Parameters<typeof t>[0]) };
     if (!this.career.campaignDone) {
@@ -1149,6 +1173,7 @@ export class Game {
     this.net.clearMyPursuers();
     this.polarization.reset();
     this.rides.resetForNewDay();
+    this.dispatch.reset();
     this.dayChases = 0;
     this.saveCareer();
     if (this.pendingEnding) {
@@ -1239,6 +1264,8 @@ export class Game {
   }
 
   private toMainMenu(): void {
+    // Despacho em andamento não sobrevive ao menu (nem ao salvamento): a cadeia de dentro foi zerada.
+    this.dispatch.reset();
     this.leaveInteriorNow();
     this.saveCareer();
     this.setPaused(false);
@@ -1378,6 +1405,7 @@ export class Game {
     const fine = sus.scandal(this.rides.money);
     this.career.scandal();
     const maleta = this.rides.scandal(fine, SUSPICION.scandalQuiet);
+    this.dispatch.scandal();
     this.net.clearMyPursuers();
     this.audio.play('uiError');
     this.hud.showHeadline(t('scandal.paper'), t('scandal.headline'), t('scandal.sub', { fine: fine.toLocaleString('pt-BR'), maleta: maleta ? t('scandal.maleta') : '' }));
@@ -1393,7 +1421,9 @@ export class Game {
     if (this.envTimer > 0) return;
     this.envTimer = 1;
     const night = this.atmosphere.night > 0.5;
-    this.rides.setConditions({ holiday: !!s.holiday, holidayEve: !!s.holidayEve, rain: s.weather.rain > 0, dry: s.dry, night });
+    const conditions = { holiday: !!s.holiday, holidayEve: !!s.holidayEve, rain: s.weather.rain > 0, dry: s.dry, night };
+    this.rides.setConditions(conditions);
+    this.dispatch.setConditions(conditions);
     const w = s.weather;
     // Símbolos de texto (presentes nas fontes comuns; emoji colorido nem sempre existe no sistema).
     const icon = s.dry ? '☀' : { clear: night ? '☾' : '☀', partly: '☁', cloudy: '☁', fog: '≋', rain: '☂', storm: '⚡' }[w.kind];
@@ -1539,8 +1569,38 @@ export class Game {
       arrowAnchor: a,
       arrowScale: scale,
     });
+    this.dispatch.update({
+      dt,
+      driving,
+      focus: this.cityFocus,
+      building: this.missionBuildingHere(),
+      indoors: this.interiors.inside || this.interiors.busy || !!this.world.level?.indoorAt?.(this.localPlayer.position),
+      carEvents,
+      propsBroken: this.framePropsBroken,
+      splashed: this.frameSplashed,
+      arrowAnchor: a,
+      arrowScale: scale,
+    });
     this.framePropsBroken = 0;
     this.frameSplashed = false;
+  }
+
+  /** Prédio de missão onde o Josué está a pé (saguão contínuo ou andar de bolso), ou null (despacho). */
+  private missionBuildingHere(): string | null {
+    if (this.mode === 'driving') return null;
+    if (this.interiors.inside) return this.interiors.buildingId || null;
+    const p = this.localPlayer.position;
+    for (const l of this.world.level?.lobbies ?? []) {
+      const r = l.rect;
+      if (p.x >= r.minX && p.x <= r.maxX && p.z >= r.minZ && p.z <= r.maxZ && p.y > l.floorY - 0.6 && p.y < l.floorY + 4) return l.building;
+    }
+    return null;
+  }
+
+  /** Enter / botão do rádio: atende o que estiver oferecido (despacho ou corrida — nunca os dois). */
+  acceptOffer(): void {
+    if (this.dispatch.phase === 'offered') this.dispatch.accept();
+    else this.rides.accept();
   }
 
   /** Onde desenhar o balão de fala: acima do NPC (I3) ou do carro (passageiro); no cockpit, no alto da tela. */

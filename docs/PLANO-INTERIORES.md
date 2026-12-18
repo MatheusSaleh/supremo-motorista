@@ -107,7 +107,7 @@ Acompanhamento no GitHub: épico #34.
 | I1 (#27) | Infraestrutura: `InteriorManager`, `space`, fade/teleporte, luz e áudio internos, câmera de interior, uma sala de teste | ✅ |
 | I2 (#28) | Kit de interiores + saguão contínuo em 3 tipos de prédio (repartição, gabinete, Banco Confiança) | ✅ |
 | I3 (#29) | NPCs internos, interação com E, balões, cadeia de burocracia (senha, balcão, carimbo) | ✅ |
-| I4 (#30) | `DispatchManager`: oferta no rádio, fases, HUD, minimapa, pagamento | ⏳ |
+| I4 (#30) | `DispatchManager`: oferta no rádio, fases, HUD, minimapa, pagamento | ✅ |
 | I5 (#31) | Complicações e integração: suspeição, perseguidores na porta, guincho, variações de documento | ⏳ |
 | I6 (#33) | Multiplayer no interior (`space` no protocolo, versão nova) | ⏳ |
 | I7 (#32) | Polimento: áudio, balanceamento, conquistas, mais tipos de prédio | ⏳ |
@@ -211,6 +211,44 @@ Parar para teste ao fim de cada fase. `npm run build` precisa passar.
   (totem → painel → balcão → elevador → assessor → elevador → balcão), NPCs e teto de animados nos
   quatro andares e nos três saguões, e a reclamação do segurança correndo no saguão.
   `npm run build` verde; testes puros da I2 e da I3 verdes.
+
+### I4 — missão de despacho (feito, #30)
+- **Relógio dentro do prédio:** seguiu o pressuposto do plano: **corre** desde o aceite, também no
+  saguão e nos andares de bolso. É uma constante (`DISPATCH_TIMING.clockRunsInside` em
+  `src/data/dispatch.ts`); `false` pausa o tempo lá dentro.
+- **`src/missions/DispatchManager.ts`**, em paralelo ao `RideManager`, com as fases
+  `offered → toPickup → insideA → toDropoff → insideB → result`. "Dentro" = a pé no retângulo do saguão
+  contínuo (`LobbyAnchors.rect` + cota do piso) ou num andar de bolso do prédio (`InteriorManager.buildingId`).
+- **Rádio:** o `RideManager.offer` sorteia despacho (30%, só no lugar de corrida comum, nunca de favor) e
+  delega ao `DispatchManager` pelo gancho `offerDispatch`. Enquanto o despacho existe (oferta, missão ou
+  conta), `rides.callsAllowed` fica desligado; o `callsAllowed` da carreira vale para os dois.
+  Enter/botão do rádio vão para `Game.acceptOffer` (atende o que estiver oferecido).
+- **Buscar em A** é a cadeia da I3 inteira. Ao concluir, o `InteriorNpcs` emite `chainDone` com o prédio; se
+  for A, o papel vai para a mão (se for outro prédio, aviso de "papel de outro prédio"). **Entregar em B** é
+  falar com quem recebe (`recipient` do modelo: o assessor no gabinete ou a protocolista no balcão),
+  pelo novo `InteriorNpcs.interceptor`; os outros NPCs apontam o caminho. Sem papel, a conversa é da cadeia.
+- **HUD/minimapa:** a view tem o formato da `RideView` (o `RideHud` só ganhou o selo do papel): oferta no
+  rádio com a etiqueta "Despacho", painel com "Na mão: o ofício", dicas por fase e "Atrasado! O prazo vence
+  em N s". O minimapa aponta a porta. `Beacon` + uma **vaga marcada** pintada ("OFICIAL") a 14 m do vidro
+  (`LobbyAnchors.parking` e `entrance`); a `DirectionArrow` aponta a vaga de carro e a porta a pé, e some
+  dentro dos prédios (no bolso as coordenadas são outras).
+- **Pasta na mão:** pasta de papelão com elástico presa ao osso da mão direita do Josué (compensa a escala
+  do armature), visível com o papel na mão.
+- **Pagamento** (`dispatchPayment`): diária R$ 300 + R$ 2/s que sobrar; atrasado, 40% da diária (até 75 s
+  de tolerância); vencido, −R$ 120. Adicional noturno e as multas das corridas (batida, patrimônio, lago)
+  com o seguro da Oficina. **Carreira:** `DayStats` ganhou despachos entregues/atrasados/vencidos (linha no
+  contracheque), `totals.dispatches`; a hora extra espera o despacho e a manchete conta despachos como trabalho.
+- **Save:** nada do despacho é salvo; ao carregar, ao ir para o menu ou no dia seguinte, ele some.
+- **Só prédios fictícios:** `DISPATCH_BUILDINGS` = Anexo, Repartição, Banco Confiança (5 modelos em
+  `DISPATCHES`). Teste puro: `node tools/teste-interiores-i4.mjs`. Debug: Teleporte → Interiores →
+  "despacho do rádio agora".
+- Testado no jogo (Chromium headless, build `?debug`): rádio sorteando despacho no lugar da corrida,
+  aceite, vaga/farol/seta, cadeia em A (totem → painel → balcão → carimbo no bolso → elevador → balcão),
+  papel na mão (selo e pasta), seta para B, balcão de B apontando o gabinete, entrega ao assessor no bolso
+  de B, conta e estatística; também entrega atrasada, prazo vencido e oferta expirando. `npm run build`
+  verde; testes puros da I2, I3 e I4 verdes.
+- **Fica para a I5:** "saiu para almoçar", guincho/multa na vaga, perseguidores na porta, suspeição de
+  papel sigiloso e variações de documento.
 
 ## Riscos
 

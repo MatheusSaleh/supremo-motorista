@@ -126,6 +126,7 @@ export class CareerScreens {
         ${news ? `<div class="career-news"><div class="career-news-paper">${news.paper}</div><div class="career-news-title">${news.title}</div></div>` : ''}
         <h2>${t('summary.title', { day: s.day })}</h2>
         <p>${t('summary.rides', { n: s.stats.rides, late: s.stats.late })}<br>
+          ${s.stats.dispatches + s.stats.dispatchesLost ? `${t('summary.dispatches', { n: s.stats.dispatches, late: s.stats.dispatchesLate, lost: s.stats.dispatchesLost })}<br>` : ''}
           ${t('summary.favors', { n: s.stats.favors })} · ${t('summary.scandals', { n: s.stats.scandals })}</p>
         ${row(t('summary.earned'), s.earned)}
         ${row(t('summary.salary'), s.salary)}
