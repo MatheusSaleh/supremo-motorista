@@ -47,7 +47,7 @@ npm run preview      # serve o build de produção
 
 ### Supremo Studio
 
-`npm run studio` abre a cena cinematográfica local com prévia 9:16 e 16:9, edição de keyframes e render de quadros PNG. [Controles e decisões do Studio](docs/STUDIO.md).
+`npm run studio` abre a cena cinematográfica local com prévia 9:16 e 16:9, edição de keyframes e render de quadros PNG. A entrada usa `127.0.0.1:5174`. [Guia do Studio](docs/STUDIO.md).
 
 ### Desktop (Electron)
 

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>Supremo Studio</title>
   <script type="module" src="/src/studio/main.ts"></script>
 </head>
@@ -12,7 +13,7 @@
       <div id="frame"><div id="guides" aria-hidden="true"></div></div>
     </section>
     <aside id="controls" aria-label="Controles de câmera">
-      <header><h1>Supremo Studio</h1><a href="./">Voltar ao jogo</a></header>
+      <header><h1>Supremo Studio</h1><button id="close" type="button">Encerrar sessão</button><a id="reopen" href="./studio.html" hidden>Abrir nova sessão</a></header>
       <div class="row">
         <label>Formato <select id="format"><option value="vertical">9:16 · 1080 × 1920</option><option value="horizontal">16:9 · 1920 × 1080</option></select></label>
         <label class="check"><input id="safe" type="checkbox" checked> Zonas seguras</label>

@@ -1,6 +1,7 @@
 # Supremo Studio
 
-Rode `npm run studio` e abra `/studio.html` no endereço local mostrado pelo Vite. O Studio requer WebGL 2.
+Rode `npm run studio` para abrir a cena em `http://127.0.0.1:5174/studio.html`. O Studio requer
+WebGL 2. Para abrir o jogo em paralelo, use `npm run dev` em outro terminal.
 
 ## Reproduzir e reenquadrar
 
@@ -12,8 +13,11 @@ A sessão abre uma cena de nove segundos com o sedã fictício da frota na arena
 - **Zonas seguras** ativa as guias de composição. As margens editoriais iniciais, em ordem topo/direita/base/esquerda, são 12/16/20/8% no vertical e 8/8/12/8% no horizontal. Elas servem de referência para a edição.
 - **Prévia limpa** oculta o painel e as guias. Clique na prévia ou pressione Esc para restaurar os controles. **Salvar quadro PNG** renderiza o instante atual em resolução integral, com a cena 3D como único conteúdo.
 
-## Decisões e limites da S05
+## Sessão e limites
 
-- A branch de origem ainda não continha a entrada da #122. A S05 incluiu uma entrada de desenvolvimento mínima, fora das páginas de produção do Vite. Ela instancia a arena e o visual do carro diretamente. O relógio, a câmera e os controles pertencem ao Studio. HUD, debug, minimapa, menus de jogo e controles de toque ficam fora desse ciclo. O Studio preserva os saves e a configuração de câmera do jogo. **Voltar ao jogo** abre a entrada normal.
+- **Reiniciar** pausa e volta ao primeiro quadro, mantendo os keyframes editados. **Encerrar sessão**
+  libera a prévia. **Abrir nova sessão** recarrega a composição original.
 - O tempo absoluto determina a pose, inclusive durante a navegação direta. A câmera usa caixas conservadoras do cenário estático com folga para o plano próximo. A prévia indica correções e bloqueia o render de poses obstruídas. O preset de cockpit usa a âncora dos olhos do carro e permite posicionar a câmera dentro da cabine.
 - A cena é estática. As edições ficam em memória até fechar ou recarregar a página. A saída desta etapa é PNG por quadro. O contrato de episódios, animação de atores e exportação de vídeo pertencem às etapas seguintes.
+
+A [ADR da S03](adr/003-supremo-studio.md) registra a arquitetura, o isolamento do jogo e as pastas de produção local.

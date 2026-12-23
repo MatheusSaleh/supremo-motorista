@@ -16,6 +16,11 @@ que falta, veja [ROADMAP.md](ROADMAP.md).
   (farol, chuva, brilhos noturnos) são criados no início e só mudam de intensidade ou visibilidade. Mudar o
   número de luzes ou ligar/desligar sombras de uma luz recompila todos os materiais e causa travada.
 
+## Supremo Studio
+
+O Studio tem entrada local e ciclo próprios em `src/studio/` e reaproveita o cenário e modelos
+visuais do jogo. Veja a [ADR 003](adr/003-supremo-studio.md) e o [guia de uso](STUDIO.md).
+
 ## Loop principal (`src/core/Game.ts`)
 
 `Game.create()` carrega em paralelo o Rapier, o personagem, o cenário, os sons e os cinco carros (com

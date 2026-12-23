@@ -16,7 +16,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Config } from '../config';
 import { Breakables, type PropKind } from './Breakables';
-import type { Level } from './Level';
+import { isCameraObstacle, type Level } from './Level';
 import { MeshGrid } from './MeshGrid';
 
 export class World {
@@ -107,7 +107,7 @@ export class World {
       } else {
         this.createCollider(obj, obj.matrixWorld);
       }
-      if (!obj.userData.cameraIgnore) {
+      if (isCameraObstacle(obj)) {
         obj.geometry.computeBoundsTree();
         this.cameraColliders.push(obj);
       }

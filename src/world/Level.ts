@@ -7,6 +7,11 @@ import type { StringKey } from '../core/i18n';
 import type { NpcRole } from '../data/bureaucracy';
 import type { OfficeSite } from './office/live';
 
+/** Convenções das malhas de cenário usadas pelas câmeras do jogo e do Studio. */
+export function isCameraObstacle(mesh: THREE.Mesh): boolean {
+  return !mesh.userData.noCollision && !mesh.userData.cameraIgnore;
+}
+
 export interface Landmark {
   name: string;
   x: number;
