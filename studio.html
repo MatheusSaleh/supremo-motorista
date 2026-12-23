@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supremo Studio</title>
+  <script type="module" src="/src/studio/main.ts"></script>
+</head>
+<body>
+  <main>
+    <section id="preview" aria-label="Prévia da cena">
+      <div id="frame"><div id="guides" aria-hidden="true"></div></div>
+    </section>
+    <aside id="controls" aria-label="Controles de câmera">
+      <header><h1>Supremo Studio</h1><a href="./">Voltar ao jogo</a></header>
+      <div class="row">
+        <label>Formato <select id="format"><option value="vertical">9:16 · 1080 × 1920</option><option value="horizontal">16:9 · 1920 × 1080</option></select></label>
+        <label class="check"><input id="safe" type="checkbox" checked> Zonas seguras</label>
+      </div>
+      <div class="row">
+        <button id="play" type="button">Reproduzir</button>
+        <button id="replay" type="button">Reiniciar</button>
+        <button id="clean" type="button" title="Esc para voltar aos controles">Prévia limpa</button>
+        <button id="render" type="button">Salvar quadro PNG</button>
+      </div>
+      <label for="time">Tempo <output id="time-value"></output></label>
+      <input type="range" id="time" min="0" max="9" step="0.001" value="0">
+      <label>Keyframe <select id="keyframes"></select></label>
+      <label>Preset
+        <select id="preset">
+          <option value="">Escolher plano</option>
+          <option>Plano geral</option><option>Travelling</option><option>Close</option><option>Cockpit</option>
+        </select>
+      </label>
+      <fieldset id="position"><legend>Posição (m)</legend></fieldset>
+      <fieldset id="target"><legend>Alvo (m)</legend></fieldset>
+      <label>FOV vertical (°) <input id="fov" type="number" min="15" max="105" step="any" required></label>
+      <label class="cockpit"><input id="cockpit" type="checkbox"> Permitir câmera na cabine</label>
+      <label>Entrada do keyframe <select id="transition"><option value="smooth">Suave</option><option value="cut">Corte</option></select></label>
+      <div class="row">
+        <button id="save" type="button">Gravar no tempo atual</button>
+        <button id="remove" type="button">Remover keyframe</button>
+      </div>
+      <output id="status" role="status"></output>
+    </aside>
+  </main>
+</body>
+</html>

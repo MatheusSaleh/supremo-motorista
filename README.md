@@ -45,6 +45,10 @@ npm run build        # checagem de tipos + build de produção em dist/
 npm run preview      # serve o build de produção
 ```
 
+### Supremo Studio
+
+`npm run studio` abre a cena cinematográfica local com prévia 9:16 e 16:9, edição de keyframes e render de quadros PNG. [Controles e decisões do Studio](docs/STUDIO.md).
+
 ### Desktop (Electron)
 
 ```bash
