@@ -85,3 +85,25 @@ A chuva também não usa arquivo de som: é ruído filtrado gerado em tempo real
 
 Posição do sol: calculada localmente (aproximação da NOAA), sem API. Clima e feriados podem ser desligados
 no menu de pausa ("Clima, horário e feriados reais"); sem internet o jogo usa um padrão (14h, céu limpo).
+
+## Uso audiovisual (Supremo Studio / Brasil por Dentro, S02)
+
+Auditoria da S02 ([#125](https://github.com/MatheusSaleh/supremo-motorista/issues/125)) para renderizar e
+publicar vídeos (inclusive monetizados pelo autor) a partir do acervo acima. A leitura completa, as fichas
+de personagens/vozes e o texto de crédito pronto para a descrição dos episódios estão na
+[bíblia visual](docs/BIBLIA-VISUAL.md) (§11) e no [catálogo do Studio](docs/catalogo-studio.json).
+
+- **Malhas de personagem (CC BY 4.0):** livres para vídeo, inclusive comercial, com crédito ao autor, link
+  para a origem e indicação das alterações (já descritas na seção "Modelos 3D" acima). Nos episódios, o
+  crédito vai na descrição de todo vídeo em que o personagem aparece (e nos créditos finais dos longos).
+- **Animações Mixamo:** renderizar e publicar o vídeo é permitido pelos termos registrados acima;
+  **redistribuir os `.glb` crus** (como pacote de assets, cena editável ou material de treino) não é.
+  Pacotes futuros do Studio distribuem vídeo renderizado e manifestos, nunca os `.glb`.
+- **Sons e músicas CC0 e sons sintetizados do projeto:** livres para vídeo, sem obrigação nova.
+- **Conteúdo próprio (falas, personagens, identidade):** segue a [LICENSE-CONTEUDO.md](LICENSE-CONTEUDO.md) —
+  CC BY-NC-SA 4.0 para terceiros; uso comercial (incl. o canal oficial) reservado ao autor.
+- **Vozes:** ainda não há arquivo de voz. Nenhuma voz (gravação ou síntese) entra em episódio sem origem,
+  intérprete/ferramenta e licença registrados por episódio (bíblia visual §4). Nada de voz clonada ou
+  imitação de pessoa real.
+- Música, voz, fonte ou modelo **novo** só entra em vídeo depois de registrado aqui, com autor, origem,
+  licença e alterações — nunca direto pela edição.

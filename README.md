@@ -51,7 +51,7 @@ npm run preview      # serve o build de produção
 
 ### Brasil por Dentro
 
-O canal **Brasil por Dentro** ("O Brasil visto por quem está atrás do volante") reúne Shorts de 40–90 s em 9:16 e a série longa **Uma Vida em Brasília**, de 10–18 min em 16:9, no mesmo universo fictício do jogo. Identidade, quadros, formatos, revisão editorial, fontes e temas permitidos estão no [manual editorial](docs/EDITORIAL.md), que vale antes de qualquer roteiro ou publicação.
+O canal **Brasil por Dentro** ("O Brasil visto por quem está atrás do volante") reúne Shorts de 40–90 s em 9:16 e a série longa **Uma Vida em Brasília**, de 10–18 min em 16:9, no mesmo universo fictício do jogo. Identidade, quadros, formatos, revisão editorial, fontes e temas permitidos estão no [manual editorial](docs/EDITORIAL.md), que vale antes de qualquer roteiro ou publicação; personagens, vozes, cenários, paleta e o inventário de assets estão na [bíblia visual](docs/BIBLIA-VISUAL.md) e no [catálogo do Studio](docs/catalogo-studio.json).
 
 ### Desktop (Electron)
 

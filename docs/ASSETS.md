@@ -4,6 +4,10 @@ Tudo que vem de terceiros está listado em [CREDITS.md](../CREDITS.md), com auto
 alterações. Ao adicionar qualquer coisa de fora, registre lá: modelos CC BY exigem crédito e a descrição das
 alterações.
 
+Para os vídeos do Supremo Studio, além do CREDITS atualizado aqui, o asset precisa entrar na
+[bíblia visual](BIBLIA-VISUAL.md) e no [catálogo do Studio](catalogo-studio.json) (S02) antes de aparecer em
+episódio: é lá que ficam aparência fixa por personagem, licenças de uso audiovisual e o crédito de descrição.
+
 ## Modelos 3D (`public/models/`)
 
 | Arquivo | O quê | Origem |

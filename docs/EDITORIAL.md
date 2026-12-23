@@ -419,8 +419,10 @@ longo a história completa, ligada por cartão e comentário fixado.
 
 **Limitações conhecidas:**
 
-- Bíblia visual, desenhos de personagem, vozes e inventário de assets dependem da S02 (#125); até lá,
-  roteiros não fixam voz nem aparência nova.
+- Bíblia visual, aparência fixa de personagem, desenhos de voz e inventário de assets estão na
+  [bíblia visual](BIBLIA-VISUAL.md) e no [catálogo do Studio](catalogo-studio.json) (S02, #125): roteiros
+  seguem as fichas de lá e não fixam voz nem aparência fora delas. Voz gravada/sintetizada continua
+  dependendo da S17 e lip sync da S18.
 - Estrutura de capítulos do piloto longo, pauta de 15 episódios e storyboard dependem da S25 (#146),
   que deve seguir os §§5–8 deste manual.
 - Contrato JSON de episódio, atores, timeline e exportação são das S04–S11; este manual é editorial e
