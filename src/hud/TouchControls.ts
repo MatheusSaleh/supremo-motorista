@@ -30,6 +30,7 @@ export class TouchControls {
   private lastLook = { x: 0, y: 0 };
   private readonly held = new Map<string, number>(); // tecla → pointerId que a segura
   private mode: HudMode | null = null;
+  private useAction = false;
   private active = true;
 
   constructor(
@@ -134,14 +135,17 @@ export class TouchControls {
   }
 
   /** Atualiza os rótulos dos botões conforme a pé / dirigindo. */
-  setMode(mode: HudMode): void {
+  setMode(mode: HudMode, useAction: boolean): void {
+    const driving = mode === 'driving';
+    if (mode !== this.mode || useAction !== this.useAction) {
+      this.useAction = useAction;
+      this.buttons.KeyE.textContent = t(driving ? 'touch.exit' : useAction ? 'touch.use' : 'touch.enter');
+    }
     if (mode === this.mode) return;
     this.mode = mode;
-    const driving = mode === 'driving';
     this.element.dataset.mode = mode;
     this.buttons.Space.textContent = t(driving ? 'touch.handbrake' : 'touch.jump');
     this.buttons.ShiftLeft.textContent = t(driving ? 'touch.turbo' : 'touch.run');
-    this.buttons.KeyE.textContent = t(driving ? 'touch.exit' : 'touch.enter');
     for (const k of ['KeyH', 'KeyC', 'KeyR']) this.buttons[k].hidden = !driving;
   }
 

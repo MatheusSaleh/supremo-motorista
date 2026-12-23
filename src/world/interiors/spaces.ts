@@ -2,7 +2,7 @@
 // a mesma coordenada para todos os jogadores (multiplayer, fase I6). Textos em src/data/i18n (interiors).
 //
 // I2 (#28): o térreo NÃO é mais um espaço de bolso — virou saguão contínuo no próprio prédio
-// (city/saguao.ts). Aqui ficam só os andares de cima dos três prédios de missão (interiors/buildings.ts),
+// (city/saguao.ts). Aqui ficam só os andares de cima dos prédios de missão (interiors/buildings.ts),
 // montados do kit de módulos de 4 m a partir da planta por seed (interiors/floorPlan.ts).
 import { t, type StringKey } from '../../core/i18n';
 import { MISSION_BUILDINGS, type MissionBuildingDef, type PocketFloorDef } from './buildings';
@@ -23,6 +23,8 @@ const MODULE_KEYS: Record<PlanRoom['type'], StringKey> = {
   gabinete: 'interior.module.gabinete',
   copa: 'interior.module.copa',
   cartorio: 'interior.module.cartorio',
+  redacao: 'interior.module.redacao',
+  salaHotel: 'interior.module.salaHotel',
 };
 
 /**
@@ -92,6 +94,20 @@ function furnish(k: RoomKit, room: PlanRoom, staffed: Set<string>): void {
       k.chairRow(cx - outSign * 0.6, cz - 1.3, 2, true, -1);
       k.plant(outX - outSign * 0.6, r.minZ + 0.6);
       break;
+    case 'redacao':
+      // Bancadas compartilhadas com monitores; o corredor até a janela fica livre.
+      for (const z of [cz - 1.25, cz + 1.25]) {
+        k.desk(cx, z, 3.2, 0.75);
+        for (const x of [cx - 0.85, cx + 0.85]) {
+          k.box(0.48, 0.3, 0.08, m.counterTop, x, 0.94, z, { collide: false });
+        }
+      }
+      break;
+    case 'salaHotel':
+      k.chairRow(cx, cz + 1.2, 4, true, -1);
+      k.desk(cx, cz, 2.2, 0.65, false);
+      k.plant(outX - outSign * 0.6, r.maxZ - 0.6);
+      break;
     case 'cartorio':
       for (let i = 0; i < n(4, 2); i++) k.fileCabinet(outX - outSign * 0.35, r.minZ + 0.55 + i * 0.65, room.side < 0 ? Math.PI / 2 : -Math.PI / 2);
       for (let i = 0; i < n(2, 2); i++) k.fileCabinet(cx + outSign * 0.5, r.minZ + 0.55 + i * 0.65, room.side < 0 ? Math.PI / 2 : -Math.PI / 2);
@@ -115,7 +131,7 @@ function buildPocketFloor(building: MissionBuildingDef, floor: PocketFloorDef, b
   k.room(plan.hall, H, { openings: [{ side: 'minZ', at: 0, width: 4, height: H - 0.1 }] });
   // Salas: a parede do corredor é a do corredor (skip no lado dele).
   for (const r of plan.rooms) {
-    k.room(r.rect, H, { floor: r.type === 'gabinete' ? mats.carpet : undefined, skip: [r.side < 0 ? 'maxX' : 'minX'] });
+    k.room(r.rect, H, { floor: (r.type === 'gabinete' || r.type === 'salaHotel') ? mats.carpet : undefined, skip: [r.side < 0 ? 'maxX' : 'minX'] });
   }
 
   k.ceilingLights(corr, H, 2.4);
@@ -167,6 +183,7 @@ function buildPocketFloor(building: MissionBuildingDef, floor: PocketFloorDef, b
   return {
     root: k.root,
     boxes: k.boxes,
+    floors: k.floors,
     cameraMeshes: k.cameraMeshes,
     spawns: { elevador: { x: plan.spawn.x, y: 0, z: plan.spawn.z, yaw: plan.spawn.yaw } },
     portals,

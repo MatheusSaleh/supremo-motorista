@@ -1,6 +1,15 @@
 // Missão de despacho (interiores I4, #30). Humor só de burocracia genérica: nada de pessoas, órgãos ou
 // casos reais. Origem e destino são sempre prédios fictícios (Anexo, Repartição, Banco Confiança).
 export const dispatchPtBR = {
+  'dispatch.achievement.title': 'Conquistas de despacho',
+  'dispatch.achievement.unlocked': 'Conquista desbloqueada: {names}',
+  'dispatch.achievement.complete': 'Concluída',
+  'dispatch.achievement.first': 'Primeiro carimbo',
+  'dispatch.achievement.first.desc': 'Entregue seu primeiro despacho.',
+  'dispatch.achievement.punctual': 'Pontualidade oficial',
+  'dispatch.achievement.punctual.desc': 'Entregue {goal} despachos no prazo.',
+  'dispatch.achievement.courier': 'Mensageiro da Esplanada',
+  'dispatch.achievement.courier.desc': 'Entregue {goal} despachos.',
   // Rádio.
   'dispatch.tag': 'Despacho · documento em mãos',
   'dispatch.call': 'Despacho: {reason} Buscar {doc} e entregar em mãos.',

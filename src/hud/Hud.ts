@@ -23,6 +23,7 @@ export interface HudFrame {
   /** Algum menu da carreira aberto (menu principal, capítulo, Oficina...). */
   menu?: boolean;
   mode: HudMode;
+  useAction: boolean;
   car: { speedKmh: number; turbo: number; turboActive: boolean } | null;
   /** Dica contextual (ex.: tecla E + "Entrar no carro") ou mensagem temporária. */
   prompt: { key?: string; text: string } | null;
@@ -168,7 +169,7 @@ export class Hud {
   update(f: HudFrame): void {
     this.pauseMenu.visible = f.paused;
     this.lockHint.hidden = f.pointerLocked || f.paused || this.touch !== null;
-    this.touch?.setMode(f.mode);
+    this.touch?.setMode(f.mode, f.useAction);
     this.touch?.setActive(!f.paused && !f.menu);
     // Dirigindo, o minimapa mostra uma área maior (transição suave).
     const radius = f.mode === 'driving' ? 340 : 160;

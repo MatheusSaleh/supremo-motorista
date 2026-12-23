@@ -40,6 +40,9 @@ Arquivos marcados com ✂ foram cortados/convertidos (mono, 22 kHz, normalizados
 | `ambient/crowd_loop.ogg` | StarNinjas | OpenGameArt — "Crowd Shouting/Speaking Ambience": https://opengameart.org/content/crowd-shoutingspeaking-ambience |
 | `ambient/birds_loop.wav` ✂ | Thimras | OpenGameArt — "Park Ambiences": https://opengameart.org/content/park-ambiences |
 | `ambient/crickets_loop.mp3` | Wolfgang_ (gravação: Ted Kerr) | OpenGameArt — "Crickets Ambient Noise - loopable" (CC0): https://opengameart.org/content/crickets-ambient-noise-loopable |
+| `interiors/door_open.wav`, `interiors/door_close.wav` | Projeto Supremo Motorista | Síntese original de trinco, dobradiça e batente |
+| `interiors/elevator_ding.wav`, `interiors/ac_loop.wav` | Projeto Supremo Motorista | Síntese original de campainha e ventilação em loop |
+| `interiors/step_granilite_*.wav`, `interiors/step_carpet_*.wav` | Projeto Supremo Motorista | Síntese original de passos em piso duro e carpete |
 
 ### Música (`public/audio/music/`)
 

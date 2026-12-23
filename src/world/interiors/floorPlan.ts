@@ -15,8 +15,8 @@ function createRng(seed: number): () => number {
 
 export const MODULE = 4;
 
-export type BuildingKind = 'reparticao' | 'gabinete' | 'banco';
-export type ModuleType = 'recepcao' | 'protocolo' | 'espera' | 'gabinete' | 'copa' | 'cartorio';
+export type BuildingKind = 'reparticao' | 'gabinete' | 'banco' | 'jornal' | 'hotel';
+export type ModuleType = 'recepcao' | 'protocolo' | 'espera' | 'gabinete' | 'copa' | 'cartorio' | 'redacao' | 'salaHotel';
 
 export interface PlanRect {
   minX: number;
@@ -59,6 +59,8 @@ const POOLS: Record<BuildingKind, ModuleType[]> = {
   reparticao: ['protocolo', 'espera', 'cartorio', 'protocolo', 'gabinete', 'cartorio', 'copa', 'espera'],
   gabinete: ['gabinete', 'cartorio', 'gabinete', 'copa', 'gabinete', 'espera', 'protocolo', 'gabinete'],
   banco: ['recepcao', 'gabinete', 'gabinete', 'copa', 'cartorio', 'gabinete', 'recepcao', 'espera'],
+  jornal: ['redacao', 'redacao', 'redacao', 'gabinete', 'copa', 'recepcao', 'redacao', 'cartorio'],
+  hotel: ['salaHotel', 'salaHotel', 'salaHotel', 'gabinete', 'recepcao', 'copa', 'salaHotel', 'espera'],
 };
 
 /**

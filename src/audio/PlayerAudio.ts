@@ -1,6 +1,5 @@
 // Sons do Josué a pé: passos conforme o piso (grama, asfalto/concreto, madeira), pulo e aterrissagem.
 import type { Player } from '../player/Player';
-import type { World } from '../world/World';
 import type { AudioSystem } from './AudioSystem';
 import type { SoundId } from './sounds';
 
@@ -9,6 +8,8 @@ const STEP_SOUND: Record<string, SoundId> = {
   wood: 'stepWood',
   asphalt: 'stepConcrete',
   concrete: 'stepConcrete',
+  granilite: 'stepGranilite',
+  carpet: 'stepCarpet',
 };
 
 export class PlayerAudio {
@@ -17,7 +18,7 @@ export class PlayerAudio {
   constructor(
     private readonly audio: AudioSystem,
     private readonly player: Player,
-    private readonly world: World,
+    private readonly surfaceAt: (feet: Player['position']) => string,
   ) {}
 
   update(): void {
@@ -44,7 +45,7 @@ export class PlayerAudio {
   }
 
   private step(volume: number): void {
-    const surface = this.world.surfaceAt(this.player.position);
+    const surface = this.surfaceAt(this.player.position);
     this.audio.play(STEP_SOUND[surface] ?? 'stepConcrete', { volume, rate: 0.92 + Math.random() * 0.16 });
   }
 }

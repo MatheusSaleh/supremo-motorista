@@ -20,6 +20,8 @@ export function buildMarcos(b: CityBuilder): void {
   buildInss(b);
   buildBanco(b);
   buildReparticao(b);
+  buildDispatchLandmark(b, 'jornal');
+  buildDispatchLandmark(b, 'hotel');
   buildMuseuBiblioteca(b);
   buildPf(b);
   buildTeatro(b);
@@ -257,6 +259,38 @@ function buildReparticao(b: CityBuilder): void {
   b.occupy(rectOf(s.x, s.z, s.w, s.d, 4));
   b.landmarks.push({ name: t('interior.name.reparticao'), x: s.x, z: s.z, icon: 'mission' });
   b.address('reparticao', formatAddress('SBC', [{ kind: 'quadra', v: 1 }, { kind: 'bloco', v: 'R' }]), VIA_SUL.x + ROAD.local / 2 + 5, s.z);
+}
+
+/** Redação e hotel fictícios na Via Sul, com térreos acessíveis pela calçada. */
+function buildDispatchLandmark(b: CityBuilder, id: 'jornal' | 'hotel'): void {
+  const def = MISSION_BUILDINGS[id];
+  const s = MARCOS[id];
+  const hotel = id === 'hotel';
+  const g = b.group(def.doorId);
+  const rect = rectOf(s.x, s.z, s.w, s.d);
+  const accent = new THREE.MeshStandardMaterial({ color: hotel ? 0x1f625f : 0x853e2e, roughness: 0.75 });
+  const lobby = buildLobby(b, g, {
+    building: def,
+    rect,
+    floorY: 0.15,
+    entranceSide: 'minX',
+    entranceAt: s.z,
+    signKey: def.nameKey,
+    counterKey: hotel ? 'interior.sign.concierge' : 'interior.sign.atendimento',
+    seed: def.floors[0].seed,
+    parkingOut: 12,
+  });
+  const facade = glass(hotel ? 0x6ea39b : 0xb3c4cc, s.d / 4, Math.round((s.h - 4) / 3.5));
+  const upper = s.h - 4;
+  b.box(lobby, s.w, upper, s.d, [b.mats.white, facade, b.mats.white, b.mats.white, facade, facade], s.x, 4 + upper / 2, s.z);
+  b.box(lobby, s.w + 1, 0.5, s.d + 1, accent, s.x, s.h, s.z);
+  b.box(lobby, 3.6, 0.25, hotel ? 12 : 7, accent, rect.minX - 1.65, 3.25, s.z);
+  b.letreiro(lobby, t(def.nameKey), rect.minX - 0.03, 5.4, s.z, -Math.PI / 2, hotel ? 14 : 17, 1.7, {
+    bg: hotel ? '#1f625f' : '#853e2e',
+    fg: '#fff8ec',
+  });
+  b.slab(g, { minX: VIA_SUL.x + ROAD.local / 2, maxX: rect.minX, minZ: s.z - 4, maxZ: s.z + 4 }, 0.05, b.mats.walk);
+  b.landmarks.push({ name: t(def.nameKey), x: s.x, z: s.z, icon: 'mission' });
 }
 
 /** Museu Nacional (cúpula branca com rampa) e Biblioteca Nacional (bloco branco com brises). */

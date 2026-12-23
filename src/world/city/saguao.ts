@@ -58,6 +58,7 @@ export function buildLobby(b: CityBuilder, parent: THREE.Object3D, spec: LobbySp
   const g = b.group(`saguao-${spec.building.id}`, parent);
   g.userData.noDrape = true;
   const rng = createRng(spec.seed);
+  const hotel = spec.building.kind === 'hotel';
   const r = spec.rect;
   const y0 = spec.floorY;
 
@@ -87,7 +88,7 @@ export function buildLobby(b: CityBuilder, parent: THREE.Object3D, spec: LobbySp
     counterTop: std(0x3c3a37, 0.4),
     elevator: std(0xa7adb3, 0.35, { metalness: 0.7 }),
     lamp: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3e0, emissiveIntensity: 1.1 }),
-    chair: std(0x2f4f6f, 0.8),
+    chair: std(hotel ? 0x38685d : 0x2f4f6f, 0.8),
     pot: std(0x8b5a3c, 0.9),
     leaves: std(0x3f7a3a, 0.9),
   };
@@ -121,7 +122,7 @@ export function buildLobby(b: CityBuilder, parent: THREE.Object3D, spec: LobbySp
   // no lado baixo do terreno, o bloco aparece como o embasamento do térreo.
   const floor = box(W, 1.8, D, b.mats.plaza, 0, y0 - 0.9, D / 2);
   floor.castShadow = false;
-  floor.userData.surface = 'concrete';
+  floor.userData.surface = 'granilite';
   // Degraus de acesso descendo para fora da entrada (o que sobrar abaixo do terreno fica enterrado).
   for (let i = 0; i < 4; i++) {
     const top = y0 - 0.35 * (i + 1);
@@ -206,6 +207,15 @@ export function buildLobby(b: CityBuilder, parent: THREE.Object3D, spec: LobbySp
   backMesh.userData.noCollision = true;
   backMesh.userData.cullDistance = DETAIL;
   sign('interior.sign.aguarde', -W / 2 + 0.03, y0 + 2.6, 5, yawSide(-1), 3, 0.55);
+
+  if (hotel) {
+    // Ilhas de sofás no centro, com circulação livre até os elevadores e o balcão.
+    for (const v of [D * 0.38, D * 0.64]) {
+      box(3, 0.45, 0.85, mats.chair, -W * 0.24, y0 + 0.225, v, { detail: true });
+      box(3, 0.48, 0.16, mats.chair, -W * 0.24, y0 + 0.69, v - 0.34, { detail: true });
+      box(1.6, 0.43, 0.68, mats.counter, -W * 0.24, y0 + 0.215, v + 1.35, { detail: true });
+    }
+  }
 
   // --- Luminárias do teto (instanciadas) e plantas dos cantos -----------------------------------
   const lamps: THREE.Matrix4[] = [];
