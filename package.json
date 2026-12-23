@@ -19,7 +19,7 @@
     "dist:mac": "npm run build && electron-builder --mac",
     "terrain": "node scripts/fetch-terrain.mjs",
     "dist:web": "npm run build && node scripts/zip-web.mjs",
-    "studio": "vite --host 127.0.0.1 --open /studio.html"
+    "studio": "vite --mode studio"
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

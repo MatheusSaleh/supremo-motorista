@@ -1,19 +1,15 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { config } from '../config';
-import { FLEET } from '../data/vehicles';
-import { buildCarAsset } from '../vehicle/carDesign';
-import { createCarModelFromAsset } from '../vehicle/CarVisual';
 import { createTestArena } from '../world/testArena';
-import { CinematicCamera, sampleCamera } from './CinematicCamera';
+import { sampleCamera } from './CinematicCamera';
+import { initScene } from './scene';
 import type { CameraKeyframe, CameraPose, Point } from './CinematicCamera';
 import { duration, formats, makeComposition } from './composition';
 import type { Format } from './composition';
 import './studio.css';
 
-if (import.meta.env.DEV) startStudio();
+if (import.meta.env.DEV && import.meta.env.MODE === 'studio') init();
 
-function startStudio(): void {
+function init(): void {
   const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const frame = byId('frame');
   const preview = byId('preview');
@@ -34,6 +30,7 @@ function startStudio(): void {
   const remove = byId<HTMLButtonElement>('remove');
   const render = byId<HTMLButtonElement>('render');
   const clean = byId<HTMLButtonElement>('clean');
+  const close = byId<HTMLButtonElement>('close');
 
   const vectorInputs = (id: string) => (['X', 'Y', 'Z'] as const).map((axis) => {
     const label = document.createElement('label');
@@ -50,71 +47,27 @@ function startStudio(): void {
   const target = vectorInputs('target');
   const poseInputs = [...position, ...target, fov];
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xaac3d0);
-  scene.fog = new THREE.FogExp2(0xaac3d0, 0.012);
-  scene.add(new THREE.HemisphereLight(0xe0efff, 0x928471, 2));
-  const sun = new THREE.DirectionalLight(0xffe2bd, 3);
-  sun.position.set(-7, 12, 8);
-  sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(1024);
-  sun.shadow.camera.left = sun.shadow.camera.bottom = -12;
-  sun.shadow.camera.right = sun.shadow.camera.top = 12;
-  sun.shadow.bias = -0.0003;
-  scene.add(sun);
-
-  const level = createTestArena();
-  scene.add(level.root);
-  const obstacles: THREE.Box3[] = [];
-  level.root.traverse((obj) => {
-    if (obj instanceof THREE.Mesh && !obj.userData.cameraIgnore && !obj.userData.noCollision) {
-      obstacles.push(new THREE.Box3().setFromObject(obj));
-    }
-  });
-
-  const vehicle = FLEET.find(({ id }) => id === 'fusao')!;
-  const asset = buildCarAsset(vehicle.design);
-  const car = createCarModelFromAsset(asset, vehicle.paint, vehicle.modelInterior, { distanceLod: false });
-  scene.add(car.root);
-  car.root.position.y = -asset.geometry.groundOffset;
-  const eyes = car.eyes.getWorldPosition(new THREE.Vector3());
-  const forward = new THREE.Vector3(0, Math.sin(config.camera.cockpitPitch), Math.cos(config.camera.cockpitPitch));
-  const cockpit: CameraPose = {
-    position: eyes.toArray(),
-    target: eyes.clone().addScaledVector(forward, 2).toArray(),
-    fov: config.camera.cockpitFov,
-    cockpit: true,
-  };
-  const { presets, tracks } = makeComposition(cockpit);
-
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true });
   } catch (error) {
     const header = panel.querySelector('header')!;
+    close.hidden = true;
     status.value = 'A prévia precisa de WebGL 2.';
     panel.replaceChildren(header, status);
     console.error(error);
     return;
   }
-  renderer.setClearColor(0x090b0d);
-  renderer.shadowMap.enabled = true;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const reflections = pmrem.fromScene(room, 0.04);
-  car.setEnvironment(reflections.texture);
-  room.dispose();
-  pmrem.dispose();
+  const scene = initScene(renderer, createTestArena());
+  const { presets, tracks } = makeComposition(scene.cockpit);
   frame.prepend(renderer.domElement);
-  const cinematic = new CinematicCamera(obstacles, new THREE.Box3().setFromObject(car.root));
 
   let format: Format = 'vertical';
   let time = 0;
   let draft: CameraPose | undefined;
   let startedAt: number | undefined;
   let frameRequest = 0;
-  let cameraState: ReturnType<CinematicCamera['apply']>;
+  let cameraState: ReturnType<typeof scene.draw>;
   const events = new AbortController();
   const listeners = { signal: events.signal };
 
@@ -135,9 +88,7 @@ function startStudio(): void {
 
   function draw(): void {
     const { width, height } = formats[format];
-    cameraState = cinematic.apply(draft ?? sampleCamera(tracks[format], time), width / height);
-    if (cameraState === 'blocked') renderer.clear();
-    else renderer.render(scene, cinematic.camera);
+    cameraState = scene.draw(draft ?? sampleCamera(tracks[format], time), width / height);
   }
 
   function refresh(): void {
@@ -174,6 +125,11 @@ function startStudio(): void {
     startedAt = undefined;
     cancelAnimationFrame(frameRequest);
     play.textContent = 'Reproduzir';
+  }
+
+  function replay(): void {
+    pause();
+    seek(0);
   }
 
   function tick(now: number): void {
@@ -239,7 +195,7 @@ function startStudio(): void {
     play.textContent = 'Pausar';
     frameRequest = requestAnimationFrame(tick);
   }, listeners);
-  byId('replay').addEventListener('click', () => { pause(); seek(0); }, listeners);
+  byId('replay').addEventListener('click', replay, listeners);
   presetInput.addEventListener('change', () => {
     if (!presetInput.value) return;
     pause();
@@ -289,31 +245,26 @@ function startStudio(): void {
   const observer = new ResizeObserver(resize);
   observer.observe(preview);
   function dispose(): void {
+    if (events.signal.aborted) return;
     pause();
     events.abort();
     observer.disconnect();
-    const geometries = new Set<THREE.BufferGeometry>();
-    const materials = new Set<THREE.Material>();
-    const collect = (obj: THREE.Object3D) => {
-      if (!(obj instanceof THREE.Mesh)) return;
-      geometries.add(obj.geometry);
-      for (const material of Array.isArray(obj.material) ? obj.material : [obj.material]) {
-        materials.add(material);
-      }
-    };
-    scene.traverse(collect);
-    asset.template.traverse(collect);
-    geometries.forEach((geometry) => geometry.dispose());
-    materials.forEach((material) => {
-      if (material instanceof THREE.MeshStandardMaterial) material.map?.dispose();
-      material.dispose();
-    });
-    sun.shadow.dispose();
-    reflections.dispose();
-    renderer.dispose();
-    renderer.domElement.remove();
+    scene.dispose();
   }
-  window.addEventListener('pagehide', (event) => { if (!event.persisted) dispose(); }, listeners);
+  close.addEventListener('click', () => {
+    dispose();
+    guides.hidden = true;
+    const reopen = byId('reopen');
+    reopen.hidden = false;
+    close.hidden = true;
+    status.value = 'Sessão encerrada.';
+    panel.replaceChildren(panel.querySelector('header')!, status);
+    reopen.focus();
+  }, listeners);
+  window.addEventListener('pagehide', (event) => {
+    if (event.persisted) pause();
+    else dispose();
+  }, listeners);
   import.meta.hot?.dispose(dispose);
   setFormat();
 }
