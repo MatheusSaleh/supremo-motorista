@@ -10,7 +10,7 @@ import type { MissionBuildingId } from '../world/interiors/buildings';
 import type { NpcLine, NpcRole } from './bureaucracy';
 
 /** Os prédios onde há despacho: a lista fechada e fictícia dos prédios de missão (I2). */
-export const DISPATCH_BUILDINGS: readonly MissionBuildingId[] = ['anexo', 'reparticao', 'banco'];
+export const DISPATCH_BUILDINGS: readonly MissionBuildingId[] = ['anexo', 'reparticao', 'banco', 'jornal', 'hotel'];
 
 export interface DispatchTemplate {
   id: string;
@@ -48,9 +48,8 @@ export const CAIXETA_DISPATCHES: readonly DispatchTemplate[] = [
 ];
 
 /**
- * Relógio e regras gerais. **Decisão em aberto na #30:** o relógio corre dentro do prédio? O plano
- * assume que sim (correr é o jeito de ganhar tempo; a fila é a pressão). Trocar `clockRunsInside`
- * para false pausa o tempo no saguão e nos andares de bolso.
+ * O relógio corre também dentro dos prédios. O prazo inclui a fila, os percursos a pé e
+ * o tempo de entrega, que depende de onde fica o destinatário.
  */
 export const DISPATCH_TIMING = {
   clockRunsInside: true,
@@ -62,11 +61,12 @@ export const DISPATCH_TIMING = {
   avgSpeed: 22,
   slack: 1.7,
   /** Orçamento de quem está a pé: buscar (senha, painel, balcão, carimbo no bolso) e entregar. */
-  pickupSeconds: 100,
-  dropoffSeconds: 45,
-  extraSeconds: 20,
+  pickupSeconds: 115,
+  dropoffSeconds: 50,
+  counterDropoffSeconds: 25,
+  extraSeconds: 15,
   /** Estourado o tempo, ainda dá para entregar atrasado por este tanto (s); depois o ofício "vence". */
-  lateGrace: 75,
+  lateGrace: 60,
   /** Raio (m) do anel da vaga marcada e distância em que o farol começa a aparecer. */
   parkingRadius: 7,
   beaconRevealDistance: 180,
@@ -90,16 +90,16 @@ export type DispatchTwist = 'none' | 'stamps' | 'systemDown' | 'lunch';
 export const DISPATCH_TWISTS = {
   /** Peso de "nenhuma variação" (os outros pesos somam por cima). */
   none: 5,
-  stamps: { anexo: 2, reparticao: 2.5, banco: 0.5 } satisfies Record<MissionBuildingId, number>,
-  systemDown: { anexo: 1, reparticao: 2, banco: 2 } satisfies Record<MissionBuildingId, number>,
-  lunch: { anexo: 2, reparticao: 2, banco: 1 } satisfies Record<MissionBuildingId, number>,
+  stamps: { anexo: 2, reparticao: 2.5, banco: 0.5, jornal: 1, hotel: 0.5 } satisfies Record<MissionBuildingId, number>,
+  systemDown: { anexo: 1, reparticao: 2, banco: 2, jornal: 1.5, hotel: 1 } satisfies Record<MissionBuildingId, number>,
+  lunch: { anexo: 2, reparticao: 2, banco: 1, jornal: 1.5, hotel: 2 } satisfies Record<MissionBuildingId, number>,
   /** Carimbos pedidos na variação `stamps`. */
   stampCount: 3,
   /** Segundos com o sistema fora do ar e de almoço do destinatário. */
   systemDownSeconds: 18,
   lunchSeconds: 20,
   /** Tempo a mais no prazo por variação (o rádio já sabe que vai ter fila). */
-  extraTime: { none: 0, stamps: 35, systemDown: 15, lunch: 15 } satisfies Record<DispatchTwist, number>,
+  extraTime: { none: 0, stamps: 45, systemDown: 20, lunch: 25 } satisfies Record<DispatchTwist, number>,
 };
 
 /** Sorteia a variação do despacho de `from` para `to` (pesos por prédio). */
@@ -185,17 +185,18 @@ export class ParkingWatch {
 /** Pagamento (R$). As multas de batida/patrimônio/lago vêm de PAYMENT (corridas), com o seguro. */
 export const DISPATCH_PAY = {
   /** Diária do despacho: maior que a da corrida (leva mais tempo e tem fila). */
-  base: 300,
+  base: 350,
   /** Bônus por segundo que sobrou no relógio. */
   perSecond: 2,
+  maxBonusSeconds: 60,
   /** Fração da diária paga se entregar atrasado. */
-  lateBase: 0.4,
+  lateBase: 0.5,
   /** "Ofício vencido": nada de diária e um desconto pelo papel perdido. */
   lostPenalty: 120,
   /** Adicional noturno (fração da diária). */
   nightBonus: 0.25,
   /** I5: adicional de sigilo do papel sigiloso do rádio (os do Caixeta já pagam a "consultoria"). */
-  secretBonus: 120,
+  secretBonus: 100,
 };
 
 /** Pontos usados no cálculo do tempo (x/z no plano). */
@@ -207,10 +208,18 @@ export interface PlanePoint {
 const dist = (a: PlanePoint, b: PlanePoint) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Tempo limite (s, múltiplo de 5): do carro até A, a burocracia, de A até B e a entrega. */
-export function dispatchTimeLimit(start: PlanePoint, a: PlanePoint, b: PlanePoint, rainMul = 1, twistSeconds = 0): number {
+export function dispatchTimeLimit(
+  start: PlanePoint,
+  a: PlanePoint,
+  b: PlanePoint,
+  rainMul = 1,
+  twistSeconds = 0,
+  recipient: DispatchTemplate['recipient'] = 'assessor',
+): number {
   const T = DISPATCH_TIMING;
   const drive = ((dist(start, a) + dist(a, b)) / T.avgSpeed) * T.slack * rainMul;
-  return Math.round((drive + T.pickupSeconds + T.dropoffSeconds + T.extraSeconds + twistSeconds) / 5) * 5;
+  const delivery = recipient === 'protocolista' ? T.counterDropoffSeconds : T.dropoffSeconds;
+  return Math.round((drive + T.pickupSeconds + delivery + T.extraSeconds + twistSeconds) / 5) * 5;
 }
 
 /** Sorteio ponderado de modelo + par origem/destino (diferentes). null se não houver par possível. */
@@ -279,7 +288,7 @@ export function dispatchPayment(o: DispatchOutcome): { lines: PayLine[]; total: 
     // O Dr. Caixeta paga "consultoria" (metade se atrasar), como nos favores de corrida.
     if (o.favorPay) add('dispatch.result.favor', o.favorPay * (o.late ? 0.5 : 1));
     else add(o.late ? 'dispatch.result.baseLate' : 'dispatch.result.base', o.late ? P.base * P.lateBase : P.base);
-    if (!o.late) add('dispatch.result.time', Math.max(0, o.timeLeft) * P.perSecond);
+    if (!o.late) add('dispatch.result.time', Math.min(P.maxBonusSeconds, Math.max(0, o.timeLeft)) * P.perSecond);
     if (o.secret && !o.favorPay) add('dispatch.result.secret', P.secretBonus);
     if (o.night) add('result.night', P.base * P.nightBonus);
   }

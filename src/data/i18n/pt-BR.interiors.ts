@@ -1,6 +1,11 @@
 // Interiores (docs/PLANO-INTERIORES.md): prédios, placas e avisos. Regra de conteúdo: só prédios FICTÍCIOS
 // (instituições reais nunca ganham interior jogável nem viram origem/destino de despacho).
 export const interiorsPtBR = {
+  'interior.name.jornal': 'Jornal do Eixo',
+  'interior.name.hotel': 'Hotel Ipê Azul',
+  'interior.module.redacao': 'Redação',
+  'interior.module.salaHotel': 'Sala de reuniões',
+  'interior.sign.concierge': 'Recepção',
   'interior.name.anexo': 'Anexo de Protocolo do Tribunal',
   'interior.name.reparticao': 'Repartição Geral de Ofícios',
   'interior.name.banco': 'Banco Confiança S.A.',

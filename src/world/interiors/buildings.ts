@@ -55,6 +55,20 @@ export const MISSION_BUILDINGS = {
     doorId: 'banco-confianca',
     floors: [{ space: 'banco-2', seed: 28031, level: 2 }],
   },
+  jornal: {
+    id: 'jornal',
+    kind: 'jornal',
+    nameKey: 'interior.name.jornal',
+    doorId: 'jornal-do-eixo',
+    floors: [{ space: 'jornal-2', seed: 32011, level: 2 }],
+  },
+  hotel: {
+    id: 'hotel',
+    kind: 'hotel',
+    nameKey: 'interior.name.hotel',
+    doorId: 'hotel-ipe-azul',
+    floors: [{ space: 'hotel-2', seed: 32021, level: 2 }],
+  },
 } as const satisfies Record<string, MissionBuildingDef>;
 
 export type MissionBuildingId = keyof typeof MISSION_BUILDINGS;

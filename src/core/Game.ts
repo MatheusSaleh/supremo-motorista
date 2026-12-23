@@ -29,7 +29,7 @@ import { Polarization } from '../factions/Polarization';
 import { LOCAL_TARGET, Pursuers, allocateWants, type PursuitEvent, type PursuitTarget } from '../factions/Pursuers';
 import { Suspicion } from '../factions/Suspicion';
 import { FAVORS, SUSPICION } from '../data/banker';
-import { Career, type ShiftEvent } from '../career/Career';
+import { Career, DISPATCH_ACHIEVEMENTS, type ShiftEvent } from '../career/Career';
 import { CAR_PRICES, SHIFT, type UpgradeId } from '../data/career';
 import { CareerScreens } from '../hud/CareerScreens';
 import { CAMPAIGN, HEADLINE_VARIANTS, evaluateEnding, headlineKind, type EndingId } from '../data/campaign';
@@ -255,6 +255,7 @@ export class Game {
     game.pursuers.setCompileVisible(true); // compila os materiais dos perseguidores agora, não no 1º surgimento
     await game.renderer.compileAsync(game.world.scene, game.camera);
     game.pursuers.setCompileVisible(false);
+    await game.interiors.compileShaders(game.renderer, game.camera, game.localPlayer.avatar.root);
     progress.set('shaders', 1, t('loading.ready'));
     return game;
   }
@@ -385,7 +386,7 @@ export class Game {
     this.camera.add(audio.listener);
     this.world.scene.add(this.camera); // a câmera precisa estar na cena para o listener acompanhar
     this.carAudio = new CarAudio(audio, this.car, cfg);
-    this.playerAudio = new PlayerAudio(audio, this.localPlayer, this.world);
+    this.playerAudio = new PlayerAudio(audio, this.localPlayer, (feet) => this.interiors.surfaceAt(feet) ?? this.world.surfaceAt(feet));
     this.ambientAudio = new AmbientAudio(audio, level);
     const passengerModels = character ? [character, ...extraPassengers] : [];
     this.rides = new RideManager(level, this.world.scene, this.car.model.rearSeat, passengerModels, cfg, {
@@ -418,7 +419,13 @@ export class Game {
       },
       pickedUp: () => this.npcs.chain.reset(),
       finished: ({ late, lost, favor }) => {
+        const previous = { ...this.career.totals };
         this.career.dispatchFinished(late, lost, favor);
+        const earned = DISPATCH_ACHIEVEMENTS.filter(({ stat, goal }) => previous[stat] < goal && this.career.totals[stat] >= goal);
+        if (earned.length) {
+          const names = earned.map(({ id }) => t(`dispatch.achievement.${id}`)).join(' · ');
+          this.showToast(t('dispatch.achievement.unlocked', { names }), 5, 'info');
+        }
         if (favor && !lost) this.suspicion.deliveredFavor();
         this.saveCareer();
       },
@@ -594,6 +601,7 @@ export class Game {
     this.careerScreens.updateBadge(this.career, this.rides.money);
     if (this.menuOrbit !== null) this.orbitCamera(dt);
     this.updateMusic();
+    this.ambientAudio.indoor = this.interiors.inside || (this.mode === 'onFoot' && !!this.world.level?.indoorAt?.(this.localPlayer.position));
     this.ambientAudio.update(this.camera.position, this.atmosphere.night, this.atmosphere.rainLevel);
     this.updateEnvironment(dt);
 
@@ -607,7 +615,9 @@ export class Game {
     if (this.dispatch.busy) Object.assign(rideView, this.dispatch.view(focus));
     const npcBubble = this.npcs.bubble;
     if (npcBubble) rideView.bubble = npcBubble.text;
+    const interaction = !driving && !this.paused && !this.modal && !this.interiors.busy ? this.nearbyInteraction() : null;
     this.hud.update({
+      useAction: interaction !== null,
       ride: rideView,
       bubbleAt: this.bubbleScreenPosition(),
       dt,
@@ -619,7 +629,7 @@ export class Game {
       menu: this.modal !== null,
       mode: this.mode,
       car: driving ? { speedKmh: this.car.speedKmh, turbo: this.car.turbo, turboActive: this.car.turboActive } : null,
-      prompt: this.currentPrompt(),
+      prompt: this.currentPrompt(interaction),
       env: this.envHud,
       polar: {
         heat: this.polarization.heat,
@@ -858,32 +868,35 @@ export class Game {
   }
 
   /** E a pé, por prioridade (I3): NPC/totem > porta/elevador > carro mais próximo. */
+  private nearbyInteraction() {
+    const feet = this.localPlayer.position;
+    const npc = this.npcs.near(feet);
+    if (npc) return { npc };
+    const portal = this.interiors.nearPortal(feet);
+    return portal ? { portal } : null;
+  }
+
   private interact(): void {
-    const npc = this.npcs.near(this.localPlayer.position);
-    if (npc) {
-      this.npcs.interact(npc);
-      return;
-    }
-    const portal = this.interiors.nearPortal(this.localPlayer.position);
-    if (portal) this.usePortal(portal);
+    const target = this.nearbyInteraction();
+    if (target?.npc) this.npcs.interact(target.npc);
+    else if (target?.portal) this.usePortal(target.portal);
     else if (!this.interiors.inside) this.tryEnterCar();
   }
 
   /** Atravessa uma porta ou pega o elevador: tela preta, teleporte, troca de cena e câmera. */
   private usePortal(p: ActivePortal): void {
     const to = p.to;
-    // Elevador: entre andares de bolso, no mapa contínuo, ou do saguão contínuo para o bolso (I2 —
-    // a "porta" da cidade com promptKey próprio é o elevador do saguão, não uma porta de rua).
+    // Elevadores ligam o saguão aos andares de bolso e os pisos da torre no mapa contínuo.
     const backDoor = !!p.liftId?.startsWith(BACK_DOOR_PREFIX);
-    const elevator = !backDoor && ((this.interiors.inside && to.kind === 'space') || to.kind === 'world' || !!p.door?.promptKey);
-    this.audio.play(elevator ? 'uiNotify' : 'doorOpen');
+    const elevator = !backDoor && (this.interiors.inside || to.kind === 'world' || p.promptKey === 'interior.prompt.up');
+    if (!elevator) this.audio.play('interiorDoorOpen');
     this.interiors.transition(() => {
       // Elevador do mapa contínuo: só teleporta (a cena continua a da cidade).
       const spot = to.kind === 'world' ? to : to.kind === 'space' ? this.interiors.enter(to.space, to.spawn, p.door) : this.interiors.exitToCity(to.door);
       this.setIndoor(this.interiors.inside);
       if (spot) this.placePlayer(spot.x, spot.y, spot.z, spot.yaw);
-      if (!elevator) this.audio.play('doorClose');
-      if (p.liftId?.startsWith(BACK_DOOR_PREFIX)) this.backDoorEscape();
+      this.audio.play(elevator ? 'elevatorDing' : 'interiorDoorClose');
+      if (backDoor) this.backDoorEscape();
     });
   }
 
@@ -903,7 +916,6 @@ export class Game {
     const scene = on ? this.interiors.scene : this.world.scene;
     if (this.camera.parent !== scene) scene.add(this.localPlayer.avatar.root, this.camera);
     this.cameraRig.indoor = on;
-    this.ambientAudio.indoor = on;
     this.audio.setMuffled(on || this.mode === 'driving');
   }
 
@@ -1250,6 +1262,7 @@ export class Game {
     const buttons = [
       ...(saved ? [{ label: t('menu.continue', { day: c.day }), act: 'continue', primary: true }] : []),
       { label: t('menu.new'), act: 'new', primary: !saved },
+      { label: t('dispatch.achievement.title'), act: 'dispatch-achievements' },
       { label: t('menu.credits'), act: 'credits' },
       ...(desktop ? [{ label: t('menu.quit'), act: 'quit' }] : []),
     ];
@@ -1306,6 +1319,15 @@ export class Game {
       case 'new-confirmed':
         this.newGame();
         break;
+      case 'dispatch-achievements': {
+        const body = DISPATCH_ACHIEVEMENTS.map(({ id, stat, goal }) => {
+          const done = Math.min(goal, this.career.totals[stat]);
+          const progress = done === goal ? t('dispatch.achievement.complete') : `${done}/${goal}`;
+          return `<p><strong>${t(`dispatch.achievement.${id}`)}</strong> · ${progress}<br>${t(`dispatch.achievement.${id}.desc`, { goal })}</p>`;
+        }).join('');
+        this.careerScreens.showCard({ title: t('dispatch.achievement.title'), body, buttons: [{ label: t('menu.back'), act: 'back', primary: true }] });
+        break;
+      }
       case 'credits':
         this.careerScreens.showCard({ title: t('credits.title'), body: t('credits.body'), buttons: [{ label: t('menu.back'), act: 'back', primary: true }] });
         break;
@@ -1724,14 +1746,14 @@ export class Game {
   }
 
   /** Dica contextual do HUD: mensagem temporária ou "E — Entrar no carro" quando perto. */
-  private currentPrompt(): { key?: string; text: string } | null {
+  private currentPrompt(interaction: ReturnType<Game['nearbyInteraction']>): { key?: string; text: string } | null {
     if (this.toast && performance.now() < this.toast.until) return { text: this.toast.text };
     this.toast = null;
     if (this.mode === 'onFoot' && !this.paused && !this.interiors.busy) {
-      const npc = this.npcs.near(this.localPlayer.position);
+      const npc = interaction?.npc;
       if (npc?.kind === 'ticket') return { key: 'E', text: t('interior.prompt.ticket') };
       if (npc?.role) return { key: 'E', text: t('interior.prompt.talk', { name: t(ROLE_NAME_KEYS[npc.role]) }) };
-      const portal = this.interiors.nearPortal(this.localPlayer.position);
+      const portal = interaction?.portal;
       if (portal) return { key: 'E', text: t(portal.promptKey, portal.nameKey ? { name: t(portal.nameKey) } : undefined) };
       if (this.interiors.inside) return null;
       const car = this.nearbyCar();

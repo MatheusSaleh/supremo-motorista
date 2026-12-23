@@ -62,6 +62,7 @@ export interface SeatSpot {
 export interface SpaceBuild {
   root: THREE.Group;
   boxes: BoxCollider[];
+  floors: readonly FloorSurface[];
   /** Malhas contra as quais a câmera colide. */
   cameraMeshes: THREE.Mesh[];
   spawns: Record<string, SpawnSpec>;
@@ -71,6 +72,8 @@ export interface SpaceBuild {
   /** Cadeiras de espera deste andar, para os figurantes sentados (I3). */
   seats: SeatSpot[];
 }
+
+export type FloorSurface = RoomRect & { surface: 'granilite' | 'carpet' };
 
 export type Side = 'minX' | 'maxX' | 'minZ' | 'maxZ';
 
@@ -136,6 +139,8 @@ export class RoomKit {
    */
   private readonly instBoxes = new Map<THREE.Material, THREE.Matrix4[]>();
   private readonly instGeos = new Map<string, { geo: THREE.BufferGeometry; mat: THREE.Material; matrices: THREE.Matrix4[] }>();
+
+  readonly floors: FloorSurface[] = [];
 
   constructor(readonly mats: InteriorMaterials) {}
 
@@ -216,6 +221,7 @@ export class RoomKit {
     const d = r.maxZ - r.minZ;
     const cx = (r.minX + r.maxX) / 2;
     const cz = (r.minZ + r.maxZ) / 2;
+    this.floors.push({ ...r, surface: opts.floor === m.carpet ? 'carpet' : 'granilite' });
     this.box(w + 2 * WALL, 0.2, d + 2 * WALL, opts.floor ?? m.granite, cx, -0.1, cz);
     this.box(w + 2 * WALL, 0.2, d + 2 * WALL, m.ceiling, cx, height + 0.1, cz);
     const openings = opts.openings ?? [];

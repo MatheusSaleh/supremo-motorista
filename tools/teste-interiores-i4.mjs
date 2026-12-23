@@ -63,7 +63,7 @@ function rng(seed) {
     }
   }
   check('origem e destino sempre diferentes e dentro do modelo', same === 0, `${same} inválidos`);
-  check('os seis pares possíveis aparecem', seen.size === 6, [...seen].join(' '));
+  check('todos os pares possíveis aparecem', seen.size === DISPATCH_BUILDINGS.length * (DISPATCH_BUILDINGS.length - 1), [...seen].join(' '));
   check('todos os modelos saem no sorteio', ids.size === DISPATCHES.length, [...ids].join(','));
   check('com um prédio só não há despacho', pickDispatch(['anexo'], r) === null);
   const two = pickDispatch(['anexo', 'banco'], rng(9));
@@ -80,6 +80,8 @@ function rng(seed) {
   check('tempo limite é múltiplo de 5', [near, far, rain].every((s) => s % 5 === 0), `${near} ${far} ${rain}`);
   check('mais longe, mais tempo', far > near);
   check('chuva dá mais tempo', rain > near);
+  const counter = dispatchTimeLimit({ x: 100, z: 0 }, a, b, 1, 0, 'protocolista');
+  check('entrega no balcão tem prazo menor que entrega no andar', counter < near);
   const T = DISPATCH_TIMING;
   check('sempre sobra o orçamento a pé (burocracia + entrega)', dispatchTimeLimit(a, a, a) >= T.pickupSeconds + T.dropoffSeconds);
 }
@@ -90,6 +92,9 @@ function rng(seed) {
   const base = { late: false, lost: false, timeLeft: 40, night: false, crashes: 0, props: 0, lake: false, penaltyMul: 1, fines };
   const ok = dispatchPayment(base);
   check('no tempo: diária + bônus de prazo', ok.total === DISPATCH_PAY.base + 40 * DISPATCH_PAY.perSecond, String(ok.total));
+  const atCap = dispatchPayment({ ...base, timeLeft: DISPATCH_PAY.maxBonusSeconds });
+  const aboveCap = dispatchPayment({ ...base, timeLeft: DISPATCH_PAY.maxBonusSeconds + 100 });
+  check('bônus de prazo tem teto', atCap.total === aboveCap.total);
   const late = dispatchPayment({ ...base, late: true, timeLeft: 0 });
   check('atrasado: diária proporcional, sem bônus', late.total === Math.round(DISPATCH_PAY.base * DISPATCH_PAY.lateBase) && late.lines.length === 1);
   const lost = dispatchPayment({ ...base, lost: true, timeLeft: 0 });

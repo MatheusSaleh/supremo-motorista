@@ -1,4 +1,4 @@
-// Interiores "de bolso" (docs/PLANO-INTERIORES.md, fase I1). Cada espaço (andar) é montado sob demanda numa
+// Interiores "de bolso" (docs/PLANO-INTERIORES.md, fase I1). Cada espaço (andar) é montado numa
 // coordenada fixa fora do mapa (slot × espaçamento), com cena, luzes e colisores próprios. Enquanto o Josué
 // está dentro, o Game renderiza a cena do interior em vez da cidade. Os colisores só existem enquanto o
 // espaço está em uso. As malhas ficam em cache (montar é barato, mas evita refazer texturas de placa).
@@ -76,6 +76,43 @@ export class InteriorManager {
       citySceneForMarkers.add(ring);
       this.doorMarkers.push(ring);
     }
+  }
+
+  /** Pré-compila um andar por vez com as luzes que estarão ativas durante o jogo. */
+  async compileShaders(renderer: THREE.WebGLRenderer, camera: THREE.Camera, avatar: THREE.Object3D): Promise<void> {
+    const ids = [...new Set(this.doors.map((door) => door.space))];
+    // Inclui os andares ligados por elevadores, além dos acessíveis diretamente do térreo.
+    for (const id of ids) {
+      for (const { to } of this.space(id).build.portals) {
+        if (to.kind === 'space' && !ids.includes(to.space)) ids.push(to.space);
+      }
+    }
+    if (!ids.length) return;
+    const parent = avatar.parent;
+    this.scene.add(avatar);
+    try {
+      for (const id of ids) {
+        const { root } = this.space(id).build;
+        this.scene.add(root);
+        try {
+          await renderer.compileAsync(this.scene, camera);
+        } finally {
+          root.removeFromParent();
+        }
+      }
+    } finally {
+      avatar.removeFromParent();
+      parent?.add(avatar);
+    }
+  }
+
+  /** Piso do andar ativo, consultado pelas coordenadas dos pés no bolso. */
+  surfaceAt(feet: THREE.Vector3Like): string | undefined {
+    const space = this.current;
+    if (!space) return undefined;
+    const x = feet.x - space.origin.x;
+    const z = feet.z - space.origin.z;
+    return space.build.floors.find((f) => x >= f.minX && x <= f.maxX && z >= f.minZ && z <= f.maxZ)?.surface;
   }
 
   /** Está num interior? */

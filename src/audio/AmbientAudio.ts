@@ -10,6 +10,7 @@ export class AmbientAudio {
   private readonly birds: LoopHandle | null;
   private readonly crickets: LoopHandle | null;
   private readonly water: LoopHandle | null;
+  private readonly ac: LoopHandle | null;
   private readonly crowds: LoopHandle[] = [];
   /** Dentro de um prédio: a natureza e a água viram um fundo distante. */
   indoor = false;
@@ -18,6 +19,7 @@ export class AmbientAudio {
     audio: AudioSystem,
     private readonly level: Level,
   ) {
+    this.ac = audio.loop('interiorAc', { volume: 0 });
     this.birds = audio.loop('birdsLoop');
     this.crickets = audio.loop('cricketsLoop', { volume: 0 });
     this.water = audio.loop('waterLoop', { volume: 0 });
@@ -47,6 +49,7 @@ export class AmbientAudio {
       const dz = Math.max(w.minZ - listener.z, 0, listener.z - w.maxZ);
       dist = Math.min(dist, Math.hypot(dx, dz));
     }
+    this.ac?.setVolume(this.indoor ? 1 : 0, 0.3);
     const inside = this.indoor ? 0.12 : 1;
     this.water?.setVolume(this.indoor ? 0 : clamp(1 - dist / 120, 0, 1), 0.3);
     for (const c of this.crowds) c.setVolume(this.indoor ? 0 : 1, 0.3);
@@ -58,6 +61,7 @@ export class AmbientAudio {
   }
 
   dispose(): void {
+    this.ac?.stop(0.05);
     this.birds?.stop(0.05);
     this.crickets?.stop(0.05);
     this.water?.stop(0.05);

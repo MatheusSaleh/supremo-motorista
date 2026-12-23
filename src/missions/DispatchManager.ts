@@ -166,7 +166,10 @@ export class DispatchManager {
     const b = this.lobbies.get(pick.to)!;
     const twist = this.forceTwist ?? pickTwist(pick.from, pick.to);
     this.forceTwist = null;
-    const timeLimit = dispatchTimeLimit(from, a.parking, b.parking, this.conditions.rain ? PAYMENT.rainTimeMul : 1, DISPATCH_TWISTS.extraTime[twist]);
+    const timeLimit = dispatchTimeLimit(
+      from, a.parking, b.parking, this.conditions.rain ? PAYMENT.rainTimeMul : 1,
+      DISPATCH_TWISTS.extraTime[twist], pick.template.recipient,
+    );
     this.job = {
       template: pick.template,
       from: a,

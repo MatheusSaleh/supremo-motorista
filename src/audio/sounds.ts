@@ -27,7 +27,15 @@ export const SOUNDS = {
   impactWood: { files: variants('car/impact_wood', 3), bus: 'sfx', volume: 0.9 },
   carLand: { files: ['car/land.ogg'], bus: 'sfx', volume: 0.9 },
 
+  // Interiores
+  interiorDoorOpen: { files: ['interiors/door_open.wav'], bus: 'sfx', volume: 0.6 },
+  interiorDoorClose: { files: ['interiors/door_close.wav'], bus: 'sfx', volume: 0.6 },
+  elevatorDing: { files: ['interiors/elevator_ding.wav'], bus: 'sfx', volume: 0.55 },
+  interiorAc: { files: ['interiors/ac_loop.wav'], bus: 'ambient', volume: 0.32 },
+
   // Personagem
+  stepGranilite: { files: variants('interiors/step_granilite', 3, 'wav'), bus: 'sfx', volume: 0.38 },
+  stepCarpet: { files: variants('interiors/step_carpet', 3, 'wav'), bus: 'sfx', volume: 0.34 },
   stepConcrete: { files: variants('player/step_concrete', 5), bus: 'sfx', volume: 0.45 },
   stepGrass: { files: variants('player/step_grass', 5), bus: 'sfx', volume: 0.5 },
   stepWood: { files: variants('player/step_wood', 5), bus: 'sfx', volume: 0.5 },

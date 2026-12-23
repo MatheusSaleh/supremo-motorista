@@ -82,6 +82,7 @@ export const ptBR = {
   'touch.jump': 'Pular',
   'touch.run': 'Correr',
   'touch.enter': 'Entrar',
+  'touch.use': 'Usar',
   'touch.exit': 'Sair',
   'touch.handbrake': 'Freio',
   'touch.turbo': 'Turbo',

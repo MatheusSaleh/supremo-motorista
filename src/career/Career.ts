@@ -3,6 +3,12 @@
 import { CAR_PRICES, SAVE_KEY, SHIFT, UPGRADES, UPGRADE_EFFECTS as E, dailyGoal, type UpgradeId } from '../data/career';
 import type { EndingId } from '../data/campaign';
 
+export const DISPATCH_ACHIEVEMENTS = [
+  { id: 'first', stat: 'dispatches', goal: 1 },
+  { id: 'punctual', stat: 'dispatchesOnTime', goal: 5 },
+  { id: 'courier', stat: 'dispatches', goal: 10 },
+] as const;
+
 export interface DayStats {
   rides: number;
   late: number;
@@ -26,7 +32,7 @@ interface SaveData extends SaveExtras {
   warnings: number;
   upgrades: Partial<Record<UpgradeId, number>>;
   cars: string[];
-  totals: { rides: number; late: number; dispatches?: number };
+  totals: { rides: number; late: number; dispatches?: number; dispatchesOnTime?: number };
   /** Fase 12 (opcionais: salvamentos antigos não têm). */
   campaignDone?: boolean;
   ending?: EndingId | null;
@@ -56,7 +62,7 @@ export class Career {
   warnings = 0;
   readonly upgrades: Partial<Record<UpgradeId, number>> = {};
   readonly cars = new Set<string>();
-  totals = { rides: 0, late: 0, dispatches: 0 };
+  totals = { rides: 0, late: 0, dispatches: 0, dispatchesOnTime: 0 };
   /** Fase 12: a campanha terminou (modo livre) e com qual final. */
   campaignDone = false;
   ending: EndingId | null = null;
@@ -239,6 +245,7 @@ export class Career {
     this.stats.dispatches++;
     this.totals.dispatches++;
     if (late) this.stats.dispatchesLate++;
+    else this.totals.dispatchesOnTime++;
     if (favor) this.stats.favors++;
   }
 
