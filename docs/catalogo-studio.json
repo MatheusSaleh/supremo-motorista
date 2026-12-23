@@ -1,0 +1,98 @@
+{
+  "$schema": "catalogo-studio/v1",
+  "versao": "1.0",
+  "data": "2026-12-23",
+  "issue": "https://github.com/MatheusSaleh/supremo-motorista/issues/125",
+  "biblia": "docs/BIBLIA-VISUAL.md",
+  "creditos": "CREDITS.md",
+  "personagens": [
+    { "id": "josue", "nome": "Josué", "arquetipo": "motorista", "faccao": null, "malha": "public/models/characters/executivo.glb", "look": { "suit": [1, 1, 1], "skin": [1, 1, 1], "fabric": null, "descricao": "terno original quase preto" }, "voz": "josue", "fonteCodigo": ["src/config.ts", "src/player/outfit.ts"] },
+    { "id": "caixeta", "nome": "Dr. Rubens Caixeta", "arquetipo": "banqueiro", "faccao": null, "malha": "public/models/characters/executivo.glb", "look": { "suit": [1, 1, 1], "skin": [1.05, 0.98, 0.92], "fabric": "0xe8dcc0", "descricao": "terno creme" }, "voz": "caixeta", "fonteCodigo": ["src/data/banker.ts", "src/data/i18n/pt-BR.banker.ts"] },
+    { "id": "tiburcio", "nome": "Ministro Tibúrcio Pompeu", "arquetipo": "orador", "faccao": "vermelhos", "malha": "public/models/characters/executivo.glb", "look": { "suit": [0.9, 1.15, 2.3], "skin": [1, 1, 1], "fabric": null, "descricao": "terno azul-marinho" }, "voz": "tiburcio", "fonteCodigo": ["src/data/rides.ts", "src/data/archetypes.ts", "src/data/i18n/pt-BR.archetypes.ts", "src/data/i18n/pt-BR.rides.ts"] },
+    { "id": "clotilde", "nome": "Ministra Clotilde Vistas", "arquetipo": "palestrante", "faccao": "amarelos", "malha": "public/models/characters/passageiro-eric.glb", "look": { "suit": [1.25, 1.25, 1.3], "skin": [1.12, 1.05, 1], "fabric": null, "descricao": "terno grafite" }, "voz": "clotilde", "fonteCodigo": ["src/data/rides.ts", "src/data/archetypes.ts", "src/data/i18n/pt-BR.archetypes.ts", "src/data/i18n/pt-BR.rides.ts"] },
+    { "id": "anselmo", "nome": "Ministro Anselmo Recurso", "arquetipo": "novato", "faccao": null, "malha": "public/models/characters/passageiro-eric.glb", "look": { "suit": [1.9, 1.45, 1.05], "skin": [0.72, 0.62, 0.56], "fabric": null, "descricao": "terno marrom" }, "voz": "anselmo", "humores": ["medroso", "empolgado"], "fonteCodigo": ["src/data/rides.ts", "src/data/archetypes.ts", "src/data/i18n/pt-BR.archetypes.ts", "src/data/i18n/pt-BR.rides.ts"] },
+    { "id": "dulce", "nome": "Ministra Dulce Liminar", "arquetipo": "presidente", "faccao": "amarelos", "malha": "public/models/characters/executivo.glb", "look": { "suit": [1.3, 1.6, 1.3], "skin": [0.85, 0.76, 0.68], "fabric": null, "descricao": "terno verde-oliva escuro" }, "voz": "dulce", "fonteCodigo": ["src/data/rides.ts", "src/data/archetypes.ts", "src/data/i18n/pt-BR.archetypes.ts", "src/data/i18n/pt-BR.rides.ts"] },
+    { "id": "euclides", "nome": "Ministro Euclides Embargo", "arquetipo": "discreto", "faccao": "vermelhos", "malha": "public/models/characters/passageiro-eric.glb", "look": { "suit": [2.1, 2.1, 2.2], "skin": [1.2, 1.12, 1.06], "fabric": null, "descricao": "terno cinza" }, "voz": "euclides", "fonteCodigo": ["src/data/rides.ts", "src/data/archetypes.ts", "src/data/i18n/pt-BR.archetypes.ts", "src/data/i18n/pt-BR.rides.ts"] },
+    { "id": "atendimento.protocolista", "nome": "Protocolista", "arquetipo": "atendimento", "faccao": null, "malha": "public/models/characters/passageiro-eric.glb", "look": { "descricao": "roda PASSENGER_LOOKS, exceto creme e preto do Josué" }, "voz": "atendimento", "fonteCodigo": ["src/data/bureaucracy.ts", "src/world/interiors/npcs.ts"] },
+    { "id": "atendimento.secretaria", "nome": "Secretaria", "arquetipo": "atendimento", "faccao": null, "malha": "public/models/characters/passageiro-eric.glb", "look": { "descricao": "roda PASSENGER_LOOKS, exceto creme e preto do Josué" }, "voz": "atendimento", "fonteCodigo": ["src/data/bureaucracy.ts", "src/world/interiors/npcs.ts"] },
+    { "id": "atendimento.assessor", "nome": "Assessor", "arquetipo": "atendimento", "faccao": null, "malha": "public/models/characters/executivo.glb", "look": { "descricao": "roda PASSENGER_LOOKS, exceto creme e preto do Josué" }, "voz": "atendimento", "fonteCodigo": ["src/data/bureaucracy.ts", "src/world/interiors/npcs.ts"] },
+    { "id": "atendimento.seguranca", "nome": "Segurança", "arquetipo": "atendimento", "faccao": null, "malha": "public/models/characters/executivo.glb", "look": { "descricao": "roda PASSENGER_LOOKS, exceto creme e preto do Josué" }, "voz": "atendimento", "fonteCodigo": ["src/data/bureaucracy.ts", "src/world/interiors/npcs.ts"] },
+    { "id": "narrador", "nome": "Narrador (só voz)", "arquetipo": "narrador", "faccao": null, "malha": null, "look": null, "voz": "narrador", "fonteCodigo": ["docs/EDITORIAL.md"] },
+    { "id": "figurantes", "nome": "Figurantes (fila, espera, pedestres, tráfego)", "arquetipo": "figurante", "faccao": null, "malha": null, "look": { "descricao": "bonecos de instancing; nunca terno creme nem fala em close" }, "voz": null, "fonteCodigo": ["src/world/interiors/npcs.ts", "src/world/city/vida.ts"] }
+  ],
+  "vozes": [
+    { "id": "josue", "estado": "desenho (S17 implementa)", "descricao": "masculino adulto, médio-grave, caloroso; frase curta, pausa antes da punchline" },
+    { "id": "caixeta", "estado": "desenho (S17 implementa)", "descricao": "masculino adulto, médio, aveludado; vocabulário de mercado, nunca grita" },
+    { "id": "tiburcio", "estado": "desenho (S17 implementa)", "descricao": "masculino maduro, projetado, de tribuna; períodos longos e enumerações" },
+    { "id": "clotilde", "estado": "desenho (S17 implementa)", "descricao": "feminino adulto, claro e didático; ritmo de palestra" },
+    { "id": "anselmo", "estado": "desenho (S17 implementa)", "descricao": "adulto jovem; mesmo intérprete para medroso e empolgado, um humor por episódio" },
+    { "id": "dulce", "estado": "desenho (S17 implementa)", "descricao": "feminino adulto, firme, registro de comando; frases secas" },
+    { "id": "euclides", "estado": "desenho (S17 implementa)", "descricao": "masculino adulto, baixo, quase sussurro; volume cai em área movimentada" },
+    { "id": "atendimento", "estado": "desenho (S17 implementa)", "descricao": "vozes adultas variadas, registro monótono de balcão" },
+    { "id": "narrador", "estado": "desenho (S17 implementa)", "descricao": "adulto, médio, próximo; segunda pessoa contínua; diferente da voz do Josué" },
+    { "id": "radio-tribunal", "estado": "desenho (S17 implementa)", "descricao": "despacho filtrado em banda estreita com leve estática" }
+  ],
+  "malhas": [
+    { "id": "executivo", "arquivo": "public/models/characters/executivo.glb", "autorMalha": "Jungle Jim", "licencaMalha": "CC BY 4.0", "animacoesLicenca": "Termos do Mixamo", "clips": ["Idle", "Walking", "Running", "Jump", "Sitting", "Wave"], "creditos": "CREDITS.md" },
+    { "id": "passageiro-eric", "arquivo": "public/models/characters/passageiro-eric.glb", "autorMalha": "Renderpeople", "licencaMalha": "CC BY 4.0", "animacoesLicenca": "Termos do Mixamo", "clips": ["Idle", "Walking", "Running", "Jump", "Sitting", "Wave"], "creditos": "CREDITS.md" }
+  ],
+  "veiculos": [
+    { "id": "fusao", "nome": "Candanga Vereda", "pintura": "0x0e1013", "fonteCodigo": ["src/data/vehicles.ts", "src/data/i18n/pt-BR.vehicles.ts"], "licenca": "projeto (gerado em código)" },
+    { "id": "lexo", "nome": "Aurora Solene H", "pintura": "0x2b2f36", "fonteCodigo": ["src/data/vehicles.ts", "src/data/i18n/pt-BR.vehicles.ts"], "licenca": "projeto (gerado em código)" },
+    { "id": "equinocio", "nome": "Seriema Buriti", "pintura": "0xe6e6e1", "fonteCodigo": ["src/data/vehicles.ts", "src/data/i18n/pt-BR.vehicles.ts"], "licenca": "projeto (gerado em código)" },
+    { "id": "corolinha", "nome": "Candanga Pequi", "pintura": "0xaeb3b9", "fonteCodigo": ["src/data/vehicles.ts", "src/data/i18n/pt-BR.vehicles.ts"], "licenca": "projeto (gerado em código)" },
+    { "id": "sw4", "nome": "Seriema Jatobá 4x4", "pintura": "0x0d0f12", "fonteCodigo": ["src/data/vehicles.ts", "src/data/i18n/pt-BR.vehicles.ts"], "licenca": "projeto (gerado em código)" },
+    { "id": "imprensa", "nome": "Carro da Gazeta da Tesourinha", "pintura": "0xeef1f4", "destaque": "0x1b5fa8", "fonteCodigo": ["src/data/banker.ts"], "licenca": "projeto (gerado em código)" }
+  ],
+  "cenarios": {
+    "soCenario": { "regra": "nomear só como lugar; nunca fala, piada, manchete, origem ou destino", "fonteCodigo": ["src/world/city/layout.ts", "src/world/city/marcos.ts"], "itens": ["esplanada", "praca-tres-poderes", "congresso-palacios", "catedral", "torre-tv", "estadio", "qg", "tst", "pgr", "inss", "pf", "teatro", "museu", "biblioteca", "alvorada", "ponte", "lago-paranoa", "eixao-tesourinhas", "aeroporto-pista"] },
+    "deCena": [
+      { "id": "tribunal", "pool": "tribunal", "interior": "anexo" },
+      { "id": "banco-confianca", "pool": "banco", "interior": "banco" },
+      { "id": "gazeta", "pool": null, "interior": "jornal" },
+      { "id": "reparticao-ficticia", "pool": "autarquias", "interior": "reparticao" },
+      { "id": "hotel-ficticio", "pool": "hoteis", "interior": "hotel" },
+      { "id": "orla-pontao", "pool": "orla" },
+      { "id": "mansoes", "pool": "mansoes" },
+      { "id": "quadras-casas-comercio", "pool": "quadras" },
+      { "id": "feira-rodoviaria", "pool": "feira" },
+      { "id": "territorios-faccoes", "pool": null, "fonteCodigo": ["src/data/factions.ts"] },
+      { "id": "cabine", "pool": null, "fonteCodigo": ["src/vehicle/carInterior.ts"] }
+    ],
+    "interiores": [
+      { "id": "anexo", "andaresBolso": [{ "space": "anexo-2", "seed": 28011, "level": 2 }] },
+      { "id": "reparticao", "andaresBolso": [{ "space": "reparticao-2", "seed": 28021, "level": 2 }, { "space": "reparticao-3", "seed": 28022, "level": 3 }] },
+      { "id": "banco", "andaresBolso": [{ "space": "banco-2", "seed": 28031, "level": 2 }] },
+      { "id": "jornal", "andaresBolso": [{ "space": "jornal-2", "seed": 32011, "level": 2 }] },
+      { "id": "hotel", "andaresBolso": [{ "space": "hotel-2", "seed": 32021, "level": 2 }] }
+    ],
+    "fonteCodigo": ["src/data/rides.ts", "src/world/interiors/buildings.ts"]
+  },
+  "animacoes": [
+    { "clip": "Idle", "origem": "Mixamo retargetado" },
+    { "clip": "Walking", "origem": "Mixamo retargetado", "velocidadeNaturalMs": 2.0 },
+    { "clip": "Running", "origem": "Mixamo retargetado", "velocidadeNaturalMs": 4.6 },
+    { "clip": "Jump", "origem": "pose do projeto" },
+    { "clip": "Sitting", "origem": "pose do projeto" },
+    { "clip": "Wave", "origem": "pose do projeto" }
+  ],
+  "props": ["maleta-caixeta", "carimbo-formulario", "papel-sigiloso-despacho", "totem-painel-senhas", "tomate", "bandeiras-faccoes", "flash-imprensa", "celular-sms", "radio-carro"],
+  "audio": {
+    "musica": [
+      { "arquivo": "public/audio/music/bossa_town.mp3", "licenca": "CC0 1.0", "uso": "tema de abertura/fecho" },
+      { "arquivo": "public/audio/music/drive.mp3", "licenca": "CC0 1.0", "uso": "rádio do carro" },
+      { "arquivo": "public/audio/music/chill_jazz.mp3", "licenca": "CC0 1.0", "uso": "rádio do carro" },
+      { "arquivo": "public/audio/music/mad_bossa.ogg", "licenca": "CC0 1.0", "uso": "rádio do carro" }
+    ],
+    "sonsLicenca": "CC0 1.0 (public/audio/car, ambient, player, ui) + síntese do projeto (public/audio/interiors); inventário completo em CREDITS.md",
+    "pastas": ["public/audio/car", "public/audio/ambient", "public/audio/player", "public/audio/ui", "public/audio/interiors", "public/audio/music"]
+  },
+  "formatos": {
+    "vertical": { "resolucao": [1080, 1920], "zonaSeguraPctTopoDireitaBaseEsquerda": [12, 16, 20, 8] },
+    "horizontal": { "resolucao": [1920, 1080], "zonaSeguraPctTopoDireitaBaseEsquerda": [8, 8, 12, 8] },
+    "fonteCodigo": ["src/studio/composition.ts"]
+  },
+  "paleta": { "ceuDiaTopo": "#3d7fd6", "ceuDiaHorizonte": "#cfe3f2", "destaqueUI": "#ffd34d", "gazetaPapel": "#f4efe1", "gazetaTinta": "#1c1c1c", "vermelhosUI": "#e0353c", "amarelosUI": "#f2c200", "ternoCaixeta": "#e8dcc0" },
+  "tipografia": { "uiLegendaSms": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", "gazetaDocumentos": "Georgia, 'Times New Roman', serif" },
+  "usoAudiovisual": { "creditoDescricaoObrigatorioQuando": "personagem 3D CC BY aparece (praticamente todo episódio)", "mixamo": "renderizar e publicar é permitido; não redistribuir os .glb crus", "cc0": "livre, inclusive monetizado", "conteudoProprio": "CC BY-NC-SA 4.0 para terceiros; uso comercial reservado ao autor", "vozes": "somente com origem e licença registradas por episódio" }
+}

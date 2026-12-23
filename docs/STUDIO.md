@@ -22,4 +22,4 @@ A sessão abre uma cena de nove segundos com o sedã fictício da frota na arena
 
 A [ADR da S03](adr/003-supremo-studio.md) registra a arquitetura, o isolamento do jogo e as pastas de produção local.
 
-Identidade, quadros, formatos (9:16 e 16:9), regras de sátira, fontes e revisão dos vídeos do **Brasil por Dentro** estão no [manual editorial](EDITORIAL.md). O Studio produz o material; nenhum quadro é publicado sem a revisão prevista lá.
+Identidade, quadros, formatos (9:16 e 16:9), regras de sátira, fontes e revisão dos vídeos do **Brasil por Dentro** estão no [manual editorial](EDITORIAL.md). Aparência fixa de personagens, vozes fictícias, cenários, paleta, miniaturas, a mesma cena nos dois enquadramentos e as fichas de continuidade estão na [bíblia visual](BIBLIA-VISUAL.md), com o inventário legível por máquina no [catálogo do Studio](catalogo-studio.json) (valide com `node scripts/validar-catalogo-studio.mjs`). O Studio produz o material; nenhum quadro é publicado sem a revisão prevista no manual.
