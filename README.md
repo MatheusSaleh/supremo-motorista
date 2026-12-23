@@ -49,6 +49,10 @@ npm run preview      # serve o build de produção
 
 `npm run studio` abre a cena cinematográfica local com prévia 9:16 e 16:9, edição de keyframes e render de quadros PNG. A entrada usa `127.0.0.1:5174`. [Guia do Studio](docs/STUDIO.md).
 
+### Brasil por Dentro
+
+O canal **Brasil por Dentro** ("O Brasil visto por quem está atrás do volante") reúne Shorts de 40–90 s em 9:16 e a série longa **Uma Vida em Brasília**, de 10–18 min em 16:9, no mesmo universo fictício do jogo. Identidade, quadros, formatos, revisão editorial, fontes e temas permitidos estão no [manual editorial](docs/EDITORIAL.md), que vale antes de qualquer roteiro ou publicação.
+
 ### Desktop (Electron)
 
 ```bash
@@ -104,6 +108,9 @@ O jogo é uma sátira e segue estas regras (valem para qualquer contribuição):
 - **Textos sempre no i18n** (`src/data/i18n/`, pt-BR), nunca escritos direto no código.
 - **Carros fictícios:** montadoras e modelos inventados ("Candanga Vereda", "Aurora Solene H"…), gerados em
   código (`src/vehicle/carDesign.ts`), sem copiar o desenho de carros reais nem usar marcas.
+- **Vídeos do Brasil por Dentro:** roteiros, narração e derivados seguem o
+  [manual editorial](docs/EDITORIAL.md), com ficção e fato separados, fontes para afirmações
+  verificáveis e revisão humana antes da publicação.
 
 ## Tecnologia
 
