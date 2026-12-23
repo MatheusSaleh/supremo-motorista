@@ -21,3 +21,5 @@ A sessão abre uma cena de nove segundos com o sedã fictício da frota na arena
 - A cena é estática. As edições ficam em memória até fechar ou recarregar a página. A saída desta etapa é PNG por quadro. O contrato de episódios, animação de atores e exportação de vídeo pertencem às etapas seguintes.
 
 A [ADR da S03](adr/003-supremo-studio.md) registra a arquitetura, o isolamento do jogo e as pastas de produção local.
+
+Identidade, quadros, formatos (9:16 e 16:9), regras de sátira, fontes e revisão dos vídeos do **Brasil por Dentro** estão no [manual editorial](EDITORIAL.md). O Studio produz o material; nenhum quadro é publicado sem a revisão prevista lá.
