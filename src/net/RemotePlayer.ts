@@ -15,7 +15,7 @@ import { createPlayerState, moveStateFromSpeed, type PlayerState as WalkerState 
 import { lookForPlayer } from '../player/outfit';
 import { WHEEL_Y } from '../vehicle/Car';
 import { createCarModelFromAsset, type CarAsset, type CarModel } from '../vehicle/CarVisual';
-import { FLAG, type PlayerState } from './protocol';
+import { FLAG, type PlayerState, type SpaceId } from './protocol';
 import { SnapshotBuffer, TELEPORT_DISTANCE } from './SnapshotBuffer';
 
 export const REMOTE_COLOR = '#4fd1ff';
@@ -100,26 +100,27 @@ export class RemotePlayer {
 
   /** Para o minimapa (null antes do primeiro estado). */
   get actor(): { x: number; z: number; yaw: number; color: string } | null {
-    if (!this.hasPose) return null;
+    if (!this.visible || this.current?.space !== '') return null;
     const f = this.tmpV.set(0, 0, 1).applyQuaternion(this.rot);
     return { x: this.pos.x, z: this.pos.z, yaw: Math.atan2(f.x, f.z), color: this.color };
   }
 
   /** Pés do jogador quando está a pé e à vista (null dirigindo ou antes do primeiro estado). */
   get walkerPosition(): THREE.Vector3 | null {
-    return this.hasPose && this.visible && this.onFoot ? this.pos : null;
+    return this.visible && this.current?.space === '' && this.onFoot ? this.pos : null;
   }
 
   /** Por frame: calcula a pose no instante `now − interpDelay` e posiciona tudo. */
-  update(now: number, dt: number, camera: THREE.Camera): void {
+  update(now: number, dt: number, camera: THREE.Camera, space: SpaceId, scene: THREE.Scene): void {
     const s = this.buffer.sample(now - this.cfg.multiplayer.interpDelay, this.pos, this.rot, this.cfg.multiplayer.maxExtrapolation, (st) => (st.flags & FLAG.ON_FOOT) === 0);
     if (!s) return;
     this.current = s;
     this.hasPose = true;
     this.setOnFoot((s.flags & FLAG.ON_FOOT) !== 0);
-    this.setVisible(true);
+    this.setVisible(s.space === space);
 
-    if (this.onFoot) {
+    if (this.onFoot && this.visible) {
+      if (this.pedestrian.root.parent !== scene) scene.add(this.pedestrian.root);
       // Pose interpolada pelo SnapshotBuffer; a animação vem da velocidade recebida no estado.
       const w = this.walker;
       w.x = this.pos.x;
@@ -131,7 +132,7 @@ export class RemotePlayer {
       const vel = this.buffer.velocity(this.walkerVel);
       w.moveState = moveStateFromSpeed(w.speed, (s.flags & FLAG.AIRBORNE) !== 0, vel.y, this.cfg.player.walkSpeed, this.cfg.player.runSpeed);
       this.pedestrian.update(dt, w);
-    } else if (this.model) {
+    } else if (!this.onFoot && this.model) {
       const root = this.model.root;
       root.position.copy(this.pos);
       root.quaternion.copy(this.rot);
@@ -144,6 +145,11 @@ export class RemotePlayer {
       this.model.setLights((s.flags & FLAG.BRAKE) !== 0, (s.flags & FLAG.REVERSE) !== 0);
     }
 
+    if (!this.visible) {
+      this.tag.visible = false;
+      return;
+    }
+    if (this.tag.parent !== scene) scene.add(this.tag);
     const tagY = this.onFoot ? 2.3 : 1.9;
     this.tag.position.set(this.pos.x, this.pos.y + tagY, this.pos.z);
     this.tag.visible = camera.position.distanceTo(this.pos) < NAME_DISTANCE;
@@ -156,7 +162,9 @@ export class RemotePlayer {
   beforePhysics(): void {
     const body = this.body;
     if (!body || !this.hasPose) return;
-    const active = !this.onFoot && this.visible;
+    // A física da cidade continua rodando quando o anfitrião está no bolso.
+    const latest = this.buffer.latest;
+    const active = latest?.space === '' && (latest.flags & FLAG.ON_FOOT) === 0 && !this.onFoot;
     if (body.isEnabled() !== active) body.setEnabled(active);
     if (!active) return;
     if (this.lastBodyPos.distanceTo(this.pos) > TELEPORT_DISTANCE) {
@@ -182,8 +190,8 @@ export class RemotePlayer {
     return (s.flags & FLAG.ON_FOOT) === 0 && this.body?.isEnabled() ? this.body.collider(0) : null;
   }
 
-  get hasState(): boolean {
-    return !this.buffer.empty;
+  get inCity(): boolean {
+    return this.buffer.latest?.space === '';
   }
 
   /** Corpo físico do carro remoto (para saber em quem batemos). */

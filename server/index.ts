@@ -68,6 +68,8 @@ interface Client {
   room: Room | null;
   /** Garagem do jogador na sala (0 a ROOM_SIZE − 1). */
   garage: number;
+  /** Última pose válida recebida: no bolso, o jogador não recebe eventos de perseguição. */
+  inPocket: boolean;
   alive: boolean;
   tokens: number;
   strikes: number;
@@ -221,14 +223,13 @@ function onMessage(c: Client, raw: RawData, isBinary: boolean): void {
     const data = new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
     const stamped = stampClientState(data, c.id);
     if (stamped) {
+      const pos = serverStatePosition(stamped);
+      c.inPocket = pos === null;
       relay(c.room, stamped, c);
       const now = Date.now();
-      if (now - c.lastWatchStateAt >= WATCH_PERIOD_MS) {
-        const pos = serverStatePosition(stamped);
-        if (pos && isNearWatchSite(pos.x, pos.z)) {
-          c.lastWatchStateAt = now;
-          relayToWatchers(stamped);
-        }
+      if (pos && now - c.lastWatchStateAt >= WATCH_PERIOD_MS && isNearWatchSite(pos.x, pos.z)) {
+        c.lastWatchStateAt = now;
+        relayToWatchers(stamped);
       }
     }
     // Poses dos perseguidores: só do anfitrião, repassadas como vieram.
@@ -295,7 +296,7 @@ function onPursuitMessage(c: Client, room: Room, msg: ClientMessage): void {
   } else if (msg.type === 'pev' && c === host) {
     const to = [...room.clients].find((o) => o.id === msg.to);
     const kinds = ['spawn', 'escape', 'photo', 'tomato', 'ram'];
-    if (to && to !== c && kinds.includes(msg.kind) && PURSUER_SIDES.includes(msg.side)) send(to, { type: 'pev', kind: msg.kind, side: msg.side });
+    if (to && to !== c && !to.inPocket && kinds.includes(msg.kind) && PURSUER_SIDES.includes(msg.side)) send(to, { type: 'pev', kind: msg.kind, side: msg.side });
   } else if (msg.type === 'tomato' && c === host) {
     if (isVec3(msg.from) && isVec3(msg.to) && typeof msg.dur === 'number' && msg.dur > 0 && msg.dur < 3)
       broadcast(room, { type: 'tomato', from: msg.from, to: msg.to, dur: msg.dur }, c);
@@ -317,7 +318,7 @@ const wss = new WebSocketServer({
 });
 
 wss.on('connection', (ws) => {
-  const c: Client = { ws, id: nextClientId, name: '', room: null, garage: 0, alive: true, tokens: RATE_LIMIT, strikes: 0, watch: false, watchStrikes: 0, lastWatchStateAt: 0, lastWatchPursuersAt: 0 };
+  const c: Client = { ws, id: nextClientId, name: '', room: null, garage: 0, inPocket: false, alive: true, tokens: RATE_LIMIT, strikes: 0, watch: false, watchStrikes: 0, lastWatchStateAt: 0, lastWatchPursuersAt: 0 };
   nextClientId = (nextClientId % 65535) + 1; // o id viaja como u16
   clients.add(c);
   const helloTimer = setTimeout(() => {

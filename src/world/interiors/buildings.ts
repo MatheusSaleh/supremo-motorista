@@ -3,11 +3,12 @@
 // A cidade (city/praca, city/marcos, city/saguao) lê daqui a porta do elevador; o spaces.ts monta os
 // andares a partir das seeds fixas — a mesma seed gera o mesmo andar para todos os jogadores.
 import type { StringKey } from '../../core/i18n';
+import type { SpaceId } from '../../net/protocol';
 import type { BuildingKind } from './floorPlan';
 
 export interface PocketFloorDef {
   /** Id do espaço (world/interiors/spaces). */
-  space: string;
+  space: Exclude<SpaceId, ''>;
   /** Seed da planta modular (floorPlan). */
   seed: number;
   /** Número do andar (plaquetas e placas). */
@@ -21,7 +22,7 @@ export interface MissionBuildingDef {
   nameKey: StringKey;
   /**
    * Porta do elevador no saguão contínuo (LevelDoor): é o ponto onde o Josué reaparece ao descer e o
-   * `anchor` dele enquanto está no bolso — minimapa, corridas e multiplayer apontam para o saguão.
+   * `anchor` dele enquanto está no bolso — minimapa e corridas apontam para o saguão.
    */
   doorId: string;
   floors: PocketFloorDef[];

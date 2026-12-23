@@ -9,7 +9,8 @@ import { MISSION_BUILDINGS, type MissionBuildingDef, type PocketFloorDef } from 
 import { planFloor, type PlanRoom } from './floorPlan';
 import { RoomKit, type InteriorMaterials, type PortalSpec, type SpaceBuild } from './kit';
 
-export interface SpaceDef {
+interface SpaceDef {
+  id: PocketFloorDef['space'];
   slot: number;
   build: (mats: InteriorMaterials) => SpaceBuild;
 }
@@ -193,14 +194,14 @@ function buildPocketFloor(building: MissionBuildingDef, floor: PocketFloorDef, b
 }
 
 /** Slots sequenciais na ordem do registro (anexo-2 mantém o slot 1 da I1; o 0 era o térreo de bolso, aposentado). */
-export const SPACES: Record<string, SpaceDef> = (() => {
-  const out: Record<string, SpaceDef> = {};
+export const SPACES = (() => {
+  const out = new Map<string, SpaceDef>();
   let slot = 1;
   for (const building of Object.values(MISSION_BUILDINGS)) {
     building.floors.forEach((floor, i) => {
       const below = building.floors[i - 1];
       const above = building.floors[i + 1];
-      out[floor.space] = { slot: slot++, build: (mats) => buildPocketFloor(building, floor, below, above, mats) };
+      out.set(floor.space, { id: floor.space, slot: slot++, build: (mats) => buildPocketFloor(building, floor, below, above, mats) });
     });
   }
   return out;

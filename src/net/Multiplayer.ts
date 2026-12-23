@@ -11,7 +11,7 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import type { Config } from '../config';
 import { LOCAL_TARGET, type PursuitEvent, type PursuitTarget, type Pursuers } from '../factions/Pursuers';
 import { NetClient, type NetStatus } from './NetClient';
-import { SEND_RATE, cleanWants, encodePursuers, type PlayerState, type PursuitWants } from './protocol';
+import { SEND_RATE, cleanWants, encodePursuers, type PlayerState, type PursuitWants, type SpaceId } from './protocol';
 import { RemotePlayer, type RemoteAssets } from './RemotePlayer';
 
 /** Pausado ou no menu, a posição atual ainda vai 1x por segundo (quem chega na sala já vê você). */
@@ -33,6 +33,7 @@ export class Multiplayer {
   private readonly client: NetClient;
   private readonly remotes = new Map<number, RemotePlayer>();
   private sendTimer = 0;
+  private sentSpace: SpaceId | null = null;
   private selfId = 0;
   private hostId = 0;
   private _role: NetRole = 'offline';
@@ -152,20 +153,21 @@ export class Multiplayer {
   }
 
   /** Por frame (também pausado): interpolação, apelidos. */
-  update(dt: number, camera: THREE.Camera): void {
+  update(dt: number, camera: THREE.Camera, space: SpaceId, scene: THREE.Scene): void {
     const now = performance.now() / 1000;
-    for (const r of this.remotes.values()) r.update(now, dt, camera);
+    for (const r of this.remotes.values()) r.update(now, dt, camera, space, scene);
   }
 
   /** Por frame: manda o estado local na taxa do protocolo (jogando) ou 1x por segundo (pausado, no menu). */
   sendLocal(dt: number, state: PlayerState, playing: boolean): void {
     if (!this.client.connected) return;
     this.sendTimer -= dt;
-    if (this.sendTimer > 0) return;
+    if (this.sendTimer > 0 && state.space === this.sentSpace) return;
     this.client.sendState(state);
+    this.sentSpace = state.space;
     // Mantém a cadência média mesmo com frames irregulares (não acumula atraso).
     const period = playing ? 1 / SEND_RATE : IDLE_PERIOD;
-    this.sendTimer = Math.max(this.sendTimer + period, period * 0.5);
+    this.sendTimer = Math.min(period, Math.max(this.sendTimer + period, period * 0.5));
   }
 
   // ---------------------------------------------------------------------------
@@ -177,7 +179,7 @@ export class Multiplayer {
     const now = performance.now() / 1000;
     const out: { target: PursuitTarget; wants: PursuitWants }[] = [];
     for (const [id, r] of this.remotes) {
-      if (!r.hasState) continue;
+      if (!r.inCity) continue;
       let target = this.targetsCache.get(id);
       if (!target) {
         target = { id, position: new THREE.Vector3(), velocity: { x: 0, y: 0, z: 0 }, collider: null };
@@ -272,6 +274,7 @@ export class Multiplayer {
   }
 
   private clear(): void {
+    this.sentSpace = null;
     for (const r of this.remotes.values()) r.dispose();
     this.remotes.clear();
     this.wants.clear();

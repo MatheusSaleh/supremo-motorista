@@ -2,10 +2,13 @@
 // Só sintaxe "apagável" de TypeScript e nenhum import: o Node roda este arquivo direto, sem build.
 //
 // Mensagens de controle (entrar, sair, nomes) vão em JSON; o estado de cada jogador, 20 vezes por
-// segundo, vai em binário compacto. O servidor não interpreta o estado: só carimba o id de quem mandou
+// segundo, vai em binário compacto. O servidor valida o estado, carimba o id de quem mandou
 // e repassa para a sala.
 
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
+/** O índice é o código binário do espaço. 0 identifica a cidade, incluindo os saguões contínuos. */
+export const SPACE_IDS = ['', 'anexo-2', 'reparticao-2', 'reparticao-3', 'banco-2', 'jornal-2', 'hotel-2'] as const;
+export type SpaceId = (typeof SPACE_IDS)[number];
 /** Jogadores por sala: um por garagem (src/world/city/layout.ts → GARAGES.count). */
 export const ROOM_SIZE = 8;
 /** Envios de estado por segundo (cada cliente). */
@@ -80,6 +83,7 @@ export const FLAG = {
 
 /** Estado de um jogador: o carro (dirigindo) ou o personagem a pé (posição dos pés; `speed` horizontal anima o avatar). */
 export interface PlayerState {
+  space: SpaceId;
   flags: number;
   /** Índice do carro em FLEET. */
   vehicle: number;
@@ -99,8 +103,9 @@ export interface PlayerState {
 /** Tipos das mensagens binárias (1º byte). */
 const KIND_STATE = 1;
 const KIND_PURSUERS = 2;
-/** Bytes do estado sem cabeçalho: flags, carro, posição (3×f32), rotação (4×i16), velocidade (i16), esterço (i8). */
-const PAYLOAD = 1 + 1 + 12 + 8 + 2 + 1;
+/** Bytes do estado sem cabeçalho: flags, carro, posição (3×f32), rotação (4×i16), velocidade (i16), esterço (i8), espaço (u8). */
+const SPACE_OFFSET = 25;
+const PAYLOAD = SPACE_OFFSET + 1;
 /** Cliente → servidor: tipo + estado. */
 export const CLIENT_STATE_BYTES = 1 + PAYLOAD;
 /** Servidor → cliente: tipo + id (u16) + estado. */
@@ -121,10 +126,12 @@ function writePayload(view: DataView, o: number, s: PlayerState): void {
   view.setInt16(o + 20, Math.round(clampUnit(s.qw) * Q), true);
   view.setInt16(o + 22, Math.round(Math.max(-327, Math.min(327, s.speed)) * 100), true);
   view.setInt8(o + 24, Math.round(clampUnit(s.steer) * 127));
+  view.setUint8(o + SPACE_OFFSET, SPACE_IDS.indexOf(s.space));
 }
 
-function readPayload(view: DataView, o: number): PlayerState {
+function readPayload(view: DataView, o: number, space: SpaceId): PlayerState {
   return {
+    space,
     flags: view.getUint8(o),
     vehicle: view.getUint8(o + 1),
     x: view.getFloat32(o + 2, true),
@@ -150,6 +157,8 @@ export function encodeClientState(s: PlayerState): ArrayBuffer {
 /** Usado pelo servidor: valida o pacote do cliente e devolve a versão com o id, pronta para repassar. */
 export function stampClientState(data: Uint8Array, id: number): Uint8Array | null {
   if (data.byteLength !== CLIENT_STATE_BYTES || data[0] !== KIND_STATE) return null;
+  const space = data[1 + SPACE_OFFSET];
+  if (space >= SPACE_IDS.length || (space !== 0 && !(data[1] & FLAG.ON_FOOT))) return null;
   const out = new Uint8Array(SERVER_STATE_BYTES);
   out[0] = KIND_STATE;
   out[1] = id & 0xff;
@@ -161,9 +170,9 @@ export function stampClientState(data: Uint8Array, id: number): Uint8Array | nul
   return out;
 }
 
-/** Usado pelo servidor: só x/z de um estado já carimbado, para o filtro de área dos espectadores. */
+/** Usado pelo servidor: x/z de uma pose na cidade, para o filtro de área dos espectadores. */
 export function serverStatePosition(data: Uint8Array): { x: number; z: number } | null {
-  if (data.byteLength !== SERVER_STATE_BYTES || data[0] !== KIND_STATE) return null;
+  if (data.byteLength !== SERVER_STATE_BYTES || data[0] !== KIND_STATE || data[3 + SPACE_OFFSET] !== 0) return null;
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   const x = view.getFloat32(3 + 2, true);
   const z = view.getFloat32(3 + 10, true);
@@ -181,7 +190,9 @@ export function decodeServerState(buf: ArrayBuffer): { id: number; state: Player
   if (buf.byteLength !== SERVER_STATE_BYTES) return null;
   const view = new DataView(buf);
   if (view.getUint8(0) !== KIND_STATE) return null;
-  return { id: view.getUint16(1, true), state: readPayload(view, 3) };
+  const space = SPACE_IDS[view.getUint8(3 + SPACE_OFFSET)];
+  if (space === undefined) return null;
+  return { id: view.getUint16(1, true), state: readPayload(view, 3, space) };
 }
 
 /**

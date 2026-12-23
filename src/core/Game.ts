@@ -116,7 +116,7 @@ export class Game {
   private suspicionWarned = false;
   /** Multiplayer (modo livre): outros jogadores dirigindo pela mesma cidade. */
   readonly net: Multiplayer;
-  private readonly netState: PlayerState = { flags: 0, vehicle: 0, x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1, speed: 0, steer: 0 };
+  private readonly netState: PlayerState = { space: '', flags: 0, vehicle: 0, x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1, speed: 0, steer: 0 };
   /** O jogador deste computador como alvo dos perseguidores, e quantos ele atrai agora. */
   private readonly localTarget: PursuitTarget = { id: LOCAL_TARGET, position: new THREE.Vector3(), velocity: { x: 0, y: 0, z: 0 }, collider: null };
   private myWants: PursuitWants = { vermelhos: 0, amarelos: 0, imprensa: 0 };
@@ -595,9 +595,10 @@ export class Game {
     }
 
     if (!this.paused && !this.modal) this.simulate(dt);
-    this.net.update(dt, this.camera);
-    this.net.syncPursuit(dt, this.myWants);
+    const scene = this.interiors.inside ? this.interiors.scene : this.world.scene;
+    this.net.update(dt, this.camera, this.interiors.spaceId, scene);
     this.net.sendLocal(dt, this.localNetState(), !this.paused && !this.modal && this.menuOrbit === null);
+    this.net.syncPursuit(dt, this.myWants);
     this.careerScreens.updateBadge(this.career, this.rides.money);
     if (this.menuOrbit !== null) this.orbitCamera(dt);
     this.updateMusic();
@@ -640,7 +641,7 @@ export class Game {
       },
       others: [...this.pursuers.actors(), ...this.net.actors()],
     });
-    this.renderer.render(this.interiors.inside ? this.interiors.scene : this.world.scene, this.camera);
+    this.renderer.render(scene, this.camera);
 
     this.input.endFrame();
     this.hooks.end?.();
@@ -680,8 +681,9 @@ export class Game {
     // roda a IA (o anfitrião) caça também os outros jogadores; os eventos que me atingem podem vir da rede.
     this.myWants = allocateWants(this.polarization, this.suspicion.wantedPress(), MAX_PURSUERS[this.settings.quality]);
     const lt = this.localTarget;
-    // Dentro de um prédio de missão (I5): os perseguidores esperam na porta da frente ("de plantão").
-    const door = this.plantaoDoor();
+    // No bolso online, a IA conserva só os alvos na cidade. No solo vale o plantão da I5.
+    const pursuitSuspended = this.interiors.inside && this.net.role !== 'offline';
+    const door = pursuitSuspended ? null : this.plantaoDoor();
     if (door) {
       lt.position.set(door.x, door.y, door.z);
       Object.assign(lt.velocity, { x: 0, y: 0, z: 0 });
@@ -694,10 +696,11 @@ export class Game {
     }
     if (door && !lt.waiting && this.pursuers.count > 0) this.showToast(t('toast.plantao'), 3.5, 'info');
     lt.waiting = !!door;
-    const pursuit = [
-      ...this.pursuers.think(dt, [{ target: lt, wants: this.myWants }, ...this.net.remoteTargets()], this.camera),
-      ...this.net.drainPursuitEvents(),
-    ];
+    const targets = this.net.remoteTargets();
+    if (!pursuitSuspended) targets.unshift({ target: lt, wants: this.myWants });
+    const pursuit = this.pursuers.think(dt, targets, this.camera);
+    const remoteEvents = this.net.drainPursuitEvents();
+    if (!pursuitSuspended) pursuit.push(...remoteEvents);
 
     // 2) Física em passo fixo
     this.net.beforePhysics();
@@ -788,6 +791,7 @@ export class Game {
   /** Estado do jogador local para o multiplayer: o carro (dirigindo) ou a posição do Josué (a pé). */
   private localNetState(): PlayerState {
     const s = this.netState;
+    s.space = this.interiors.spaceId;
     const car = this.car;
     s.vehicle = Math.max(0, FLEET.findIndex((d) => d === car.def));
     if (this.mode === 'driving') {
@@ -807,9 +811,7 @@ export class Game {
         (car.turboActive ? FLAG.TURBO : 0) |
         (this.input.isDown('KeyH') ? FLAG.HORN : 0);
     } else {
-      // Dentro de um prédio, os outros veem o personagem parado na porta (interior compartilhado só na fase I6).
-      const inside = this.interiors.anchor !== null;
-      const p = this.interiors.anchor ?? this.localPlayer.position;
+      const p = this.localPlayer.position;
       const q = this.localPlayer.avatar.root.quaternion;
       s.x = p.x;
       s.y = p.y;
@@ -820,9 +822,9 @@ export class Game {
       s.qw = q.w;
       // A velocidade e o "no ar" animam o avatar de quem recebe (parado/andando/correndo/pulando).
       const walk = this.localPlayer.state;
-      s.speed = inside ? 0 : walk.speed;
+      s.speed = walk.speed;
       s.steer = 0;
-      s.flags = FLAG.ON_FOOT | (!inside && (walk.moveState === 'jump' || walk.moveState === 'fall') ? FLAG.AIRBORNE : 0);
+      s.flags = FLAG.ON_FOOT | (walk.moveState === 'jump' || walk.moveState === 'fall' ? FLAG.AIRBORNE : 0);
     }
     return s;
   }
