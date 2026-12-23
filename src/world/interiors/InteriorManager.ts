@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { StringKey } from '../../core/i18n';
+import type { SpaceId } from '../../net/protocol';
 import type { LevelDoor, LevelLift } from '../Level';
 import { createInteriorMaterials, type InteriorMaterials, type NpcSpot, type PortalTarget, type SeatSpot, type SpaceBuild } from './kit';
 import { SPACES } from './spaces';
@@ -17,7 +18,7 @@ const POCKET = { x: 7000, y: 0, z: 7000, spacing: 120 };
 const FADE_TIME = 0.35;
 
 interface BuiltSpace {
-  id: string;
+  id: SpaceId;
   build: SpaceBuild;
   origin: THREE.Vector3;
   colliders: RAPIER.Collider[];
@@ -120,8 +121,8 @@ export class InteriorManager {
     return this.current !== null;
   }
 
-  /** Id do espaço atual ('' = cidade). Vai para o multiplayer na fase I6. */
-  get spaceId(): string {
+  /** Id do espaço atual ('' = cidade), também usado no multiplayer. */
+  get spaceId(): SpaceId {
     return this.current?.id ?? '';
   }
 
@@ -279,7 +280,7 @@ export class InteriorManager {
   private space(id: string): BuiltSpace {
     let s = this.built.get(id);
     if (s) return s;
-    const def = SPACES[id];
+    const def = SPACES.get(id);
     if (!def) throw new Error(`[interiores] espaço desconhecido: ${id}`);
     const origin = new THREE.Vector3(POCKET.x + def.slot * POCKET.spacing, POCKET.y, POCKET.z);
     const build = def.build(this.mats);
@@ -292,7 +293,7 @@ export class InteriorManager {
       o.matrixAutoUpdate = false;
       o.matrixWorldAutoUpdate = false;
     });
-    s = { id, build, origin, colliders: [] };
+    s = { id: def.id, build, origin, colliders: [] };
     this.built.set(id, s);
     return s;
   }

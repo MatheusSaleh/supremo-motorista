@@ -13,8 +13,10 @@ navegador ── https ──> matheussaleh.com.br/jogo   (Vercel: o jogo, está
 - **A cidade não precisa ser sincronizada:** é gerada com semente fixa (`src/core/random.ts`), igual em
   todos os clientes. Clima, hora e feriados vêm das mesmas APIs reais.
 - **Cada cliente manda no próprio carro** (*client-authoritative*) e envia o estado 20× por segundo:
-  posição, rotação, velocidade, esterço e flags (freio, ré, turbo, buzina, a pé, no ar). São 26 bytes em binário.
-- **O servidor não simula nada:** carimba o id de quem mandou e repassa para a sala (até 8 jogadores).
+  posição, rotação, velocidade, esterço, flags (freio, ré, turbo, buzina, a pé, no ar) e espaço.
+  Na versão 6 do protocolo, são 27 bytes até o servidor e 29 no repasse com o id.
+- **O servidor valida e repassa:** confere o formato, a posição e o código de espaço, exige o bit
+  `ON_FOOT` nos andares de bolso e carimba o id de quem mandou antes do repasse à sala (até 8 jogadores).
 - **Os carros remotos** (`src/net/RemotePlayer.ts`) são desenhados 100 ms no passado e interpolados
   entre os estados recebidos, o que deixa o movimento liso mesmo com a internet oscilando. Se os pacotes
   atrasam, o carro é projetado para frente por até 250 ms. Saltos grandes (tecla R, troca de carro)
@@ -34,6 +36,17 @@ navegador ── https ──> matheussaleh.com.br/jogo   (Vercel: o jogo, está
   de `FLAG`, com os mesmos limiares do jogador local (`moveStateFromSpeed` em `src/player/PlayerState.ts`).
 - **Servidor fora do ar:** o jogo segue no modo solo e tenta reconectar sozinho (2 s, 4 s, 8 s… até 30 s).
 
+## Interiores compartilhados
+
+- O campo `space` identifica a cidade (código 0, incluindo os saguões contínuos) ou um andar de bolso.
+  Jogadores da mesma sala e no mesmo andar veem os avatares animados e os apelidos uns dos outros na
+  cena desse interior. Jogadores em outro espaço ficam ocultos.
+- A pose usa a posição real do personagem. Na entrada, na saída e na troca de andar, o cliente envia
+  a pose imediatamente e o `SnapshotBuffer` limpa o histórico ao receber o novo espaço. O avatar muda
+  de posição sem deslizar pelo trajeto. O marcador local do minimapa continua na entrada.
+- Cada cliente monta os NPCs do andar e acompanha o próprio atendimento, com sua senha e seu
+  documento. O progresso do despacho, os diálogos e as recompensas são individuais.
+
 ## Perseguidores compartilhados
 
 Todos veem os mesmos carros das facções e da imprensa. Polarização e suspeição continuam de cada um:
@@ -50,6 +63,9 @@ Todos veem os mesmos carros das facções e da imprensa. Polarização e suspei�
   ram) e a todos os tomates em voo (`tomato`, só visual). Buzinas e flashes viajam como bits que trocam de
   valor nas poses.
 - **Imunidade da garagem e novo dia:** o jogador manda `clear` e o anfitrião tira os perseguidores dele.
+- **Andares de bolso:** a perseguição compartilhada pausa para quem entra. Os carros daquele alvo
+  saem de cena, liberam vagas no pool e podem voltar quando o jogador sair, conforme o calor e a
+  suspeição. O anfitrião continua simulando a perseguição dos demais de dentro do andar.
 - **Troca de anfitrião:** se ele sair, o servidor avisa a sala (`host`) e o próximo assume. As
   perseguições em andamento recomeçam do zero (quem ainda estiver "quente" volta a ser perseguido).
 - **Offline:** o próprio jogo é o anfitrião de um alvo só; nada muda em relação ao solo.
@@ -85,7 +101,7 @@ sem id de jogador, sala, garagem ou anfitrião.
   perseguidores se repetem entre salas; quem assiste trata cada pacote como o conjunto atual da área.
 - **Filtro de área:** o servidor lê o x/z de cada pose e só repassa ao espectador o que estiver a até
   800 m do escritório (`WATCH_SITE`/`WATCH_RADIUS_M` em `src/net/protocol.ts`, o mesmo ponto de `OFFICE`
-  em `src/world/office/geometry.ts`).
+  em `src/world/office/geometry.ts`). Poses dos jogadores só vão para a vitrine quando estão na cidade.
 - **Limite próprio:** `MAX_WATCHERS` (padrão 300), separado do `MAX_CLIENTS` dos jogadores, para os
   visitantes do portfólio nunca ocuparem a vaga de quem quer jogar — e vice-versa.
 - **Não manda nada:** qualquer mensagem do espectador além do pong do WebSocket é descartada; pose
@@ -133,6 +149,12 @@ npm run dev                         # jogo em http://localhost:5173 (usa ws://lo
 ```
 
 Abra o jogo em duas abas (ou dois navegadores), ligue **Pausa → Online** em cada uma e entre num carro.
+
+Para conferir os interiores, leve os dois jogadores até o elevador da Repartição. Suba com um de cada
+vez e confira os avatares no mesmo andar. Troque de andar e desça com um deles para conferir a
+visibilidade e a troca instantânea de posição. Com o anfitrião no andar de bolso, provoque uma
+perseguição com o outro jogador na cidade. Tire uma senha em cada cliente para conferir o atendimento
+independente.
 
 Para testar internet ruim, simule atraso e perda no repasse:
 

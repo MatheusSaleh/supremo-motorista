@@ -5,9 +5,10 @@
 // pouco no passado (interpDelay) e recebe a interpolação entre os dois estados em volta dele; se os
 // pacotes atrasarem, a pose é projetada para frente por pouco tempo.
 import * as THREE from 'three';
-import { SEND_RATE } from './protocol';
+import { SEND_RATE, type SpaceId } from './protocol';
 
 export interface Pose {
+  space?: SpaceId;
   x: number;
   y: number;
   z: number;
@@ -61,6 +62,7 @@ export class SnapshotBuffer<T extends Pose> {
 
   push(state: T, now: number): void {
     // Chegada perto do horário esperado: usa o esperado (movimento uniforme); longe: ressincroniza.
+    if (this.latest && this.latest.space !== state.space) this.clear();
     const last = this.buffer[this.buffer.length - 1];
     const expected = last ? last.t + 1 / SEND_RATE : now;
     const t = last && Math.abs(now - expected) < 0.06 ? expected : now;

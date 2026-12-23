@@ -8,7 +8,7 @@
 // Fase 2: limites separados — jogadores cheios não bloqueiam espectadores, e vice-versa.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { PROTOCOL_VERSION, WATCH_SITE, decodePursuers, decodeServerState, encodeClientState, encodePursuers } from '../src/net/protocol.ts';
+import { FLAG, PROTOCOL_VERSION, WATCH_SITE, decodePursuers, decodeServerState, encodeClientState, encodePursuers } from '../src/net/protocol.ts';
 
 const WebSocket = createRequire(new URL('../server/package.json', import.meta.url))('ws');
 const ORIGIN = 'http://localhost:5173';
@@ -97,7 +97,7 @@ class Client {
   }
 }
 
-const pose = (x, z) => ({ flags: 0, vehicle: 0, x, y: 0, z, qx: 0, qy: 0, qz: 0, qw: 1, speed: 5, steer: 0 });
+const pose = (x, z) => ({ space: '', flags: 0, vehicle: 0, x, y: 0, z, qx: 0, qy: 0, qz: 0, qw: 1, speed: 5, steer: 0 });
 
 async function joinPlayer(port, name) {
   const c = new Client(port);
@@ -167,6 +167,24 @@ async function phase1() {
     );
     const leaked = watchers.flatMap((w) => w.json).some((m) => JSON.stringify(m).includes('Perto') || JSON.stringify(m).includes('Longe') || m.type === 'join' || m.type === 'rename');
     check('nenhum apelido (join/rename) chega aos espectadores', !leaked);
+
+    const guest = host === near ? far : near;
+    const pocket = { ...pose(WATCH_SITE.x, WATCH_SITE.z), space: 'reparticao-3', flags: FLAG.ON_FOOT };
+    guest.ws.send(encodeClientState(pocket));
+    guest.ws.send(encodeClientState({ ...pocket, space: 'desconhecido' }));
+    guest.ws.send(encodeClientState({ ...pocket, flags: 0 }));
+    await sleep(250);
+    const relayed = host.states.filter((s) => s.state.x === pocket.x && s.state.z === pocket.z);
+    check('a sala recebe a pose no andar e rejeita espaço desconhecido ou carro no bolso', relayed.length === 1 && relayed[0].state.space === pocket.space);
+    check('o espectador não recebe poses dos bolsos', watchers.every((w) => w.states.every((s) => s.state.space === '')));
+    const event = { type: 'pev', to: guest.welcome.id, kind: 'photo', side: 'imprensa' };
+    host.send(event);
+    await sleep(250);
+    check('o jogador no bolso não recebe eventos de perseguição', guest.json.every((m) => m.type !== 'pev'));
+    guest.ws.send(encodeClientState(pose(WATCH_SITE.x, WATCH_SITE.z)));
+    await sleep(250);
+    host.send(event);
+    check('o jogador recebe eventos novamente ao voltar para a cidade', !!(await guest.waitJson((m) => m.type === 'pev')));
 
     // Versão errada no watch cai com erro de versão.
     const old = new Client(port);

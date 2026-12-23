@@ -295,8 +295,8 @@ export class Pursuers {
 
   /**
    * Por frame, antes da física: decide quem entra/sai e define os controles de cada carro (anfitrião), ou
-   * só desenha o que chegou (réplica). `targets[0]` é o jogador deste computador. Retorna o que aconteceu
-   * com ele (para avisos, falas e polarização); o que acontece com os outros fica em remoteEvents.
+   * só desenha o que chegou (réplica). Quando ativo, o jogador local é o primeiro alvo. Retorna o que
+   * aconteceu com ele (para avisos, falas e polarização); o que acontece com os outros fica em remoteEvents.
    */
   think(dt: number, targets: readonly { target: PursuitTarget; wants: PursuitWants }[], camera: THREE.Camera): PursuitEvent[] {
     this.events.length = 0;
