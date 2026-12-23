@@ -120,7 +120,12 @@ export function measure(template: THREE.Object3D): VehicleGeometry {
  * @param groundOffset altura (no espaço do chassi) onde fica o chão com a suspensão em repouso:
  *   o modelo (chão em y = 0) é deslocado para lá.
  */
-export function createCarModelFromAsset(asset: CarAsset, paintColor: number | null, modelInterior = false): CarModel {
+export function createCarModelFromAsset(
+  asset: CarAsset,
+  paintColor: number | null,
+  modelInterior = false,
+  { distanceLod = true } = {},
+): CarModel {
   const groundOffset = asset.geometry.groundOffset;
   const root = new THREE.Group();
   root.name = 'carro-oficial';
@@ -262,11 +267,11 @@ export function createCarModelFromAsset(asset: CarAsset, paintColor: number | nu
   const carPos = new THREE.Vector3();
   // Vigia: a maior malha da lataria (a pintura), que está no quadro sempre que o carro está.
   const watcher = bodyMeshes.reduce<THREE.Mesh | null>((best, m) => (!best || m.geometry.attributes.position.count > best.geometry.attributes.position.count ? m : best), null);
-  interior.root.visible = false;
+  interior.root.visible = !distanceLod;
   // De longe, tudo menos a vigia (a pintura) some; a vigia continua sendo desenhada e reacende o resto.
   const farHidden = [...bodyMeshes.filter((m) => m !== watcher), ...wheelMeshes];
   let detailShown = true;
-  if (watcher) {
+  if (watcher && distanceLod) {
     watcher.onBeforeRender = (_r, _s, camera) => {
       camera.getWorldPosition(camPos);
       body.getWorldPosition(carPos);
