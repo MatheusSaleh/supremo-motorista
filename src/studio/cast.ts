@@ -3,7 +3,7 @@ import type { Look } from '../player/outfit';
 export const ACTIONS = ['idle', 'walk', 'run', 'wave', 'sit', 'jump'] as const;
 export type Action = (typeof ACTIONS)[number];
 
-export const LOCATIONS = ['arena'] as const;
+export const LOCATIONS = ['arena', 'banco', 'reparticao', 'jornal', 'tesourinha'] as const;
 export type LocationId = (typeof LOCATIONS)[number];
 
 export const VEHICLES = ['fusao', 'lexo', 'equinocio', 'corolinha', 'sw4'] as const;
@@ -24,6 +24,8 @@ export const CAST: readonly CastMember[] = [
   { id: 'anselmo', mesh: 'models/characters/passageiro-eric.glb', look: { suit: [1.9, 1.45, 1.05], skin: [0.72, 0.62, 0.56] } },
   { id: 'dulce', mesh: 'models/characters/executivo.glb', look: { suit: [1.3, 1.6, 1.3], skin: [0.85, 0.76, 0.68] } },
   { id: 'euclides', mesh: 'models/characters/passageiro-eric.glb', look: { suit: [2.1, 2.1, 2.2], skin: [1.2, 1.12, 1.06] } },
+  { id: 'atendimento.protocolista', mesh: 'models/characters/passageiro-eric.glb', look: { suit: [1.15, 1.2, 1.35], skin: [1.05, 0.96, 0.9] } },
+  { id: 'atendimento.secretaria', mesh: 'models/characters/executivo.glb', look: { suit: [1.45, 1.15, 1.05], skin: [0.92, 0.82, 0.74] } },
 ];
 
 export const CAST_IDS = CAST.map((member) => member.id);

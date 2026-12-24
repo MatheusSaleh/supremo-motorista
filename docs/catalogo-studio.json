@@ -1,6 +1,6 @@
 {
   "$schema": "catalogo-studio/v1",
-  "versao": "1.0",
+  "versao": "1.1",
   "data": "2026-12-23",
   "issue": "https://github.com/MatheusSaleh/supremo-motorista/issues/125",
   "biblia": "docs/BIBLIA-VISUAL.md",
@@ -21,8 +21,8 @@
     { "id": "figurantes", "nome": "Figurantes (fila, espera, pedestres, tráfego)", "arquetipo": "figurante", "faccao": null, "malha": null, "look": { "descricao": "bonecos de instancing; nunca terno creme nem fala em close" }, "voz": null, "fonteCodigo": ["src/world/interiors/npcs.ts", "src/world/city/vida.ts"] }
   ],
   "vozes": [
-    { "id": "josue", "estado": "desenho (S17 implementa)", "descricao": "masculino adulto, médio-grave, caloroso; frase curta, pausa antes da punchline" },
-    { "id": "caixeta", "estado": "desenho (S17 implementa)", "descricao": "masculino adulto, médio, aveludado; vocabulário de mercado, nunca grita" },
+    { "id": "josue", "estado": "desenho (S17 implementa); ensaio temporário no teste-juros-caixeta", "descricao": "masculino adulto, médio-grave, caloroso; frase curta, pausa antes da punchline" },
+    { "id": "caixeta", "estado": "desenho (S17 implementa); ensaio temporário no teste-juros-caixeta", "descricao": "masculino adulto, médio, aveludado; vocabulário de mercado, nunca grita" },
     { "id": "tiburcio", "estado": "desenho (S17 implementa)", "descricao": "masculino maduro, projetado, de tribuna; períodos longos e enumerações" },
     { "id": "clotilde", "estado": "desenho (S17 implementa)", "descricao": "feminino adulto, claro e didático; ritmo de palestra" },
     { "id": "anselmo", "estado": "desenho (S17 implementa)", "descricao": "adulto jovem; mesmo intérprete para medroso e empolgado, um humor por episódio" },
@@ -85,7 +85,7 @@
       { "arquivo": "public/audio/music/mad_bossa.ogg", "licenca": "CC0 1.0", "uso": "rádio do carro" }
     ],
     "sonsLicenca": "CC0 1.0 (public/audio/car, ambient, player, ui) + síntese do projeto (public/audio/interiors); inventário completo em CREDITS.md",
-    "pastas": ["public/audio/car", "public/audio/ambient", "public/audio/player", "public/audio/ui", "public/audio/interiors", "public/audio/music"]
+    "pastas": ["public/audio/car", "public/audio/ambient", "public/audio/player", "public/audio/ui", "public/audio/interiors", "public/audio/music", "public/audio/studio"]
   },
   "formatos": {
     "vertical": { "resolucao": [1080, 1920], "zonaSeguraPctTopoDireitaBaseEsquerda": [12, 16, 20, 8] },

@@ -22,6 +22,10 @@ pular criadas para o jogo; texturas reduzidas. Os passageiros sorteiam a cor do 
 Mixamo; animações do Xbot redirecionadas para o esqueleto dele (com ajuste da pose A para a pose T); poses de
 sentar, acenar e pular criadas para o jogo; texturas reduzidas.
 
+## Biblioteca do Studio (`public/audio/studio/biblioteca/`)
+
+Efeitos e ambientes CC0 copiados da biblioteca da oficina-3d para os vídeos do canal. A lista de autores e a licença de cada arquivo estão em `LICENCAS-CC0.txt`, ao lado do catálogo. As cinco trilhas próprias daquele kit não foram copiadas: a licença delas impede repassar os arquivos soltos.
+
 ## Sons (`public/audio/`)
 
 Todos em domínio público (**CC0 1.0**, https://creativecommons.org/publicdomain/zero/1.0/).
@@ -102,8 +106,27 @@ de personagens/vozes e o texto de crédito pronto para a descrição dos episód
 - **Sons e músicas CC0 e sons sintetizados do projeto:** livres para vídeo, sem obrigação nova.
 - **Conteúdo próprio (falas, personagens, identidade):** segue a [LICENSE-CONTEUDO.md](LICENSE-CONTEUDO.md) —
   CC BY-NC-SA 4.0 para terceiros; uso comercial (incl. o canal oficial) reservado ao autor.
-- **Vozes:** ainda não há arquivo de voz. Nenhuma voz (gravação ou síntese) entra em episódio sem origem,
-  intérprete/ferramenta e licença registrados por episódio (bíblia visual §4). Nada de voz clonada ou
-  imitação de pessoa real.
+- **Vozes:** nenhuma voz (gravação ou síntese) entra em episódio sem origem, intérprete/ferramenta e
+  licença registrados por episódio (bíblia visual §4). Nada de voz clonada ou imitação de pessoa real.
+
+### Vozes temporárias do Studio
+
+Síntese local de ensaio. Não é a voz oficial dos personagens e não clona pessoa real.
+Os papéis masculinos usam Microsoft Daniel, com ritmo e tom diferentes, porque este computador só
+tem uma voz masculina em português. Dulce, a protocolista e a secretária usam Microsoft Maria.
+A voz oficial continua em desenho até a S17. Os arquivos ficam em
+`public/audio/studio/<episódio>/`, gerados por `scripts/gerar-vozes-ensaio.ps1` em 2026-12-23.
+Uso interno do Studio. Se um episódio for publicado, declarar a síntese conforme o manual
+editorial §9.4.
+
+| Arquivo | Personagem | Ferramenta | Licença / origem |
+| --- | --- | --- | --- |
+| `public/audio/studio/teste-juros-caixeta/01-josue.wav` | Josué (ensaio) | Windows Speech, Microsoft Daniel (pt-BR), ritmo 0.96, tom 0.84 | Voz do sistema Windows; arquivo gerado localmente em 2026-12-23 por `scripts/gerar-vozes-ensaio.ps1`. Uso interno do Studio. Se o episódio for publicado, declarar a síntese conforme o manual editorial §9.4. |
+| `public/audio/studio/teste-juros-caixeta/02-caixeta.wav` | Caixeta (ensaio) | Windows Speech, Microsoft Daniel (pt-BR), ritmo 0.88, tom 1.04 | idem |
+| `public/audio/studio/teste-juros-caixeta/03-josue.wav` | Josué (ensaio) | Windows Speech, Microsoft Daniel (pt-BR), ritmo 0.96, tom 0.84 | idem |
+| `public/audio/studio/teste-juros-caixeta/04-caixeta.wav` | Caixeta (ensaio) | Windows Speech, Microsoft Daniel (pt-BR), ritmo 0.88, tom 1.04 | idem |
+| `public/audio/studio/teste-juros-caixeta/05-josue.wav` | Josué (ensaio) | Windows Speech, Microsoft Daniel (pt-BR), ritmo 0.94, tom 0.84 | idem |
+| `public/audio/studio/teste-juros-caixeta/06-caixeta.wav` | Caixeta (ensaio) | Windows Speech, Microsoft Daniel (pt-BR), ritmo 0.86, tom 1.04 | idem |
+| `public/audio/studio/juros-gorjeta/`, `caixeta-inflacao/`, `ministro-atrasado/`, `carimbo-do-carimbo/`, `sistema-caiu/`, `gazeta-obra/` | elencos dos pilotos | Microsoft Daniel e Microsoft Maria, mesmos ritmos e tons do ensaio | idem |
 - Música, voz, fonte ou modelo **novo** só entra em vídeo depois de registrado aqui, com autor, origem,
   licença e alterações — nunca direto pela edição.

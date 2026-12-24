@@ -5,7 +5,7 @@ import { config } from '../config';
 import { loadCharacterAsset, type CharacterAsset } from '../player/CharacterAsset';
 import { makeDresser } from '../player/outfit';
 import { castMember, type Action } from './cast';
-import type { EpisodeActor, Point } from './episode';
+import type { ActorMark, EpisodeActor, Point } from './episode';
 
 export interface StudioCharacters {
   executivo: CharacterAsset;
@@ -44,7 +44,6 @@ export class StudioActor {
   readonly root = new THREE.Group();
   private readonly mixer: THREE.AnimationMixer;
   private readonly actions = new Map<Action, THREE.AnimationAction>();
-  private current: Action | null = null;
 
   constructor(asset: CharacterAsset, look?: { suit: [number, number, number]; skin: [number, number, number]; fabric?: number }) {
     const body = cloneSkinned(asset.template);
@@ -62,7 +61,7 @@ export class StudioActor {
     }
   }
 
-  evaluate(actor: EpisodeActor, time: number): void {
+  evaluate(actor: EpisodeActor, time: number, speaking = false): void {
     const marks = actor.marks;
     let index = 0;
     for (let i = 0; i < marks.length; i++) if (marks[i].t <= time) index = i;
@@ -82,15 +81,54 @@ export class StudioActor {
 
     const action = this.actions.get(mark.action) ?? this.actions.get('idle');
     if (!action) return;
-    if (this.current !== mark.action) {
-      this.actions.forEach((item) => item.stop());
-      action.reset().play();
-      this.current = mark.action;
-    }
-    const local = Math.max(0, time - mark.t);
-    const clip = action.getClip();
-    action.time = action.loop === THREE.LoopRepeat ? local % Math.max(clip.duration, 0.001) : Math.min(local, clip.duration);
+    const previousMark = index > 0 ? marks[index - 1] : undefined;
+    const previous = previousMark ? this.actions.get(previousMark.action) : undefined;
+    const fade = config.character.fadeTime;
+    const since = Math.max(0, time - mark.t);
+    const blend = Boolean(previous && previous !== action && since < fade);
+    const weight = blend ? THREE.MathUtils.smoothstep(since / fade, 0, 1) : 1;
+
+    this.actions.forEach((item) => {
+      if (item !== action && item !== previous) item.stop();
+    });
+    this.pose(action, mark, next?.t ?? time, time, weight);
+    if (blend && previous && previousMark) this.pose(previous, previousMark, mark.t, time, 1 - weight);
     this.mixer.update(0);
+    if (speaking) this.talk(time);
+  }
+
+  /** Os modelos do jogo só têm seis clips. Enquanto a fala toca, a cabeça acompanha o ritmo. */
+  private talk(time: number): void {
+    const head = this.root.getObjectByName(config.character.headBone);
+    if (!head) return;
+    head.rotation.x += Math.sin(time * 9.5) * 0.045;
+    head.rotation.y += Math.sin(time * 6.2) * 0.03;
+  }
+
+  private pose(
+    action: THREE.AnimationAction,
+    mark: ActorMark,
+    until: number,
+    time: number,
+    weight: number,
+  ): void {
+    const clip = action.getClip();
+    const duration = Math.max(clip.duration, 0.001);
+    const local = Math.max(0, time - mark.t);
+    let clipTime = action.loop === THREE.LoopRepeat ? local % duration : Math.min(local, duration);
+    if ((mark.action === 'walk' || mark.action === 'run') && mark.at && mark.to) {
+      const distance = Math.hypot(mark.to[0] - mark.at[0], mark.to[2] - mark.at[2]);
+      const speed = distance / Math.max(0.001, until - mark.t);
+      const natural = mark.action === 'run' ? config.character.runClipSpeed : config.character.walkClipSpeed;
+      const scale = THREE.MathUtils.clamp(speed / natural, 0.5, 1.8);
+      clipTime = (local * scale) % duration;
+    }
+    if (mark.action === 'jump') clipTime = Math.min(duration, local + config.character.jumpClipOffset);
+    action.enabled = true;
+    action.paused = false;
+    action.setEffectiveWeight(weight);
+    action.play();
+    action.time = clipTime;
   }
 
   dispose(): void {

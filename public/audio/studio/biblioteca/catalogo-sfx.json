@@ -1,0 +1,2682 @@
+{
+  "_como": [
+    "CATÁLOGO DE SONS — é aqui que o assistente procura um som ANTES de gerar um novo:  python audio/buscar_sfx.py \"panela caindo\"",
+    "arquivo = caminho dentro de biblioteca-audio/ · nome = o que vai no sons.txt · descricao e tags = em português (as tags são sinônimos pra busca)",
+    "origem: \"cc0-base\" = efeito ou ambiente pronto do kit (Domínio Público) · \"trilha-do-kit\" = música própria do kit (as 5 de musicas/) · \"elevenlabs-gerado\" = gerado na conta de quem usa (não pode ser repassado). Registro de tudo em LICENCAS-CC0.txt",
+    "coringa = um dos 25 sons essenciais do kit · apelidos = outros nomes que também funcionam no sons.txt",
+    "Som novo gerado pelo audio/gerar_biblioteca.py entra aqui sozinho. Arquivo colocado à mão: python audio/buscar_sfx.py --atualizar"
+  ],
+  "sons": [
+    {
+      "arquivo": "ambiente/dia-passaros-vento.mp3",
+      "nome": "dia-passaros-vento",
+      "descricao": "manhã ao ar livre com pássaros cantando (fundo de dia)",
+      "duracao_s": 75,
+      "tags": [
+        "ambiente",
+        "dia",
+        "manhã",
+        "pássaros",
+        "passarinho",
+        "parque",
+        "rua",
+        "quintal",
+        "fundo"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "ambiente/noite-grilos.mp3",
+      "nome": "noite-grilos",
+      "descricao": "grilos à noite (fundo de noite)",
+      "duracao_s": 75,
+      "tags": [
+        "ambiente",
+        "noite",
+        "grilos",
+        "madrugada",
+        "escuro",
+        "fundo"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "ambiente/chuva-leve.mp3",
+      "nome": "chuva-leve",
+      "descricao": "chuva leve e constante ao ar livre, laço de 60 s (emenda sem estalo)",
+      "duracao_s": 60,
+      "tags": [
+        "ambiente",
+        "chuva",
+        "leve",
+        "chuvisco",
+        "garoa",
+        "chovendo",
+        "fundo"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "ambiente/chuva-forte.mp3",
+      "nome": "chuva-forte",
+      "descricao": "chuva forte e constante, laço de 48 s (emenda sem estalo)",
+      "duracao_s": 48,
+      "tags": [
+        "ambiente",
+        "chuva",
+        "forte",
+        "temporal",
+        "tempestade",
+        "aguaceiro",
+        "chovendo",
+        "fundo"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "ambiente/chuva-telhado.mp3",
+      "nome": "chuva-telhado",
+      "descricao": "chuva batendo em telhado de zinco, com goteira, laço de 52 s (emenda sem estalo)",
+      "duracao_s": 52,
+      "tags": [
+        "ambiente",
+        "chuva",
+        "telhado",
+        "zinco",
+        "telha",
+        "goteira",
+        "dentro-de-casa",
+        "fundo"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/portao-metal-tranco.mp3",
+      "nome": "portao-metal-tranco",
+      "descricao": "portão de metal fechando com tranco",
+      "duracao_s": 2.07,
+      "tags": [
+        "portão",
+        "metal",
+        "ferro",
+        "fechar",
+        "tranco",
+        "bater",
+        "garagem",
+        "grade"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/portao-correndo.mp3",
+      "nome": "portao-correndo",
+      "descricao": "portão eletrônico de correr andando no trilho",
+      "duracao_s": 5,
+      "tags": [
+        "portão",
+        "eletrônico",
+        "correr",
+        "trilho",
+        "abrir",
+        "fechar",
+        "garagem",
+        "motor",
+        "deslizante"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/motor-eletrico.mp3",
+      "nome": "motor-eletrico",
+      "descricao": "motor elétrico pequeno girando",
+      "duracao_s": 2.2,
+      "tags": [
+        "motor",
+        "elétrico",
+        "ligar",
+        "girar",
+        "máquina",
+        "zumbido",
+        "aparelho",
+        "ferramenta"
+      ],
+      "origem": "cc0-base",
+      "coringa": "motor-ligando",
+      "apelidos": [
+        "motor-ligando"
+      ]
+    },
+    {
+      "arquivo": "sfx/estalo-trava.mp3",
+      "nome": "estalo-trava",
+      "descricao": "estalo de fechadura ou trava abrindo",
+      "duracao_s": 1.2,
+      "tags": [
+        "trava",
+        "fechadura",
+        "clique",
+        "estalo",
+        "tranca",
+        "abrir",
+        "destravar",
+        "chave",
+        "cadeado"
+      ],
+      "origem": "cc0-base",
+      "coringa": "clique-trava",
+      "apelidos": [
+        "clique-trava"
+      ]
+    },
+    {
+      "arquivo": "sfx/solda-faisca.mp3",
+      "nome": "solda-faisca",
+      "descricao": "solda elétrica contínua, chiado firme sem falhar (cordão corrido)",
+      "duracao_s": 2.5,
+      "tags": [
+        "solda",
+        "soldar",
+        "faísca",
+        "fagulha",
+        "elétrica",
+        "centelha",
+        "cordão",
+        "contínua",
+        "fogo"
+      ],
+      "origem": "cc0-base",
+      "coringa": "fogo-faisca",
+      "apelidos": [
+        "fogo-faisca"
+      ]
+    },
+    {
+      "arquivo": "sfx/solda-ponto.mp3",
+      "nome": "solda-ponto",
+      "descricao": "um ponto de solda: chiado curto (um som por ponto soldado)",
+      "duracao_s": 0.34,
+      "tags": [
+        "solda",
+        "soldar",
+        "ponto",
+        "pingo",
+        "ponteado",
+        "faísca",
+        "elétrica",
+        "curto"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/martelo-ferro.mp3",
+      "nome": "martelo-ferro",
+      "descricao": "batida seca em chapa de metal",
+      "duracao_s": 0.3,
+      "tags": [
+        "metal",
+        "chapa",
+        "ferro",
+        "batida",
+        "impacto",
+        "martelo",
+        "pancada",
+        "lata",
+        "aço"
+      ],
+      "origem": "cc0-base",
+      "coringa": "metal-impacto",
+      "apelidos": [
+        "metal-impacto"
+      ]
+    },
+    {
+      "arquivo": "sfx/parafusadeira.mp3",
+      "nome": "parafusadeira",
+      "descricao": "parafusadeira elétrica",
+      "duracao_s": 1.26,
+      "tags": [
+        "parafusadeira",
+        "parafuso",
+        "apertar",
+        "furadeira",
+        "elétrica",
+        "ferramenta"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/cadeado-quebrando.mp3",
+      "nome": "cadeado-quebrando",
+      "descricao": "cadeado e corrente sendo forçados",
+      "duracao_s": 2,
+      "tags": [
+        "cadeado",
+        "corrente",
+        "quebrar",
+        "forçar",
+        "arrombar",
+        "ladrão",
+        "metal"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/telha-batendo.mp3",
+      "nome": "telha-batendo",
+      "descricao": "telha ou cerâmica quebrando",
+      "duracao_s": 0.4,
+      "tags": [
+        "telha",
+        "cerâmica",
+        "quebrar",
+        "cair",
+        "caco",
+        "piso",
+        "azulejo"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/batida-lata-carro.mp3",
+      "nome": "batida-lata-carro",
+      "descricao": "batida de lataria de carro",
+      "duracao_s": 0.96,
+      "tags": [
+        "batida",
+        "carro",
+        "lataria",
+        "lata",
+        "colisão",
+        "acidente",
+        "amassar"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/bong-comico.mp3",
+      "nome": "bong-comico",
+      "descricao": "pancada cômica na cabeça (bonk)",
+      "duracao_s": 0.4,
+      "tags": [
+        "bonk",
+        "pancada",
+        "cabeça",
+        "cômico",
+        "engraçado",
+        "desenho",
+        "cartoon"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/passos-correndo.mp3",
+      "nome": "passos-correndo",
+      "descricao": "passos correndo",
+      "duracao_s": 3,
+      "tags": [
+        "passos",
+        "correr",
+        "correndo",
+        "fugir",
+        "pressa",
+        "piso",
+        "madeira"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/chave-carro-falhando.mp3",
+      "nome": "chave-carro-falhando",
+      "descricao": "carro tentando pegar e falhando",
+      "duracao_s": 2.39,
+      "tags": [
+        "carro",
+        "motor",
+        "partida",
+        "falhar",
+        "pegar",
+        "chave",
+        "ignição"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/moto-rolando.mp3",
+      "nome": "moto-rolando",
+      "descricao": "roda girando solta, com a catraca estalando",
+      "duracao_s": 2.03,
+      "tags": [
+        "roda",
+        "bicicleta",
+        "moto",
+        "girar",
+        "catraca",
+        "empurrar",
+        "rolar"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/pop-peca.mp3",
+      "nome": "pop-peca",
+      "descricao": "pop curtinho de peça encaixando",
+      "duracao_s": 0.09,
+      "tags": [
+        "pop",
+        "estouro",
+        "aparecer",
+        "surgir",
+        "peça",
+        "encaixe",
+        "clique"
+      ],
+      "origem": "cc0-base",
+      "coringa": "pop-peca"
+    },
+    {
+      "arquivo": "sfx/whoosh-camera.mp3",
+      "nome": "whoosh-camera",
+      "descricao": "sopro rápido de passagem (troca de câmera)",
+      "duracao_s": 0.57,
+      "tags": [
+        "whoosh",
+        "vush",
+        "sopro",
+        "transição",
+        "câmera",
+        "corte",
+        "passagem",
+        "rápido"
+      ],
+      "origem": "cc0-base",
+      "coringa": "whoosh-camera"
+    },
+    {
+      "arquivo": "sfx/erro-x.mp3",
+      "nome": "erro-x",
+      "descricao": "sinal de erro",
+      "duracao_s": 0.57,
+      "tags": [
+        "erro",
+        "errado",
+        "falha",
+        "negativo",
+        "buzina",
+        "não",
+        "proibido"
+      ],
+      "origem": "cc0-base",
+      "coringa": "erro-falha",
+      "apelidos": [
+        "erro-falha"
+      ]
+    },
+    {
+      "arquivo": "sfx/susto-curto.mp3",
+      "nome": "susto-curto",
+      "descricao": "som curto de surpresa",
+      "duracao_s": 0.29,
+      "tags": [
+        "susto",
+        "surpresa",
+        "espanto",
+        "opa",
+        "reação"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/gemido-comico.mp3",
+      "nome": "gemido-comico",
+      "descricao": "gemido abafado cômico, sem palavra",
+      "duracao_s": 1.72,
+      "tags": [
+        "gemido",
+        "dor",
+        "ai",
+        "reação",
+        "cômico",
+        "voz",
+        "boneco"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/rewind-vhs.mp3",
+      "nome": "rewind-vhs",
+      "descricao": "fita de vídeo rebobinando",
+      "duracao_s": 1.5,
+      "tags": [
+        "rewind",
+        "rebobinar",
+        "fita",
+        "voltar",
+        "replay",
+        "vhs",
+        "retroceder"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/fanfarra-parabens.mp3",
+      "nome": "fanfarra-parabens",
+      "descricao": "fanfarra tã-dã de parabéns",
+      "duracao_s": 1.8,
+      "tags": [
+        "fanfarra",
+        "ta-da",
+        "tada",
+        "parabéns",
+        "vitória",
+        "conquista",
+        "final"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/trovao.mp3",
+      "nome": "trovao",
+      "descricao": "trovão perto: estalo seco e forte, sem chuva",
+      "duracao_s": 6,
+      "tags": [
+        "trovão",
+        "raio",
+        "relâmpago",
+        "tempestade",
+        "estrondo",
+        "susto"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/trovao-longo.mp3",
+      "nome": "trovao-longo",
+      "descricao": "trovão com ribombo longo, sem chuva",
+      "duracao_s": 12,
+      "tags": [
+        "trovão",
+        "raio",
+        "relâmpago",
+        "tempestade",
+        "ribombo",
+        "longe"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/tapa-impacto.mp3",
+      "nome": "tapa-impacto",
+      "descricao": "tapa forte na pele (o estalo fica 0,28 s depois do começo)",
+      "duracao_s": 0.94,
+      "tags": [
+        "tapa",
+        "tapão",
+        "bofetada",
+        "estalo",
+        "pele",
+        "rosto",
+        "bater",
+        "palmada",
+        "mão"
+      ],
+      "origem": "cc0-base",
+      "coringa": "tapa-impacto"
+    },
+    {
+      "arquivo": "sfx/tapa-impacto-2.mp3",
+      "nome": "tapa-impacto-2",
+      "descricao": "tapa seco e curto na pele",
+      "duracao_s": 0.48,
+      "tags": [
+        "tapa",
+        "tapinha",
+        "estalo",
+        "pele",
+        "braço",
+        "pescoço",
+        "bater",
+        "mão",
+        "picada"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/rewind-fita.mp3",
+      "nome": "rewind-fita",
+      "descricao": "fita rebobinando (volta no tempo, replay)",
+      "duracao_s": 2.79,
+      "tags": [
+        "rewind",
+        "rebobinar",
+        "fita",
+        "voltar",
+        "replay",
+        "retroceder",
+        "vhs",
+        "cassete",
+        "de-novo"
+      ],
+      "origem": "cc0-base",
+      "coringa": "rewind-fita"
+    },
+    {
+      "arquivo": "sfx/rewind-fita-2.mp3",
+      "nome": "rewind-fita-2",
+      "descricao": "fita rebobinando, versão mais curta",
+      "duracao_s": 2.23,
+      "tags": [
+        "rewind",
+        "rebobinar",
+        "fita",
+        "voltar",
+        "replay",
+        "retroceder",
+        "vhs",
+        "cassete"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/pop-peca-2.mp3",
+      "nome": "pop-peca-2",
+      "descricao": "pop de desenho animado, peça aparecendo",
+      "duracao_s": 0.15,
+      "tags": [
+        "pop",
+        "estouro",
+        "aparecer",
+        "surgir",
+        "peça",
+        "encaixe",
+        "cartoon",
+        "bolha"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/pop-peca-3.mp3",
+      "nome": "pop-peca-3",
+      "descricao": "pop bem curtinho",
+      "duracao_s": 0.1,
+      "tags": [
+        "pop",
+        "estouro",
+        "aparecer",
+        "surgir",
+        "peça",
+        "encaixe",
+        "clique",
+        "bolha"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/whoosh-camera-2.mp3",
+      "nome": "whoosh-camera-2",
+      "descricao": "sopro de passagem mais longo (transição de cena)",
+      "duracao_s": 1.47,
+      "tags": [
+        "whoosh",
+        "vush",
+        "sopro",
+        "transição",
+        "câmera",
+        "corte",
+        "passagem",
+        "ar"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/movimento-rapido.mp3",
+      "nome": "movimento-rapido",
+      "descricao": "zunido curto de movimento rápido (braço, ferramenta, golpe no ar)",
+      "duracao_s": 0.28,
+      "tags": [
+        "swish",
+        "zunido",
+        "movimento",
+        "rápido",
+        "golpe",
+        "braço",
+        "chute",
+        "vara",
+        "ar",
+        "whoosh"
+      ],
+      "origem": "cc0-base",
+      "coringa": "movimento-rapido"
+    },
+    {
+      "arquivo": "sfx/furadeira-curta.mp3",
+      "nome": "furadeira-curta",
+      "descricao": "furadeira ligada por um instante",
+      "duracao_s": 0.86,
+      "tags": [
+        "furadeira",
+        "furar",
+        "broca",
+        "parafusadeira",
+        "motor",
+        "ferramenta",
+        "obra",
+        "parede"
+      ],
+      "origem": "cc0-base",
+      "coringa": "furadeira-curta"
+    },
+    {
+      "arquivo": "sfx/furadeira-curta-2.mp3",
+      "nome": "furadeira-curta-2",
+      "descricao": "furadeira em três toques curtos",
+      "duracao_s": 1.22,
+      "tags": [
+        "furadeira",
+        "furar",
+        "broca",
+        "parafusadeira",
+        "motor",
+        "ferramenta",
+        "obra",
+        "parafuso"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/porta-batendo.mp3",
+      "nome": "porta-batendo",
+      "descricao": "porta batendo com força",
+      "duracao_s": 1.02,
+      "tags": [
+        "porta",
+        "bater",
+        "batida",
+        "fechar",
+        "portada",
+        "casa",
+        "quarto",
+        "pancada"
+      ],
+      "origem": "cc0-base",
+      "coringa": "porta-batendo"
+    },
+    {
+      "arquivo": "sfx/porta-batendo-2.mp3",
+      "nome": "porta-batendo-2",
+      "descricao": "porta batendo seca e forte",
+      "duracao_s": 0.85,
+      "tags": [
+        "porta",
+        "bater",
+        "batida",
+        "fechar",
+        "portada",
+        "casa",
+        "armário",
+        "pancada"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/zumbido-inseto.mp3",
+      "nome": "zumbido-inseto",
+      "descricao": "inseto zumbindo curto",
+      "duracao_s": 1,
+      "tags": [
+        "zumbido",
+        "inseto",
+        "mosca",
+        "mosquito",
+        "pernilongo",
+        "abelha",
+        "voando",
+        "bzz"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/zumbido-pernilongo.mp3",
+      "nome": "zumbido-pernilongo",
+      "descricao": "pernilongo zumbindo perto do ouvido",
+      "duracao_s": 2.53,
+      "tags": [
+        "zumbido",
+        "pernilongo",
+        "mosquito",
+        "muriçoca",
+        "inseto",
+        "ouvido",
+        "voando",
+        "bzz"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/ta-da-vitoria.mp3",
+      "nome": "ta-da-vitoria",
+      "descricao": "fanfarra tã-dã de conquista",
+      "duracao_s": 1.6,
+      "tags": [
+        "ta-da",
+        "tada",
+        "fanfarra",
+        "vitória",
+        "parabéns",
+        "conquista",
+        "sucesso",
+        "pronto",
+        "final"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/ta-da-vitoria-2.mp3",
+      "nome": "ta-da-vitoria-2",
+      "descricao": "fanfarra tã-dã, outra versão",
+      "duracao_s": 1.69,
+      "tags": [
+        "ta-da",
+        "tada",
+        "fanfarra",
+        "vitória",
+        "parabéns",
+        "conquista",
+        "sucesso",
+        "pronto",
+        "final"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/agua-fluxo.mp3",
+      "nome": "agua-fluxo",
+      "descricao": "água sendo despejada, escorrendo",
+      "duracao_s": 1.9,
+      "tags": [
+        "água",
+        "derramar",
+        "despejar",
+        "escorrer",
+        "fluxo",
+        "correr",
+        "balde",
+        "torneira",
+        "copo",
+        "líquido"
+      ],
+      "origem": "cc0-base",
+      "coringa": "agua-fluxo"
+    },
+    {
+      "arquivo": "sfx/agua-respingo.mp3",
+      "nome": "agua-respingo",
+      "descricao": "respingo de água (splash)",
+      "duracao_s": 1,
+      "tags": [
+        "água",
+        "respingo",
+        "splash",
+        "espirrar",
+        "cair",
+        "poça",
+        "mergulho",
+        "pingar",
+        "líquido"
+      ],
+      "origem": "cc0-base",
+      "coringa": "agua-respingo"
+    },
+    {
+      "arquivo": "sfx/ding-acerto.mp3",
+      "nome": "ding-acerto",
+      "descricao": "sininho de resposta certa",
+      "duracao_s": 1.6,
+      "tags": [
+        "ding",
+        "sino",
+        "sininho",
+        "acerto",
+        "certo",
+        "correto",
+        "ok",
+        "positivo",
+        "confirmar",
+        "plim"
+      ],
+      "origem": "cc0-base",
+      "coringa": "ding-acerto"
+    },
+    {
+      "arquivo": "sfx/suspense-curto.mp3",
+      "nome": "suspense-curto",
+      "descricao": "golpe grave de suspense (4,5 s)",
+      "duracao_s": 4.52,
+      "tags": [
+        "suspense",
+        "tensão",
+        "medo",
+        "perigo",
+        "drama",
+        "grave",
+        "susto",
+        "mistério",
+        "ameaça"
+      ],
+      "origem": "cc0-base",
+      "coringa": "suspense-curto"
+    },
+    {
+      "arquivo": "sfx/passos-piso.mp3",
+      "nome": "passos-piso",
+      "descricao": "4 passos em piso duro (concreto, cerâmica), ritmo de caminhada",
+      "duracao_s": 1.83,
+      "tags": [
+        "passos",
+        "andar",
+        "caminhar",
+        "pisada",
+        "piso",
+        "concreto",
+        "calçada",
+        "cerâmica",
+        "chão",
+        "sapato"
+      ],
+      "origem": "cc0-base",
+      "coringa": "passos-piso"
+    },
+    {
+      "arquivo": "sfx/passo-piso.mp3",
+      "nome": "passo-piso",
+      "descricao": "1 passo só em piso duro (repita com: x6 cada 0.5)",
+      "duracao_s": 0.45,
+      "tags": [
+        "passo",
+        "andar",
+        "caminhar",
+        "pisada",
+        "piso",
+        "concreto",
+        "calçada",
+        "cerâmica",
+        "chão",
+        "sapato",
+        "único"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/passos-terra.mp3",
+      "nome": "passos-terra",
+      "descricao": "passos em chão de terra e cascalho (3,5 s)",
+      "duracao_s": 3.5,
+      "tags": [
+        "passos",
+        "andar",
+        "caminhar",
+        "pisada",
+        "terra",
+        "cascalho",
+        "brita",
+        "quintal",
+        "chão",
+        "areia"
+      ],
+      "origem": "cc0-base",
+      "coringa": "passos-terra"
+    },
+    {
+      "arquivo": "sfx/queda-corpo.mp3",
+      "nome": "queda-corpo",
+      "descricao": "corpo caindo no chão (baque)",
+      "duracao_s": 0.68,
+      "tags": [
+        "queda",
+        "cair",
+        "tombo",
+        "corpo",
+        "baque",
+        "chão",
+        "desabar",
+        "boneco",
+        "pancada"
+      ],
+      "origem": "cc0-base",
+      "coringa": "queda-corpo"
+    },
+    {
+      "arquivo": "sfx/objeto-caindo.mp3",
+      "nome": "objeto-caindo",
+      "descricao": "caixa de coisas caindo no chão",
+      "duracao_s": 1.32,
+      "tags": [
+        "objeto",
+        "cair",
+        "caindo",
+        "queda",
+        "caixa",
+        "coisas",
+        "derrubar",
+        "chão",
+        "bagunça",
+        "tralha"
+      ],
+      "origem": "cc0-base",
+      "coringa": "objeto-caindo"
+    },
+    {
+      "arquivo": "sfx/panela-caindo.mp3",
+      "nome": "panela-caindo",
+      "descricao": "panela de metal caindo e rolando no chão",
+      "duracao_s": 2.02,
+      "tags": [
+        "panela",
+        "metal",
+        "cair",
+        "caindo",
+        "queda",
+        "lata",
+        "balde",
+        "tampa",
+        "chão",
+        "barulho",
+        "rolar"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/madeira-impacto.mp3",
+      "nome": "madeira-impacto",
+      "descricao": "pancada seca em madeira",
+      "duracao_s": 0.48,
+      "tags": [
+        "madeira",
+        "pancada",
+        "batida",
+        "impacto",
+        "tábua",
+        "ripa",
+        "toc",
+        "bater",
+        "tronco"
+      ],
+      "origem": "cc0-base",
+      "coringa": "madeira-impacto"
+    },
+    {
+      "arquivo": "sfx/concreto-pedra.mp3",
+      "nome": "concreto-pedra",
+      "descricao": "pedras e entulho caindo",
+      "duracao_s": 2.45,
+      "tags": [
+        "concreto",
+        "pedra",
+        "entulho",
+        "tijolo",
+        "brita",
+        "cair",
+        "desabar",
+        "rocha",
+        "obra",
+        "cascalho"
+      ],
+      "origem": "cc0-base",
+      "coringa": "concreto-pedra"
+    },
+    {
+      "arquivo": "sfx/vidro-quebrando.mp3",
+      "nome": "vidro-quebrando",
+      "descricao": "vidro quebrando",
+      "duracao_s": 0.84,
+      "tags": [
+        "vidro",
+        "quebrar",
+        "estilhaçar",
+        "janela",
+        "copo",
+        "garrafa",
+        "caco",
+        "estourar"
+      ],
+      "origem": "cc0-base",
+      "coringa": "vidro-quebrando"
+    },
+    {
+      "arquivo": "sfx/corte-serra.mp3",
+      "nome": "corte-serra",
+      "descricao": "serrote cortando madeira (2,5 s)",
+      "duracao_s": 2.5,
+      "tags": [
+        "serra",
+        "serrote",
+        "serrar",
+        "cortar",
+        "corte",
+        "madeira",
+        "tábua",
+        "carpinteiro",
+        "ferramenta"
+      ],
+      "origem": "cc0-base",
+      "coringa": "corte-serra"
+    },
+    {
+      "arquivo": "sfx/vento-ar.mp3",
+      "nome": "vento-ar",
+      "descricao": "rajada de vento",
+      "duracao_s": 3.86,
+      "tags": [
+        "vento",
+        "ar",
+        "rajada",
+        "sopro",
+        "ventania",
+        "brisa",
+        "ventilador",
+        "ar-condicionado",
+        "soprar"
+      ],
+      "origem": "cc0-base",
+      "coringa": "vento-ar"
+    },
+    {
+      "arquivo": "sfx/acendendo-isqueiro.mp3",
+      "nome": "acendendo-isqueiro",
+      "descricao": "isqueiro acendendo: um clique seco e curto",
+      "duracao_s": 0.15,
+      "tags": [
+        "isqueiro",
+        "acender",
+        "fogo",
+        "chama",
+        "clique",
+        "riscar",
+        "faísca"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/clique-interruptor.mp3",
+      "nome": "clique-interruptor",
+      "descricao": "interruptor de luz: clique de ligar (serve pra botão e controle)",
+      "duracao_s": 0.4,
+      "tags": [
+        "clique",
+        "botão",
+        "interruptor",
+        "luz",
+        "ligar",
+        "apertar",
+        "controle",
+        "tecla"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/confete.mp3",
+      "nome": "confete",
+      "descricao": "estouro de confete (balão ou canhão de confete estourando)",
+      "duracao_s": 0.35,
+      "tags": [
+        "confete",
+        "estouro",
+        "balão",
+        "festa",
+        "comemoração",
+        "parabéns",
+        "vitória",
+        "pop"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/conquista.mp3",
+      "nome": "conquista",
+      "descricao": "musiquinha curta de conquista, estilo jogo (ganhou um item)",
+      "duracao_s": 1.42,
+      "tags": [
+        "conquista",
+        "vitória",
+        "parabéns",
+        "sucesso",
+        "ganhou",
+        "prêmio",
+        "jogo",
+        "acerto"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/ideia-ding.mp3",
+      "nome": "ideia-ding",
+      "descricao": "sininho de ideia (um ting curto e agudo)",
+      "duracao_s": 0.27,
+      "tags": [
+        "ideia",
+        "ding",
+        "sino",
+        "sininho",
+        "ting",
+        "acerto",
+        "lâmpada",
+        "plim"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/impacto-queda.mp3",
+      "nome": "impacto-queda",
+      "descricao": "baque surdo: corpo ou objeto batendo na parede ou no chão",
+      "duracao_s": 0.88,
+      "tags": [
+        "impacto",
+        "queda",
+        "baque",
+        "batida",
+        "pancada",
+        "parede",
+        "chão",
+        "cair",
+        "tombo"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/bolhas-agua.mp3",
+      "nome": "bolhas-agua",
+      "descricao": "bolhas de água estourando (borbulho curto) — não é jato forte",
+      "duracao_s": 0.73,
+      "tags": [
+        "bolhas",
+        "água",
+        "borbulho",
+        "espuma",
+        "líquido",
+        "jato",
+        "molhado",
+        "estouro"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/madeira-batida.mp3",
+      "nome": "madeira-batida",
+      "descricao": "toc de madeira: um bloco de madeira batido uma vez",
+      "duracao_s": 0.2,
+      "tags": [
+        "madeira",
+        "batida",
+        "toc",
+        "bloco",
+        "tábua",
+        "ripa",
+        "encaixe",
+        "bater"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/madeira-estalo.mp3",
+      "nome": "madeira-estalo",
+      "descricao": "estalo com rangido curto de tábua de madeira (assoalho cedendo)",
+      "duracao_s": 0.45,
+      "tags": [
+        "madeira",
+        "estalo",
+        "rangido",
+        "tábua",
+        "assoalho",
+        "quebrar",
+        "ceder",
+        "rachar"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/martelo-metal.mp3",
+      "nome": "martelo-metal",
+      "descricao": "martelinho batendo numa barra de metal (tinido curto)",
+      "duracao_s": 0.2,
+      "tags": [
+        "martelo",
+        "metal",
+        "ferro",
+        "batida",
+        "tinido",
+        "pancada",
+        "ferramenta",
+        "bater"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/passo-salto.mp3",
+      "nome": "passo-salto",
+      "descricao": "UM passo duro de sapato no piso (repita pra fazer a caminhada)",
+      "duracao_s": 0.42,
+      "tags": [
+        "passo",
+        "passos",
+        "sapato",
+        "salto",
+        "piso",
+        "andar",
+        "caminhar",
+        "pisada"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/pop-peca-4.mp3",
+      "nome": "pop-peca-4",
+      "descricao": "pop feito com a boca (bop) — peça aparecendo",
+      "duracao_s": 0.18,
+      "tags": [
+        "pop",
+        "peça",
+        "aparecer",
+        "surgir",
+        "estouro",
+        "bop",
+        "encaixe",
+        "nome"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/porta-rangido.mp3",
+      "nome": "porta-rangido",
+      "descricao": "porta rangendo ao abrir devagar (2 s)",
+      "duracao_s": 2.01,
+      "tags": [
+        "porta",
+        "rangendo",
+        "ranger",
+        "rangido",
+        "abrir",
+        "dobradiça",
+        "portão",
+        "suspense"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/rewind-fita-3.mp3",
+      "nome": "rewind-fita-3",
+      "descricao": "fita rebobinando (2,2 s)",
+      "duracao_s": 2.21,
+      "tags": [
+        "rewind",
+        "rebobinar",
+        "fita",
+        "voltar",
+        "replay",
+        "vhs",
+        "retroceder",
+        "cassete"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/splash-agua.mp3",
+      "nome": "splash-agua",
+      "descricao": "splash: algo caindo na água",
+      "duracao_s": 0.5,
+      "tags": [
+        "splash",
+        "água",
+        "respingo",
+        "cair",
+        "mergulho",
+        "líquido",
+        "molhado",
+        "espirrar"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/gota-agua.mp3",
+      "nome": "gota-agua",
+      "descricao": "gota pingando na água (plim seco, sem eco)",
+      "duracao_s": 0.49,
+      "tags": [
+        "gota",
+        "água",
+        "pingo",
+        "pingar",
+        "goteira",
+        "plim",
+        "vazamento",
+        "torneira"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/vidro-quebrando-2.mp3",
+      "nome": "vidro-quebrando-2",
+      "descricao": "vidro grosso quebrando (estilhaço forte)",
+      "duracao_s": 0.84,
+      "tags": [
+        "vidro",
+        "quebrando",
+        "quebrar",
+        "estilhaço",
+        "janela",
+        "garrafa",
+        "caco",
+        "vidraça"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/whoosh-curto.mp3",
+      "nome": "whoosh-curto",
+      "descricao": "whoosh curto de movimento ou de troca de cena",
+      "duracao_s": 0.39,
+      "tags": [
+        "whoosh",
+        "movimento",
+        "transição",
+        "passagem",
+        "rápido",
+        "vento",
+        "zunido",
+        "câmera"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "ambiente/noite-calma.mp3",
+      "nome": "noite-calma",
+      "descricao": "noite calma com grilos suaves, sem barulho de rua (fundo de madrugada)",
+      "duracao_s": 75,
+      "tags": [
+        "ambiente",
+        "noite",
+        "madrugada",
+        "grilos",
+        "calma",
+        "silêncio",
+        "escuro",
+        "fundo"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/furadeira-gatilho.mp3",
+      "nome": "furadeira-gatilho",
+      "descricao": "furadeira: UM aperto curto de gatilho (repita pra cada furo ou parafuso)",
+      "duracao_s": 0.6,
+      "tags": [
+        "furadeira",
+        "parafusadeira",
+        "furar",
+        "parafusar",
+        "broca",
+        "gatilho",
+        "ferramenta",
+        "obra"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/rewind-rapido.mp3",
+      "nome": "rewind-rapido",
+      "descricao": "fita rebobinando BEM rápido (0,4 s): do tamanho do rebobinar que aparece na tela no \"Então você…\"",
+      "duracao_s": 0.4,
+      "tags": [
+        "rewind",
+        "rebobinar",
+        "fita",
+        "voltar",
+        "replay",
+        "vhs",
+        "retroceder",
+        "rápido"
+      ],
+      "origem": "cc0-base"
+    },
+    {
+      "arquivo": "sfx/plateia-risada.mp3",
+      "nome": "plateia-risada",
+      "descricao": "grupo pequeno rindo de verdade",
+      "duracao_s": 2.09,
+      "tags": [
+        "plateia",
+        "risada",
+        "reacoes",
+        "boneco",
+        "grupo",
+        "pequeno",
+        "rindo",
+        "verdade"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "risada-plateia"
+      ],
+      "vol": 0.53
+    },
+    {
+      "arquivo": "sfx/plateia-aplausos.mp3",
+      "nome": "plateia-aplausos",
+      "descricao": "aplausos de umas 30 pessoas",
+      "duracao_s": 4.37,
+      "tags": [
+        "plateia",
+        "aplausos",
+        "reacoes",
+        "boneco",
+        "umas",
+        "pessoas"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "aplausos"
+      ],
+      "vol": 0.78
+    },
+    {
+      "arquivo": "sfx/plateia-espanto.mp3",
+      "nome": "plateia-espanto",
+      "descricao": "grupo fazendo \"ooh\" de espanto",
+      "duracao_s": 1.49,
+      "tags": [
+        "plateia",
+        "espanto",
+        "reacoes",
+        "boneco",
+        "grupo",
+        "fazendo",
+        "ooh"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "vol": 0.39
+    },
+    {
+      "arquivo": "sfx/plateia-torcida.mp3",
+      "nome": "plateia-torcida",
+      "descricao": "grupo pequeno comemorando",
+      "duracao_s": 4,
+      "tags": [
+        "plateia",
+        "torcida",
+        "reacoes",
+        "boneco",
+        "grupo",
+        "pequeno",
+        "comemorando"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "plateia-comemorando"
+      ],
+      "vol": 0.28
+    },
+    {
+      "arquivo": "sfx/bocejo.mp3",
+      "nome": "bocejo",
+      "descricao": "bocejo de homem cansado",
+      "duracao_s": 3.36,
+      "tags": [
+        "bocejo",
+        "reacoes",
+        "boneco",
+        "homem",
+        "cansado"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "bocejo-espreguicando"
+      ],
+      "vol": 0.47
+    },
+    {
+      "arquivo": "sfx/ronco.mp3",
+      "nome": "ronco",
+      "descricao": "ronco de desenho, rápido",
+      "duracao_s": 3,
+      "tags": [
+        "ronco",
+        "reacoes",
+        "boneco",
+        "desenho",
+        "rapido"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "reacao-ronco"
+      ],
+      "vol": 0.54
+    },
+    {
+      "arquivo": "sfx/espirro.mp3",
+      "nome": "espirro",
+      "descricao": "espirro curto e forte de homem",
+      "duracao_s": 0.62,
+      "tags": [
+        "espirro",
+        "reacoes",
+        "boneco",
+        "curto",
+        "forte",
+        "homem"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "reacao-espirro"
+      ],
+      "vol": 0.46
+    },
+    {
+      "arquivo": "sfx/tosse.mp3",
+      "nome": "tosse",
+      "descricao": "tosse dupla de homem",
+      "duracao_s": 0.93,
+      "tags": [
+        "tosse",
+        "reacoes",
+        "boneco",
+        "dupla",
+        "homem"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "reacao-tosse"
+      ],
+      "vol": 0.41
+    },
+    {
+      "arquivo": "sfx/suspiro-alivio.mp3",
+      "nome": "suspiro-alivio",
+      "descricao": "suspiro de alívio",
+      "duracao_s": 1.86,
+      "tags": [
+        "suspiro",
+        "alivio",
+        "reacoes",
+        "boneco"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "reacao-alivio"
+      ],
+      "vol": 0.66
+    },
+    {
+      "arquivo": "sfx/gemido-dor.mp3",
+      "nome": "gemido-dor",
+      "descricao": "gemido curto de dor",
+      "duracao_s": 0.28,
+      "tags": [
+        "gemido",
+        "dor",
+        "reacoes",
+        "boneco",
+        "curto"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "reacao-dor"
+      ],
+      "vol": 0.63
+    },
+    {
+      "arquivo": "sfx/grito-homem.mp3",
+      "nome": "grito-homem",
+      "descricao": "grito curto de homem",
+      "duracao_s": 0.52,
+      "tags": [
+        "grito",
+        "homem",
+        "reacoes",
+        "boneco",
+        "curto"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "reacao-grito-susto"
+      ],
+      "vol": 0.47
+    },
+    {
+      "arquivo": "sfx/grito-panico.mp3",
+      "nome": "grito-panico",
+      "descricao": "grito de pânico de homem",
+      "duracao_s": 1.29,
+      "tags": [
+        "grito",
+        "panico",
+        "reacoes",
+        "boneco",
+        "homem"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "vol": 0.31
+    },
+    {
+      "arquivo": "sfx/engole-seco.mp3",
+      "nome": "engole-seco",
+      "descricao": "engolindo em seco, estilo desenho",
+      "duracao_s": 1.11,
+      "tags": [
+        "engole",
+        "seco",
+        "reacoes",
+        "boneco",
+        "engolindo",
+        "estilo",
+        "desenho"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "reacao-engole-seco"
+      ],
+      "vol": 0.41
+    },
+    {
+      "arquivo": "sfx/risada-homem.mp3",
+      "nome": "risada-homem",
+      "descricao": "risada baixa e natural de homem",
+      "duracao_s": 1.84,
+      "tags": [
+        "risada",
+        "homem",
+        "reacoes",
+        "boneco",
+        "baixa",
+        "natural"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "vol": 0.79
+    },
+    {
+      "arquivo": "sfx/susto-puxada-de-ar.mp3",
+      "nome": "susto-puxada-de-ar",
+      "descricao": "susto: homem puxando o ar de repente",
+      "duracao_s": 0.58,
+      "tags": [
+        "susto",
+        "puxada",
+        "ar",
+        "reacoes",
+        "boneco",
+        "homem",
+        "puxando",
+        "repente"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "reacao-susto"
+      ],
+      "vol": 0.79
+    },
+    {
+      "arquivo": "sfx/esforco.mp3",
+      "nome": "esforco",
+      "descricao": "gemido curto de esforço (levantando ou empurrando)",
+      "duracao_s": 0.32,
+      "tags": [
+        "esforco",
+        "reacoes",
+        "boneco",
+        "gemido",
+        "curto",
+        "levantando",
+        "empurrando"
+      ],
+      "origem": "cc0-base",
+      "categoria": "reacoes-do-boneco",
+      "apelidos": [
+        "reacao-esforco"
+      ],
+      "vol": 0.45
+    },
+    {
+      "arquivo": "sfx/porta-abrindo.mp3",
+      "nome": "porta-abrindo",
+      "descricao": "porta de casa abrindo",
+      "duracao_s": 1.13,
+      "tags": [
+        "porta",
+        "abrindo",
+        "casa",
+        "cotidiano"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/porta-trancada.mp3",
+      "nome": "porta-trancada",
+      "descricao": "forçando a maçaneta de uma porta trancada",
+      "duracao_s": 0.62,
+      "tags": [
+        "porta",
+        "trancada",
+        "casa",
+        "cotidiano",
+        "forcando",
+        "macaneta"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/chave-girando.mp3",
+      "nome": "chave-girando",
+      "descricao": "chave girando na fechadura",
+      "duracao_s": 0.83,
+      "tags": [
+        "chave",
+        "girando",
+        "casa",
+        "cotidiano",
+        "fechadura"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/campainha.mp3",
+      "nome": "campainha",
+      "descricao": "campainha de casa",
+      "duracao_s": 1.22,
+      "tags": [
+        "campainha",
+        "casa",
+        "cotidiano"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/batida-na-porta.mp3",
+      "nome": "batida-na-porta",
+      "descricao": "batendo na porta",
+      "duracao_s": 1.81,
+      "tags": [
+        "batida",
+        "porta",
+        "casa",
+        "cotidiano",
+        "batendo"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 0.69
+    },
+    {
+      "arquivo": "sfx/gaveta-abrindo.mp3",
+      "nome": "gaveta-abrindo",
+      "descricao": "gaveta abrindo",
+      "duracao_s": 0.67,
+      "tags": [
+        "gaveta",
+        "abrindo",
+        "casa",
+        "cotidiano"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 0.66
+    },
+    {
+      "arquivo": "sfx/torneira.mp3",
+      "nome": "torneira",
+      "descricao": "torneira abrindo e fechando",
+      "duracao_s": 4.44,
+      "tags": [
+        "torneira",
+        "casa",
+        "cotidiano",
+        "abrindo",
+        "fechando"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/despertador.mp3",
+      "nome": "despertador",
+      "descricao": "despertador antigo tocando",
+      "duracao_s": 2.67,
+      "tags": [
+        "despertador",
+        "casa",
+        "cotidiano",
+        "antigo",
+        "tocando"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 0.87
+    },
+    {
+      "arquivo": "sfx/relogio-tique-taque.mp3",
+      "nome": "relogio-tique-taque",
+      "descricao": "relógio fazendo tique-taque",
+      "duracao_s": 3.15,
+      "tags": [
+        "relogio",
+        "tique",
+        "taque",
+        "casa",
+        "cotidiano",
+        "fazendo"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/moedas-caindo.mp3",
+      "nome": "moedas-caindo",
+      "descricao": "moedas caindo no chão",
+      "duracao_s": 1.33,
+      "tags": [
+        "moedas",
+        "caindo",
+        "casa",
+        "cotidiano",
+        "chao"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 0.74
+    },
+    {
+      "arquivo": "sfx/telefone-tocando.mp3",
+      "nome": "telefone-tocando",
+      "descricao": "telefone tocando (toque feito em sintetizador)",
+      "duracao_s": 2.2,
+      "tags": [
+        "telefone",
+        "tocando",
+        "casa",
+        "cotidiano",
+        "toque",
+        "feito",
+        "sintetizador"
+      ],
+      "origem": "cc0-base",
+      "categoria": "casa-e-cotidiano",
+      "vol": 0.25
+    },
+    {
+      "arquivo": "sfx/martelo-prego.mp3",
+      "nome": "martelo-prego",
+      "descricao": "martelo batendo num prego",
+      "duracao_s": 1.57,
+      "tags": [
+        "martelo",
+        "prego",
+        "obra",
+        "maquinas",
+        "batendo",
+        "num"
+      ],
+      "origem": "cc0-base",
+      "categoria": "obra-e-maquinas",
+      "vol": 0.41
+    },
+    {
+      "arquivo": "sfx/britadeira.mp3",
+      "nome": "britadeira",
+      "descricao": "britadeira trabalhando",
+      "duracao_s": 1.67,
+      "tags": [
+        "britadeira",
+        "obra",
+        "maquinas",
+        "trabalhando"
+      ],
+      "origem": "cc0-base",
+      "categoria": "obra-e-maquinas",
+      "vol": 0.42
+    },
+    {
+      "arquivo": "sfx/pa-cavando.mp3",
+      "nome": "pa-cavando",
+      "descricao": "pá cavando terra ou pedra",
+      "duracao_s": 1.42,
+      "tags": [
+        "pa",
+        "cavando",
+        "obra",
+        "maquinas",
+        "terra",
+        "pedra"
+      ],
+      "origem": "cc0-base",
+      "categoria": "obra-e-maquinas",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/catraca.mp3",
+      "nome": "catraca",
+      "descricao": "catraca (chave de boca com catraca)",
+      "duracao_s": 0.25,
+      "tags": [
+        "catraca",
+        "obra",
+        "maquinas",
+        "chave",
+        "boca"
+      ],
+      "origem": "cc0-base",
+      "categoria": "obra-e-maquinas",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/rangido-metal.mp3",
+      "nome": "rangido-metal",
+      "descricao": "rangido grave e longo de metal",
+      "duracao_s": 3.13,
+      "tags": [
+        "rangido",
+        "metal",
+        "obra",
+        "maquinas",
+        "grave",
+        "longo"
+      ],
+      "origem": "cc0-base",
+      "categoria": "obra-e-maquinas",
+      "vol": 0.65
+    },
+    {
+      "arquivo": "sfx/explosao.mp3",
+      "nome": "explosao",
+      "descricao": "explosão",
+      "duracao_s": 1.58,
+      "tags": [
+        "explosao",
+        "obra",
+        "maquinas"
+      ],
+      "origem": "cc0-base",
+      "categoria": "obra-e-maquinas",
+      "vol": 0.37
+    },
+    {
+      "arquivo": "sfx/entulho-caindo.mp3",
+      "nome": "entulho-caindo",
+      "descricao": "pedra batendo e entulho caindo",
+      "duracao_s": 0.78,
+      "tags": [
+        "entulho",
+        "caindo",
+        "obra",
+        "maquinas",
+        "pedra",
+        "batendo"
+      ],
+      "origem": "cc0-base",
+      "categoria": "obra-e-maquinas",
+      "apelidos": [
+        "desmoronamento"
+      ],
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/agua-derramando.mp3",
+      "nome": "agua-derramando",
+      "descricao": "líquido sendo derramado",
+      "duracao_s": 2.83,
+      "tags": [
+        "agua",
+        "derramando",
+        "liquido",
+        "sendo",
+        "derramado"
+      ],
+      "origem": "cc0-base",
+      "categoria": "agua",
+      "apelidos": [
+        "agua-balde-derramando"
+      ],
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/ralo-engolindo.mp3",
+      "nome": "ralo-engolindo",
+      "descricao": "ralo engolindo o resto da água (glug)",
+      "duracao_s": 2.48,
+      "tags": [
+        "ralo",
+        "engolindo",
+        "agua",
+        "resto",
+        "glug"
+      ],
+      "origem": "cc0-base",
+      "categoria": "agua",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/cachorro-latido.mp3",
+      "nome": "cachorro-latido",
+      "descricao": "um latido só de cachorro",
+      "duracao_s": 0.23,
+      "tags": [
+        "cachorro",
+        "latido",
+        "natureza",
+        "bichos"
+      ],
+      "origem": "cc0-base",
+      "categoria": "natureza-e-bichos",
+      "vol": 0.45
+    },
+    {
+      "arquivo": "sfx/cachorro-latindo.mp3",
+      "nome": "cachorro-latindo",
+      "descricao": "cachorro latindo várias vezes",
+      "duracao_s": 1.54,
+      "tags": [
+        "cachorro",
+        "latindo",
+        "natureza",
+        "bichos",
+        "varias",
+        "vezes"
+      ],
+      "origem": "cc0-base",
+      "categoria": "natureza-e-bichos",
+      "vol": 0.66
+    },
+    {
+      "arquivo": "sfx/gato-miando.mp3",
+      "nome": "gato-miando",
+      "descricao": "gato miando",
+      "duracao_s": 1.54,
+      "tags": [
+        "gato",
+        "miando",
+        "natureza",
+        "bichos"
+      ],
+      "origem": "cc0-base",
+      "categoria": "natureza-e-bichos",
+      "vol": 0.38
+    },
+    {
+      "arquivo": "sfx/galo-cantando.mp3",
+      "nome": "galo-cantando",
+      "descricao": "galo cantando uma vez",
+      "duracao_s": 2.96,
+      "tags": [
+        "galo",
+        "cantando",
+        "natureza",
+        "bichos",
+        "vez"
+      ],
+      "origem": "cc0-base",
+      "categoria": "natureza-e-bichos",
+      "vol": 0.38
+    },
+    {
+      "arquivo": "sfx/fogo-crepitando.mp3",
+      "nome": "fogo-crepitando",
+      "descricao": "fogo estalando (lareira)",
+      "duracao_s": 2.87,
+      "tags": [
+        "fogo",
+        "crepitando",
+        "natureza",
+        "bichos",
+        "estalando",
+        "lareira"
+      ],
+      "origem": "cc0-base",
+      "categoria": "natureza-e-bichos",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/carro-dando-partida.mp3",
+      "nome": "carro-dando-partida",
+      "descricao": "carro dando a partida",
+      "duracao_s": 2.8,
+      "tags": [
+        "carro",
+        "dando",
+        "partida",
+        "veiculos",
+        "rua"
+      ],
+      "origem": "cc0-base",
+      "categoria": "veiculos-e-rua",
+      "vol": 0.69
+    },
+    {
+      "arquivo": "sfx/porta-de-carro.mp3",
+      "nome": "porta-de-carro",
+      "descricao": "porta de carro fechando",
+      "duracao_s": 0.43,
+      "tags": [
+        "porta",
+        "carro",
+        "veiculos",
+        "rua",
+        "fechando"
+      ],
+      "origem": "cc0-base",
+      "categoria": "veiculos-e-rua",
+      "vol": 0.91
+    },
+    {
+      "arquivo": "sfx/buzina-carro.mp3",
+      "nome": "buzina-carro",
+      "descricao": "buzina de carro",
+      "duracao_s": 0.59,
+      "tags": [
+        "buzina",
+        "carro",
+        "veiculos",
+        "rua"
+      ],
+      "origem": "cc0-base",
+      "categoria": "veiculos-e-rua",
+      "vol": 0.79
+    },
+    {
+      "arquivo": "sfx/freada-pneu.mp3",
+      "nome": "freada-pneu",
+      "descricao": "pneu cantando na freada",
+      "duracao_s": 1.65,
+      "tags": [
+        "freada",
+        "pneu",
+        "veiculos",
+        "rua",
+        "cantando"
+      ],
+      "origem": "cc0-base",
+      "categoria": "veiculos-e-rua",
+      "vol": 0.56
+    },
+    {
+      "arquivo": "sfx/sirene-policia.mp3",
+      "nome": "sirene-policia",
+      "descricao": "sirene de polícia curta",
+      "duracao_s": 3.36,
+      "tags": [
+        "sirene",
+        "policia",
+        "veiculos",
+        "rua",
+        "curta"
+      ],
+      "origem": "cc0-base",
+      "categoria": "veiculos-e-rua",
+      "vol": 0.37
+    },
+    {
+      "arquivo": "sfx/moto-passando.mp3",
+      "nome": "moto-passando",
+      "descricao": "moto passando na rua",
+      "duracao_s": 4.88,
+      "tags": [
+        "moto",
+        "passando",
+        "veiculos",
+        "rua"
+      ],
+      "origem": "cc0-base",
+      "categoria": "veiculos-e-rua",
+      "vol": 0.62
+    },
+    {
+      "arquivo": "sfx/campainha-bicicleta.mp3",
+      "nome": "campainha-bicicleta",
+      "descricao": "campainha de bicicleta",
+      "duracao_s": 1.77,
+      "tags": [
+        "campainha",
+        "bicicleta",
+        "veiculos",
+        "rua"
+      ],
+      "origem": "cc0-base",
+      "categoria": "veiculos-e-rua",
+      "vol": 0.76
+    },
+    {
+      "arquivo": "sfx/soco.mp3",
+      "nome": "soco",
+      "descricao": "soco",
+      "duracao_s": 0.25,
+      "tags": [
+        "soco",
+        "impactos",
+        "humor"
+      ],
+      "origem": "cc0-base",
+      "categoria": "impactos-e-humor",
+      "apelidos": [
+        "soco-cartoon"
+      ],
+      "vol": 0.48
+    },
+    {
+      "arquivo": "sfx/bonk.mp3",
+      "nome": "bonk",
+      "descricao": "pancada grave na cabeça (bonk)",
+      "duracao_s": 0.68,
+      "tags": [
+        "bonk",
+        "impactos",
+        "humor",
+        "pancada",
+        "grave",
+        "cabeca"
+      ],
+      "origem": "cc0-base",
+      "categoria": "impactos-e-humor",
+      "apelidos": [
+        "bonk-cabeca"
+      ],
+      "vol": 0.68
+    },
+    {
+      "arquivo": "sfx/mola-boing.mp3",
+      "nome": "mola-boing",
+      "descricao": "mola (boing) de desenho",
+      "duracao_s": 0.94,
+      "tags": [
+        "mola",
+        "boing",
+        "impactos",
+        "humor",
+        "desenho"
+      ],
+      "origem": "cc0-base",
+      "categoria": "impactos-e-humor",
+      "apelidos": [
+        "mola"
+      ],
+      "vol": 0.87
+    },
+    {
+      "arquivo": "sfx/assobio-caindo.mp3",
+      "nome": "assobio-caindo",
+      "descricao": "assobio de queda de desenho",
+      "duracao_s": 2.03,
+      "tags": [
+        "assobio",
+        "caindo",
+        "impactos",
+        "humor",
+        "queda",
+        "desenho"
+      ],
+      "origem": "cc0-base",
+      "categoria": "impactos-e-humor",
+      "apelidos": [
+        "queda-assobio"
+      ],
+      "vol": 0.25
+    },
+    {
+      "arquivo": "sfx/assobio-subindo.mp3",
+      "nome": "assobio-subindo",
+      "descricao": "assobio de êmbolo subindo",
+      "duracao_s": 1.19,
+      "tags": [
+        "assobio",
+        "subindo",
+        "impactos",
+        "humor",
+        "embolo"
+      ],
+      "origem": "cc0-base",
+      "categoria": "impactos-e-humor",
+      "vol": 0.43
+    },
+    {
+      "arquivo": "sfx/zip-rapido.mp3",
+      "nome": "zip-rapido",
+      "descricao": "zip rápido de desenho (saiu correndo)",
+      "duracao_s": 0.2,
+      "tags": [
+        "zip",
+        "rapido",
+        "impactos",
+        "humor",
+        "desenho",
+        "saiu",
+        "correndo"
+      ],
+      "origem": "cc0-base",
+      "categoria": "impactos-e-humor",
+      "vol": 0.53
+    },
+    {
+      "arquivo": "sfx/rimshot.mp3",
+      "nome": "rimshot",
+      "descricao": "batida de caixa no aro (rimshot)",
+      "duracao_s": 0.71,
+      "tags": [
+        "rimshot",
+        "impactos",
+        "humor",
+        "batida",
+        "caixa",
+        "aro"
+      ],
+      "origem": "cc0-base",
+      "categoria": "impactos-e-humor",
+      "apelidos": [
+        "tambor-piada"
+      ],
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/rufar-tambores.mp3",
+      "nome": "rufar-tambores",
+      "descricao": "rufar de tambor com batida no fim",
+      "duracao_s": 4.39,
+      "tags": [
+        "rufar",
+        "tambores",
+        "impactos",
+        "humor",
+        "tambor",
+        "batida",
+        "fim"
+      ],
+      "origem": "cc0-base",
+      "categoria": "impactos-e-humor",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/bip-curto.mp3",
+      "nome": "bip-curto",
+      "descricao": "bip curto",
+      "duracao_s": 0.12,
+      "tags": [
+        "bip",
+        "curto",
+        "interface",
+        "brilho"
+      ],
+      "origem": "cc0-base",
+      "categoria": "interface-e-brilho",
+      "vol": 0.25
+    },
+    {
+      "arquivo": "sfx/notificacao.mp3",
+      "nome": "notificacao",
+      "descricao": "som de notificação",
+      "duracao_s": 0.46,
+      "tags": [
+        "notificacao",
+        "interface",
+        "brilho"
+      ],
+      "origem": "cc0-base",
+      "categoria": "interface-e-brilho",
+      "apelidos": [
+        "notificacao-celular"
+      ],
+      "vol": 0.71
+    },
+    {
+      "arquivo": "sfx/brilho-magico.mp3",
+      "nome": "brilho-magico",
+      "descricao": "brilho de cristal (plim)",
+      "duracao_s": 1.73,
+      "tags": [
+        "brilho",
+        "magico",
+        "interface",
+        "cristal",
+        "plim"
+      ],
+      "origem": "cc0-base",
+      "categoria": "interface-e-brilho",
+      "apelidos": [
+        "plim-brilho"
+      ],
+      "vol": 0.65
+    },
+    {
+      "arquivo": "sfx/camera-clique.mp3",
+      "nome": "camera-clique",
+      "descricao": "clique de câmera fotográfica",
+      "duracao_s": 0.3,
+      "tags": [
+        "camera",
+        "clique",
+        "interface",
+        "brilho",
+        "fotografica"
+      ],
+      "origem": "cc0-base",
+      "categoria": "interface-e-brilho",
+      "apelidos": [
+        "flash-camera"
+      ],
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/caixa-registradora.mp3",
+      "nome": "caixa-registradora",
+      "descricao": "caixa registradora (dinheiro entrando)",
+      "duracao_s": 1.38,
+      "tags": [
+        "caixa",
+        "registradora",
+        "interface",
+        "brilho",
+        "dinheiro",
+        "entrando"
+      ],
+      "origem": "cc0-base",
+      "categoria": "interface-e-brilho",
+      "vol": 1
+    },
+    {
+      "arquivo": "sfx/zap-eletrico.mp3",
+      "nome": "zap-eletrico",
+      "descricao": "zap elétrico curto",
+      "duracao_s": 0.75,
+      "tags": [
+        "zap",
+        "eletrico",
+        "interface",
+        "brilho",
+        "curto"
+      ],
+      "origem": "cc0-base",
+      "categoria": "interface-e-brilho",
+      "vol": 0.75
+    },
+    {
+      "arquivo": "sfx/drama-tres-notas.mp3",
+      "nome": "drama-tres-notas",
+      "descricao": "tã-tã-tããã de drama (de brincadeira)",
+      "duracao_s": 1.5,
+      "tags": [
+        "drama",
+        "tres",
+        "notas",
+        "transicoes",
+        "vinhetas",
+        "taaa",
+        "brincadeira"
+      ],
+      "origem": "cc0-base",
+      "categoria": "transicoes-e-vinhetas",
+      "vol": 0.7
+    },
+    {
+      "arquivo": "sfx/tensao-subindo.mp3",
+      "nome": "tensao-subindo",
+      "descricao": "som subindo de tensão (riser)",
+      "duracao_s": 2.7,
+      "tags": [
+        "tensao",
+        "subindo",
+        "transicoes",
+        "vinhetas",
+        "riser"
+      ],
+      "origem": "cc0-base",
+      "categoria": "transicoes-e-vinhetas",
+      "vol": 0.62
+    },
+    {
+      "arquivo": "sfx/harpa-magica.mp3",
+      "nome": "harpa-magica",
+      "descricao": "harpa subindo (conquista, sonho)",
+      "duracao_s": 2.65,
+      "tags": [
+        "harpa",
+        "magica",
+        "transicoes",
+        "vinhetas",
+        "subindo",
+        "conquista",
+        "sonho"
+      ],
+      "origem": "cc0-base",
+      "categoria": "transicoes-e-vinhetas",
+      "apelidos": [
+        "harpa-sonho"
+      ],
+      "vol": 0.67
+    },
+    {
+      "arquivo": "sfx/disco-arranhando.mp3",
+      "nome": "disco-arranhando",
+      "descricao": "disco arranhando (parou tudo)",
+      "duracao_s": 0.45,
+      "tags": [
+        "disco",
+        "arranhando",
+        "transicoes",
+        "vinhetas",
+        "parou",
+        "tudo"
+      ],
+      "origem": "cc0-base",
+      "categoria": "transicoes-e-vinhetas",
+      "vol": 0.63
+    },
+    {
+      "arquivo": "ambiente/riacho.mp3",
+      "nome": "riacho",
+      "descricao": "riacho correndo (fundo em laço)",
+      "duracao_s": 27.46,
+      "tags": [
+        "riacho",
+        "ambiente",
+        "correndo",
+        "fundo",
+        "laco"
+      ],
+      "origem": "cc0-base",
+      "categoria": "ambiente"
+    },
+    {
+      "arquivo": "ambiente/vento-frio.mp3",
+      "nome": "vento-frio",
+      "descricao": "vento frio constante (fundo em laço)",
+      "duracao_s": 30,
+      "tags": [
+        "vento",
+        "frio",
+        "ambiente",
+        "constante",
+        "fundo",
+        "laco"
+      ],
+      "origem": "cc0-base",
+      "categoria": "ambiente"
+    },
+    {
+      "arquivo": "ambiente/ondas-praia.mp3",
+      "nome": "ondas-praia",
+      "descricao": "ondas do mar quebrando na praia (fundo em laço, no ritmo do mar do cenário de praia)",
+      "duracao_s": 28,
+      "tags": [
+        "praia",
+        "mar",
+        "onda",
+        "ondas",
+        "oceano",
+        "litoral",
+        "beira",
+        "areia",
+        "ambiente",
+        "fundo",
+        "laco"
+      ],
+      "origem": "som-do-kit",
+      "categoria": "ambiente"
+    },
+    {
+      "arquivo": "sfx/onda-quebrando.mp3",
+      "nome": "onda-quebrando",
+      "descricao": "uma onda do mar quebrando e espalhando na areia",
+      "duracao_s": 4.4,
+      "tags": [
+        "onda",
+        "mar",
+        "quebrando",
+        "praia",
+        "maré",
+        "ressaca",
+        "água",
+        "espuma"
+      ],
+      "origem": "som-do-kit",
+      "categoria": "agua"
+    },
+    {
+      "arquivo": "sfx/concreto-enchendo.mp3",
+      "nome": "concreto-enchendo",
+      "descricao": "concreto mole caindo e enchendo o furo (fluxo grosso e constante)",
+      "duracao_s": 2,
+      "tags": [
+        "concreto",
+        "massa",
+        "cimento",
+        "concretagem",
+        "encher",
+        "enchendo",
+        "despejar",
+        "fundação",
+        "estaca",
+        "sapata",
+        "laje",
+        "obra"
+      ],
+      "origem": "som-do-kit",
+      "categoria": "obra"
+    }
+  ]
+}

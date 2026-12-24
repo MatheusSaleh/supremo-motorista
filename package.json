@@ -20,7 +20,9 @@
     "terrain": "node scripts/fetch-terrain.mjs",
     "dist:web": "npm run build && node scripts/zip-web.mjs",
     "studio": "vite --mode studio",
-    "studio:validar": "node scripts/validar-episodio.mjs public/studio/episodes/piloto-arena.json"
+    "studio:validar": "node scripts/validar-episodio.mjs public/studio/episodes/piloto-arena.json",
+    "studio:conferir": "node scripts/conferir-episodio.mjs",
+    "studio:sons": "node scripts/buscar-sfx.mjs"
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
