@@ -7,7 +7,10 @@ import type { Config } from '../config';
 import { COLLISION } from '../core/collisionGroups';
 import { damp, dampAngle, wrapAngle } from '../core/math';
 import type { Avatar } from './Avatar';
-import { createPlayerState, moveStateFromSpeed, type PlayerState } from './PlayerState';
+import { createPlayerState, IDLE_SPEED, moveStateFromSpeed, type PlayerState } from './PlayerState';
+
+/** Segura andar/correr se o Rapier zerar o deslocamento por um passo (senão o clip reinicia e parece travado). */
+const LOCOMOTION_HOLD = 0.12;
 
 export interface MoveIntent {
   /** Direção desejada no plano XZ (mundo), comprimento 0..1. */
@@ -42,6 +45,9 @@ export class Player {
   private jumpBufferTimer = 0;
   private targetYaw = 0;
   private actualSpeed = 0;
+  /** Velocidade usada na animação: ignora quedas de um quadro em `actualSpeed`. */
+  private locomotionSpeed = 0;
+  private locomotionHold = 0;
   private enabled = true;
   private airTime = 0;
   private readonly events: PlayerEvent[] = [];
@@ -124,6 +130,7 @@ export class Player {
     // Velocidade efetiva (após colisões) para escolher animação. Não sobrescrevemos this.velocity
     // com ela: zerar a velocidade ao encostar num degrau impede o autostep do Rapier de subir.
     this.actualSpeed = dt > 0 ? Math.hypot(moved.x, moved.z) / dt : 0;
+    this.updateLocomotionSpeed(dt);
     if (this.grounded) this.distanceWalked += Math.hypot(moved.x, moved.z);
 
     const t = this.body.translation();
@@ -150,6 +157,9 @@ export class Player {
     this.prevCenter.copy(this.currCenter);
     this.body.setTranslation(this.currCenter, true);
     this.velocity.set(0, 0, 0);
+    this.actualSpeed = 0;
+    this.locomotionSpeed = 0;
+    this.locomotionHold = 0;
     if (yaw !== undefined) this.state.yaw = this.targetYaw = yaw;
     this.syncState(1);
   }
@@ -169,6 +179,9 @@ export class Player {
     this.collider.setEnabled(on);
     this.avatar.root.visible = on;
     this.velocity.set(0, 0, 0);
+    this.actualSpeed = 0;
+    this.locomotionSpeed = 0;
+    this.locomotionHold = 0;
   }
 
   /** Verdadeiro se a cápsula cabe com os pés em `feet` (ex.: ao sair do carro). */
@@ -212,8 +225,23 @@ export class Player {
     this.state.y = c.y - (p.halfHeight + p.radius);
     this.state.z = c.z;
 
-    const hSpeed = this.actualSpeed;
+    const hSpeed = this.locomotionSpeed;
     this.state.speed = hSpeed;
     this.state.moveState = moveStateFromSpeed(hSpeed, !this.grounded, this.velocity.y, p.walkSpeed, p.runSpeed);
+  }
+
+  /**
+   * O controlador às vezes devolve deslocamento ~0 num passo, mesmo com velocidade alta.
+   * Sem esta folga a animação cai para idle e o clip de correr recomeça do zero.
+   */
+  private updateLocomotionSpeed(dt: number): void {
+    const intentSpeed = Math.hypot(this.velocity.x, this.velocity.z);
+    if (this.actualSpeed >= IDLE_SPEED || intentSpeed < IDLE_SPEED) {
+      this.locomotionSpeed = this.actualSpeed;
+      this.locomotionHold = intentSpeed >= IDLE_SPEED ? LOCOMOTION_HOLD : 0;
+      return;
+    }
+    this.locomotionHold -= dt;
+    if (this.locomotionHold <= 0) this.locomotionSpeed = this.actualSpeed;
   }
 }

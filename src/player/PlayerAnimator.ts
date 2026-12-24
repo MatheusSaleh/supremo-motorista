@@ -86,8 +86,15 @@ export class PlayerAnimator {
     const prevKey = this.currentKey;
     const fade = this.cfg.character.fadeTime;
 
-    next.reset();
-    if (key === 'jump') next.time = this.cfg.character.jumpClipOffset;
+    if (LOOPING.has(key)) {
+      // idle/walk/run: retoma o ciclo. reset() voltava ao 1º quadro e a corrida parecia travada
+      // sempre que o estado oscilava (idle ↔ run) por um quadro.
+      next.enabled = true;
+      next.paused = false;
+    } else {
+      next.reset();
+      if (key === 'jump') next.time = this.cfg.character.jumpClipOffset;
+    }
     // walk ↔ run: mantém a fase do passo para os pés não "pularem" na transição.
     if (prev && prevKey && (prevKey === 'walk' || prevKey === 'run') && (key === 'walk' || key === 'run')) {
       next.time = (prev.time / prev.getClip().duration) * next.getClip().duration;
