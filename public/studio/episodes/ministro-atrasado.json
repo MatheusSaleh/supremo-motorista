@@ -1,0 +1,557 @@
+{
+  "schema": "supremo-studio/episode-v1",
+  "id": "ministro-atrasado",
+  "kind": "short",
+  "title": "O ministro atrasado",
+  "duration": 51.67,
+  "location": "banco",
+  "actors": [
+    {
+      "id": "motorista",
+      "character": "josue",
+      "marks": [
+        {
+          "t": 0,
+          "action": "walk",
+          "at": [
+            511.4,
+            0,
+            827.3
+          ],
+          "to": [
+            515.5,
+            0,
+            828.6
+          ]
+        },
+        {
+          "t": 2.3,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.15
+        },
+        {
+          "t": 2.55,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 10.72,
+          "action": "wave",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 12.17,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 19.36,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 20.81,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 25.59,
+          "action": "wave",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 27.04,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 36.46,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 37.91,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 44.64,
+          "action": "wave",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 46.09,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        }
+      ]
+    },
+    {
+      "id": "parceiro",
+      "character": "dulce",
+      "marks": [
+        {
+          "t": 0,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.2
+        },
+        {
+          "t": 2.55,
+          "action": "wave",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 10.72,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 12.17,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 19.36,
+          "action": "wave",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 20.81,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 25.59,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 27.04,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 36.46,
+          "action": "wave",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 37.91,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 44.64,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 46.09,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "fusao",
+      "marks": [
+        {
+          "t": 0,
+          "at": [
+            507.2,
+            0,
+            826.8
+          ],
+          "yaw": 0.35
+        }
+      ]
+    }
+  ],
+  "cameras": {
+    "vertical": [
+      {
+        "time": 0,
+        "position": [
+          500.4,
+          56.9,
+          828.8
+        ],
+        "target": [
+          516.2,
+          55.9,
+          830
+        ],
+        "fov": 54,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          514.15,
+          56.14,
+          829.05
+        ],
+        "target": [
+          516.65,
+          56.04,
+          831.7
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 10.57,
+        "position": [
+          513.9,
+          56.14,
+          830.85
+        ],
+        "target": [
+          515.5,
+          56.04,
+          828.6
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 19.21,
+        "position": [
+          514.15,
+          56.14,
+          829.05
+        ],
+        "target": [
+          516.65,
+          56.04,
+          831.7
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 25.44,
+        "position": [
+          513.9,
+          56.14,
+          830.85
+        ],
+        "target": [
+          515.5,
+          56.04,
+          828.6
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 36.31,
+        "position": [
+          514.15,
+          56.14,
+          829.05
+        ],
+        "target": [
+          516.65,
+          56.04,
+          831.7
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 44.49,
+        "position": [
+          513.9,
+          56.14,
+          830.85
+        ],
+        "target": [
+          515.5,
+          56.04,
+          828.6
+        ],
+        "fov": 42,
+        "transition": "cut"
+      }
+    ],
+    "horizontal": [
+      {
+        "time": 0,
+        "position": [
+          498.8,
+          56.55,
+          828.2
+        ],
+        "target": [
+          517.2,
+          55.75,
+          830.1
+        ],
+        "fov": 36,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          513.7,
+          56.02,
+          829.25
+        ],
+        "target": [
+          516.65,
+          55.96,
+          831.7
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 10.57,
+        "position": [
+          513.4,
+          56.02,
+          830.7
+        ],
+        "target": [
+          515.5,
+          55.96,
+          828.6
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 19.21,
+        "position": [
+          513.7,
+          56.02,
+          829.25
+        ],
+        "target": [
+          516.65,
+          55.96,
+          831.7
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 25.44,
+        "position": [
+          513.4,
+          56.02,
+          830.7
+        ],
+        "target": [
+          515.5,
+          55.96,
+          828.6
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 36.31,
+        "position": [
+          513.7,
+          56.02,
+          829.25
+        ],
+        "target": [
+          516.65,
+          55.96,
+          831.7
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 44.49,
+        "position": [
+          513.4,
+          56.02,
+          830.7
+        ],
+        "target": [
+          515.5,
+          55.96,
+          828.6
+        ],
+        "fov": 32,
+        "transition": "cut"
+      }
+    ]
+  },
+  "dialogue": [
+    {
+      "t": 0.45,
+      "end": 10.4,
+      "speaker": "Dulce",
+      "text": "Eu presido o expediente, não um passeio. Cada minuto parado é uma sessão adiada.",
+      "voice": "audio/studio/ministro-atrasado/01-dulce.wav"
+    },
+    {
+      "t": 10.72,
+      "end": 19.04,
+      "speaker": "Josué",
+      "text": "A senhora pediu a porta em dois minutos. O relógio pediu quatro.",
+      "voice": "audio/studio/ministro-atrasado/02-josue.wav"
+    },
+    {
+      "t": 19.36,
+      "end": 25.27,
+      "speaker": "Dulce",
+      "text": "Atraso não entra na ata. Entra na gorjeta.",
+      "voice": "audio/studio/ministro-atrasado/03-dulce.wav"
+    },
+    {
+      "t": 25.59,
+      "end": 36.14,
+      "speaker": "Josué",
+      "text": "A ata pode esperar. O carro, não. A rua já estava em fila antes da senhora descer.",
+      "voice": "audio/studio/ministro-atrasado/04-josue.wav"
+    },
+    {
+      "t": 36.46,
+      "end": 44.32,
+      "speaker": "Dulce",
+      "text": "Então acelera. Sessão adiada não volta no mesmo minuto.",
+      "voice": "audio/studio/ministro-atrasado/05-dulce.wav"
+    },
+    {
+      "t": 44.64,
+      "end": 50.55,
+      "speaker": "Josué",
+      "text": "Acelero. A pressa da senhora chegou antes da senhora.",
+      "voice": "audio/studio/ministro-atrasado/06-josue.wav"
+    }
+  ],
+  "cards": [],
+  "audio": {
+    "music": "audio/music/bossa_town.mp3",
+    "volume": 0.14
+  }
+}

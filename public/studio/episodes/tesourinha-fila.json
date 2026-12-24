@@ -1,0 +1,103 @@
+{
+  "schema": "supremo-studio/episode-v1",
+  "id": "tesourinha-fila",
+  "kind": "short",
+  "title": "A tesourinha que alongou a corrida",
+  "duration": 42.6,
+  "location": "tesourinha",
+  "actors": [
+    {
+      "id": "motorista",
+      "character": "josue",
+      "marks": [
+        { "t": 0, "action": "sit", "at": [720, 0, 1057.2], "yaw": 1.5708 }
+      ]
+    },
+    {
+      "id": "passageira",
+      "character": "dulce",
+      "marks": [
+        { "t": 0, "action": "sit", "at": [720, 0, 1057.2], "yaw": 1.5708 }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "fusao",
+      "marks": [
+        { "t": 0, "at": [720, 0, 1057.2], "yaw": 1.5708, "to": [736, 0, 1057.2] },
+        { "t": 3.2, "at": [736, 0, 1057.2], "yaw": 1.5708 },
+        { "t": 17.5, "at": [736, 0, 1057.2], "yaw": 1.5708, "to": [738.2, 0, 1057.2] },
+        { "t": 19.6, "at": [738.2, 0, 1057.2], "yaw": 1.5708 }
+      ]
+    },
+    {
+      "id": "equinocio",
+      "marks": [
+        { "t": 0, "at": [742.4, 0, 1057.2], "yaw": 1.5708 }
+      ]
+    },
+    {
+      "id": "lexo",
+      "marks": [
+        { "t": 0, "at": [747.2, 0, 1057.2], "yaw": 1.5708 }
+      ]
+    },
+    {
+      "id": "corolinha",
+      "marks": [
+        { "t": 0, "at": [712, 0, 1063.2], "yaw": 1.15 },
+        { "t": 8.6, "at": [712, 0, 1063.2], "yaw": 1.15, "to": [728.8, 0, 1058.2] },
+        { "t": 12.4, "at": [728.8, 0, 1058.2], "yaw": 1.5708 }
+      ]
+    }
+  ],
+  "cameras": {
+    "vertical": [
+      { "time": 0, "position": [708.4, 70.45, 1053.4], "target": [726.5, 69.5, 1057.5], "fov": 44, "transition": "cut" },
+      { "time": 0.7, "position": [720.1, 70.5, 1061.4], "target": [722.65, 70.1, 1057.6], "fov": 32, "transition": "cut" },
+      { "time": 3.2, "position": [732.6, 70.55, 1061.4], "target": [735.15, 70.15, 1057.6], "fov": 30, "transition": "smooth" },
+      { "time": 6.49, "position": [735.0, 70.55, 1062.4], "target": [735.4, 69.95, 1057.5], "fov": 32, "transition": "cut" },
+      { "time": 9.3, "position": [726.5, 70.7, 1052.6], "target": [744.0, 69.55, 1058.0], "fov": 46, "transition": "cut" },
+      { "time": 12.38, "position": [718.5, 70.6, 1053.0], "target": [732.0, 69.55, 1058.2], "fov": 42, "transition": "cut" },
+      { "time": 15.1, "position": [735.0, 70.55, 1062.4], "target": [735.4, 69.95, 1057.5], "fov": 32, "transition": "cut" },
+      { "time": 17.5, "position": [727.2, 70.65, 1052.8], "target": [745.5, 69.55, 1057.8], "fov": 46, "transition": "cut" },
+      { "time": 19.6, "position": [737.2, 70.55, 1062.4], "target": [737.6, 69.95, 1057.5], "fov": 32, "transition": "cut" },
+      { "time": 21.5, "position": [734.8, 70.55, 1061.4], "target": [737.35, 70.15, 1057.6], "fov": 30, "transition": "cut" },
+      { "time": 25.98, "position": [737.2, 70.55, 1062.4], "target": [737.6, 69.95, 1057.5], "fov": 32, "transition": "cut" },
+      { "time": 29.4, "position": [728.0, 70.8, 1052.4], "target": [746.0, 69.6, 1058.0], "fov": 48, "transition": "cut" },
+      { "time": 31.7, "position": [734.8, 70.55, 1061.4], "target": [737.35, 70.15, 1057.6], "fov": 30, "transition": "cut" },
+      { "time": 34.17, "position": [737.2, 70.55, 1062.4], "target": [737.6, 69.95, 1057.5], "fov": 32, "transition": "cut" },
+      { "time": 38.4, "position": [727.2, 70.65, 1052.8], "target": [745.5, 69.55, 1057.8], "fov": 46, "transition": "cut" }
+    ],
+    "horizontal": [
+      { "time": 0, "position": [707.5, 70.35, 1052.8], "target": [728.0, 69.5, 1057.4], "fov": 36, "transition": "cut" },
+      { "time": 0.7, "position": [720.3, 70.45, 1061.2], "target": [722.7, 70.05, 1057.6], "fov": 28, "transition": "cut" },
+      { "time": 3.2, "position": [732.8, 70.5, 1061.2], "target": [735.2, 70.1, 1057.6], "fov": 28, "transition": "smooth" },
+      { "time": 6.49, "position": [735.2, 70.5, 1062.2], "target": [735.5, 69.95, 1057.4], "fov": 28, "transition": "cut" },
+      { "time": 12.38, "position": [725.0, 70.5, 1051.8], "target": [744.0, 69.55, 1057.8], "fov": 36, "transition": "cut" },
+      { "time": 21.5, "position": [735.0, 70.5, 1061.2], "target": [737.4, 70.1, 1057.6], "fov": 28, "transition": "cut" },
+      { "time": 25.98, "position": [737.4, 70.5, 1062.2], "target": [737.7, 69.95, 1057.4], "fov": 28, "transition": "cut" },
+      { "time": 34.17, "position": [737.4, 70.5, 1062.2], "target": [737.7, 69.95, 1057.4], "fov": 28, "transition": "cut" },
+      { "time": 38.4, "position": [726.0, 70.55, 1052.2], "target": [745.0, 69.55, 1057.6], "fov": 36, "transition": "cut" }
+    ]
+  },
+  "dialogue": [
+    { "t": 0.7, "end": 6.213, "speaker": "Dulce", "text": "Dois minutos. Eu pedi a porta em dois minutos.", "voice": "audio/studio/tesourinha-fila/01-dulce.wav" },
+    { "t": 6.49, "end": 12.105, "speaker": "Josué", "text": "A senhora pediu dois. A rua pediu a fila inteira.", "voice": "audio/studio/tesourinha-fila/02-josue.wav" },
+    { "t": 12.38, "end": 17.222, "speaker": "Josué", "text": "Todo mundo viu o mesmo caminho curto e entrou junto.", "voice": "audio/studio/tesourinha-fila/03-josue.wav" },
+    { "t": 17.5, "end": 21.223, "speaker": "Josué", "text": "O caminho curto virou o caminho parado.", "voice": "audio/studio/tesourinha-fila/04-josue.wav" },
+    { "t": 21.5, "end": 25.704, "speaker": "Dulce", "text": "Então o atalho não era atalho.", "voice": "audio/studio/tesourinha-fila/05-dulce.wav" },
+    { "t": 25.98, "end": 31.423, "speaker": "Josué", "text": "Era. Até a cidade inteira descobrir.", "voice": "audio/studio/tesourinha-fila/06-josue.wav" },
+    { "t": 31.7, "end": 33.894, "speaker": "Dulce", "text": "E a sessão?", "voice": "audio/studio/tesourinha-fila/07-dulce.wav" },
+    { "t": 34.17, "end": 41.106, "speaker": "Josué", "text": "A sessão começa quando a fila lembrar que ela também é rua.", "voice": "audio/studio/tesourinha-fila/08-josue.wav" }
+  ],
+  "cards": [],
+  "audio": {
+    "music": "audio/music/bossa_town.mp3",
+    "volume": 0.1,
+    "effects": [
+      { "t": 0.15, "src": "audio/car/horn.ogg", "volume": 0.32 }
+    ]
+  }
+}

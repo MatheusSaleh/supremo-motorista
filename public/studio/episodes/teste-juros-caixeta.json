@@ -3,32 +3,38 @@
   "id": "teste-juros-caixeta",
   "kind": "short",
   "title": "Juros explicados em gorjeta",
-  "duration": 32,
-  "location": "arena",
+  "duration": 40.5,
+  "location": "banco",
   "actors": [
     {
       "id": "motorista",
       "character": "josue",
       "marks": [
-        { "t": 0, "action": "idle", "at": [1.6, 0, 2.4], "yaw": -0.7 },
-        { "t": 1.2, "action": "walk", "at": [1.6, 0, 2.4], "to": [0.7, 0, 1.5] },
-        { "t": 4.2, "action": "idle", "at": [0.7, 0, 1.5], "yaw": -1.5 },
-        { "t": 16.4, "action": "wave", "at": [0.7, 0, 1.5], "yaw": -1.4 },
-        { "t": 19.2, "action": "idle", "at": [0.7, 0, 1.5], "yaw": -1.5 },
-        { "t": 27.4, "action": "wave", "at": [0.7, 0, 1.5], "yaw": -1.3 }
+        { "t": 0, "action": "walk", "at": [511.4, 0, 827.3], "to": [515.5, 0, 828.6] },
+        { "t": 2.4, "action": "idle", "at": [515.5, 0, 828.6], "yaw": 0.08 },
+        { "t": 4.4, "action": "wave", "at": [515.5, 0, 828.6], "yaw": 0.1 },
+        { "t": 5.4, "action": "idle", "at": [515.5, 0, 828.6], "yaw": 0.08 },
+        { "t": 13.1, "action": "wave", "at": [515.5, 0, 828.6], "yaw": 0.04 },
+        { "t": 15.3, "action": "idle", "at": [515.5, 0, 828.6], "yaw": 0.08 },
+        { "t": 29.5, "action": "wave", "at": [515.5, 0, 828.6], "yaw": 0.06 },
+        { "t": 31.5, "action": "idle", "at": [515.5, 0, 828.6], "yaw": 0.08 },
+        { "t": 34.4, "action": "idle", "at": [515.5, 0, 828.6], "yaw": 0.02 }
       ]
     },
     {
       "id": "banqueiro",
       "character": "caixeta",
       "marks": [
-        { "t": 0, "action": "idle", "at": [-1.8, 0, 2.2], "yaw": 0.9 },
-        { "t": 4.4, "action": "walk", "at": [-1.8, 0, 2.2], "to": [-0.6, 0, 1.6] },
-        { "t": 7.6, "action": "idle", "at": [-0.6, 0, 1.6], "yaw": 1.65 },
-        { "t": 8.2, "action": "wave", "at": [-0.6, 0, 1.6], "yaw": 1.6 },
-        { "t": 11.4, "action": "idle", "at": [-0.6, 0, 1.6], "yaw": 1.65 },
-        { "t": 22.2, "action": "wave", "at": [-0.6, 0, 1.6], "yaw": 1.55 },
-        { "t": 25.4, "action": "idle", "at": [-0.6, 0, 1.6], "yaw": 1.65 }
+        { "t": 0, "action": "idle", "at": [517.3, 0, 832.3], "yaw": 3.35 },
+        { "t": 1.5, "action": "walk", "at": [517.3, 0, 832.3], "to": [516.7, 0, 831.8] },
+        { "t": 2.6, "action": "wave", "at": [516.7, 0, 831.8], "yaw": 3.18 },
+        { "t": 4.3, "action": "idle", "at": [516.7, 0, 831.8], "yaw": 3.22 },
+        { "t": 5.6, "action": "wave", "at": [516.7, 0, 831.8], "yaw": 3.16 },
+        { "t": 8.0, "action": "idle", "at": [516.7, 0, 831.8], "yaw": 3.22 },
+        { "t": 21.5, "action": "wave", "at": [516.7, 0, 831.8], "yaw": 3.14 },
+        { "t": 24.0, "action": "idle", "at": [516.7, 0, 831.8], "yaw": 3.22 },
+        { "t": 34.3, "action": "wave", "at": [516.7, 0, 831.8], "yaw": 3.2 },
+        { "t": 36.5, "action": "idle", "at": [516.7, 0, 831.8], "yaw": 3.28 }
       ]
     }
   ],
@@ -36,35 +42,49 @@
     {
       "id": "fusao",
       "marks": [
-        { "t": 0, "at": [0.2, 0, -0.4], "yaw": 0.15 }
+        { "t": 0, "at": [507.2, 0, 826.8], "yaw": 0.35 }
       ]
     }
   ],
   "cameras": {
     "vertical": [
-      { "time": 0, "position": [4.8, 2.6, 7.4], "target": [0.1, 1.15, 1.6], "fov": 58, "transition": "cut" },
-      { "time": 4.2, "position": [1.7, 1.55, 3.5], "target": [-0.7, 1.4, 1.7], "fov": 40, "transition": "cut" },
-      { "time": 8.0, "position": [-1.9, 1.55, 3.4], "target": [0.7, 1.4, 1.5], "fov": 40, "transition": "cut" },
-      { "time": 16.2, "position": [1.6, 1.55, 3.4], "target": [-0.6, 1.4, 1.6], "fov": 40, "transition": "cut" },
-      { "time": 22.0, "position": [-1.8, 1.55, 3.3], "target": [0.7, 1.4, 1.5], "fov": 40, "transition": "cut" },
-      { "time": 27.2, "position": [1.5, 1.6, 3.6], "target": [-0.5, 1.35, 1.6], "fov": 42, "transition": "cut" }
+      { "time": 0, "position": [500.4, 56.9, 828.8], "target": [516.2, 55.9, 830.0], "fov": 54, "transition": "cut" },
+      { "time": 2.5, "position": [513.9, 56.14, 830.85], "target": [515.5, 56.04, 828.6], "fov": 42, "transition": "cut" },
+      { "time": 4.2, "position": [514.05, 56.08, 830.7], "target": [515.45, 56.04, 828.7], "fov": 40, "transition": "smooth" },
+      { "time": 5.5, "position": [514.15, 56.14, 829.05], "target": [516.65, 56.04, 831.7], "fov": 42, "transition": "cut" },
+      { "time": 8.8, "position": [514.4, 56.08, 829.3], "target": [516.65, 56.05, 831.7], "fov": 40, "transition": "smooth" },
+      { "time": 12.8, "position": [513.9, 56.14, 830.9], "target": [515.5, 56.02, 828.6], "fov": 42, "transition": "cut" },
+      { "time": 17.4, "position": [514.1, 56.08, 830.65], "target": [515.5, 56.04, 828.6], "fov": 40, "transition": "smooth" },
+      { "time": 21.4, "position": [514.2, 56.14, 829.1], "target": [516.7, 56.04, 831.8], "fov": 42, "transition": "cut" },
+      { "time": 25.6, "position": [514.45, 56.08, 829.35], "target": [516.7, 56.05, 831.8], "fov": 40, "transition": "smooth" },
+      { "time": 29.3, "position": [513.95, 56.14, 830.85], "target": [515.5, 56.02, 828.6], "fov": 42, "transition": "cut" },
+      { "time": 32.0, "position": [514.15, 56.08, 830.6], "target": [515.5, 56.04, 828.6], "fov": 40, "transition": "smooth" },
+      { "time": 34.2, "position": [514.1, 56.16, 829.0], "target": [516.7, 56.05, 831.8], "fov": 44, "transition": "cut" },
+      { "time": 37.4, "position": [514.35, 56.1, 829.25], "target": [516.7, 56.06, 831.8], "fov": 41, "transition": "smooth" }
     ],
     "horizontal": [
-      { "time": 0, "position": [6.4, 2.4, 6.6], "target": [0.1, 1.1, 1.4], "fov": 40, "transition": "cut" },
-      { "time": 4.2, "position": [1.9, 1.5, 3.1], "target": [-0.7, 1.35, 1.7], "fov": 30, "transition": "cut" },
-      { "time": 8.0, "position": [-2.1, 1.5, 3.0], "target": [0.7, 1.35, 1.5], "fov": 30, "transition": "cut" },
-      { "time": 16.2, "position": [1.8, 1.5, 3.0], "target": [-0.6, 1.35, 1.6], "fov": 30, "transition": "cut" },
-      { "time": 22.0, "position": [-2.0, 1.5, 2.9], "target": [0.7, 1.35, 1.5], "fov": 30, "transition": "cut" },
-      { "time": 27.2, "position": [1.7, 1.55, 3.2], "target": [-0.5, 1.3, 1.6], "fov": 32, "transition": "cut" }
+      { "time": 0, "position": [498.8, 56.55, 828.2], "target": [517.2, 55.75, 830.1], "fov": 36, "transition": "cut" },
+      { "time": 2.5, "position": [513.4, 56.02, 830.7], "target": [515.5, 55.96, 828.6], "fov": 32, "transition": "cut" },
+      { "time": 4.2, "position": [513.55, 55.98, 830.55], "target": [515.45, 55.96, 828.7], "fov": 30, "transition": "smooth" },
+      { "time": 5.5, "position": [513.7, 56.02, 829.25], "target": [516.65, 55.96, 831.7], "fov": 32, "transition": "cut" },
+      { "time": 8.8, "position": [513.95, 55.98, 829.45], "target": [516.65, 55.97, 831.7], "fov": 30, "transition": "smooth" },
+      { "time": 12.8, "position": [513.4, 56.02, 830.7], "target": [515.5, 55.94, 828.6], "fov": 32, "transition": "cut" },
+      { "time": 17.4, "position": [513.6, 55.98, 830.5], "target": [515.5, 55.96, 828.6], "fov": 30, "transition": "smooth" },
+      { "time": 21.4, "position": [513.75, 56.02, 829.3], "target": [516.7, 55.96, 831.8], "fov": 32, "transition": "cut" },
+      { "time": 25.6, "position": [514.0, 55.98, 829.5], "target": [516.7, 55.97, 831.8], "fov": 30, "transition": "smooth" },
+      { "time": 29.3, "position": [513.45, 56.02, 830.65], "target": [515.5, 55.94, 828.6], "fov": 32, "transition": "cut" },
+      { "time": 32.0, "position": [513.65, 55.98, 830.45], "target": [515.5, 55.96, 828.6], "fov": 30, "transition": "smooth" },
+      { "time": 34.2, "position": [513.65, 56.04, 829.2], "target": [516.7, 55.97, 831.8], "fov": 34, "transition": "cut" },
+      { "time": 37.4, "position": [513.9, 56.0, 829.4], "target": [516.7, 55.98, 831.8], "fov": 31, "transition": "smooth" }
     ]
   },
   "dialogue": [
-    { "t": 0.4, "end": 4.0, "speaker": "Josué", "text": "Doutor Caixeta, o que são juros compostos?" },
-    { "t": 4.4, "end": 8.0, "speaker": "Caixeta", "text": "É a gorjeta que o banco dá a ele mesmo, todo mês, com o seu dinheiro." },
-    { "t": 8.4, "end": 15.8, "speaker": "Josué", "text": "Então se eu deixar cem no Banco Confiança, o banco fica com a gorjeta e eu fico com o recibo?" },
-    { "t": 16.2, "end": 21.6, "speaker": "Caixeta", "text": "O recibo rende pouco, Josué. O juro rende em cima do juro." },
-    { "t": 22.0, "end": 27.0, "speaker": "Josué", "text": "Anotado. A aula foi de graça." },
-    { "t": 27.4, "end": 31.4, "speaker": "Caixeta", "text": "A aula, sim. O juro, não." }
+    { "t": 0.5, "end": 5.2, "speaker": "Josué", "text": "Doutor Caixeta, o que são juros compostos?", "voice": "audio/studio/teste-juros-caixeta/01-josue.wav" },
+    { "t": 5.6, "end": 12.5, "speaker": "Caixeta", "text": "É a gorjeta que o banco dá a ele mesmo, todo mês, com o seu dinheiro.", "voice": "audio/studio/teste-juros-caixeta/02-caixeta.wav" },
+    { "t": 12.9, "end": 21.1, "speaker": "Josué", "text": "Então se eu deixar cem no Banco Confiança, o banco fica com a gorjeta e eu fico com o recibo?", "voice": "audio/studio/teste-juros-caixeta/03-josue.wav" },
+    { "t": 21.5, "end": 29.0, "speaker": "Caixeta", "text": "O recibo rende pouco, Josué. O juro rende em cima do juro.", "voice": "audio/studio/teste-juros-caixeta/04-caixeta.wav" },
+    { "t": 29.4, "end": 33.9, "speaker": "Josué", "text": "Anotado. A aula foi de graça.", "voice": "audio/studio/teste-juros-caixeta/05-josue.wav" },
+    { "t": 34.3, "end": 39.4, "speaker": "Caixeta", "text": "A aula, sim. O juro, não.", "voice": "audio/studio/teste-juros-caixeta/06-caixeta.wav" }
   ],
   "audio": {
     "music": "audio/music/bossa_town.mp3",

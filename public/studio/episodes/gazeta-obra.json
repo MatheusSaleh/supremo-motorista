@@ -1,0 +1,389 @@
+{
+  "schema": "supremo-studio/episode-v1",
+  "id": "gazeta-obra",
+  "kind": "short",
+  "title": "Gazeta: obra de seis meses",
+  "duration": 44.51,
+  "location": "jornal",
+  "actors": [
+    {
+      "id": "motorista",
+      "character": "josue",
+      "marks": [
+        {
+          "t": 0,
+          "action": "walk",
+          "at": [
+            489.2,
+            0,
+            897.5
+          ],
+          "to": [
+            491.8,
+            0,
+            899
+          ]
+        },
+        {
+          "t": 2.3,
+          "action": "idle",
+          "at": [
+            491.8,
+            0,
+            899
+          ],
+          "yaw": 0.15
+        },
+        {
+          "t": 2.55,
+          "action": "wave",
+          "at": [
+            491.8,
+            0,
+            899
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 9.11,
+          "action": "wave",
+          "at": [
+            491.8,
+            0,
+            899
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 10.56,
+          "action": "idle",
+          "at": [
+            491.8,
+            0,
+            899
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 17.54,
+          "action": "wave",
+          "at": [
+            491.8,
+            0,
+            899
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 18.99,
+          "action": "idle",
+          "at": [
+            491.8,
+            0,
+            899
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 28.72,
+          "action": "wave",
+          "at": [
+            491.8,
+            0,
+            899
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 30.17,
+          "action": "idle",
+          "at": [
+            491.8,
+            0,
+            899
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 36.88,
+          "action": "wave",
+          "at": [
+            491.8,
+            0,
+            899
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 38.33,
+          "action": "idle",
+          "at": [
+            491.8,
+            0,
+            899
+          ],
+          "yaw": 0.1
+        }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "fusao",
+      "marks": [
+        {
+          "t": 0,
+          "at": [
+            484.8,
+            0,
+            895.7
+          ],
+          "yaw": 0.35
+        }
+      ]
+    }
+  ],
+  "cameras": {
+    "vertical": [
+      {
+        "time": 0,
+        "position": [
+          481.2,
+          59.33,
+          898.3
+        ],
+        "target": [
+          493,
+          58.379999999999995,
+          899.8
+        ],
+        "fov": 52,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          489.5,
+          58.73,
+          900.8
+        ],
+        "target": [
+          491.8,
+          58.379999999999995,
+          899
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 8.96,
+        "position": [
+          489.5,
+          58.73,
+          900.8
+        ],
+        "target": [
+          491.8,
+          58.379999999999995,
+          899
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 17.39,
+        "position": [
+          489.5,
+          58.73,
+          900.8
+        ],
+        "target": [
+          491.8,
+          58.379999999999995,
+          899
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 28.57,
+        "position": [
+          489.5,
+          58.73,
+          900.8
+        ],
+        "target": [
+          491.8,
+          58.379999999999995,
+          899
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 36.73,
+        "position": [
+          489.5,
+          58.73,
+          900.8
+        ],
+        "target": [
+          491.8,
+          58.379999999999995,
+          899
+        ],
+        "fov": 40,
+        "transition": "cut"
+      }
+    ],
+    "horizontal": [
+      {
+        "time": 0,
+        "position": [
+          479.2,
+          59.03,
+          897.9
+        ],
+        "target": [
+          493.40000000000003,
+          58.379999999999995,
+          899.8
+        ],
+        "fov": 34,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          489.5,
+          58.73,
+          900.8
+        ],
+        "target": [
+          491.8,
+          58.379999999999995,
+          899
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 8.96,
+        "position": [
+          489.5,
+          58.73,
+          900.8
+        ],
+        "target": [
+          491.8,
+          58.379999999999995,
+          899
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 17.39,
+        "position": [
+          489.5,
+          58.73,
+          900.8
+        ],
+        "target": [
+          491.8,
+          58.379999999999995,
+          899
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 28.57,
+        "position": [
+          489.5,
+          58.73,
+          900.8
+        ],
+        "target": [
+          491.8,
+          58.379999999999995,
+          899
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 36.73,
+        "position": [
+          489.5,
+          58.73,
+          900.8
+        ],
+        "target": [
+          491.8,
+          58.379999999999995,
+          899
+        ],
+        "fov": 30,
+        "transition": "cut"
+      }
+    ]
+  },
+  "dialogue": [
+    {
+      "t": 0.45,
+      "end": 8.79,
+      "speaker": "Josué",
+      "text": "Manchete da Gazeta: a obra de seis meses virou seis anos, e o tapume pediu aposentadoria.",
+      "voice": "audio/studio/gazeta-obra/01-josue.wav"
+    },
+    {
+      "t": 9.11,
+      "end": 17.22,
+      "speaker": "Josué",
+      "text": "A nota diz que o prazo mudou de estação. O buraco continuou no mesmo lugar.",
+      "voice": "audio/studio/gazeta-obra/02-josue.wav"
+    },
+    {
+      "t": 17.54,
+      "end": 28.4,
+      "speaker": "Josué",
+      "text": "Isso é a nossa versão de pastelão. A Gazeta inventa o prazo. A rua inventa o desvio.",
+      "voice": "audio/studio/gazeta-obra/03-josue.wav"
+    },
+    {
+      "t": 28.72,
+      "end": 36.56,
+      "speaker": "Josué",
+      "text": "No fim, o tapume foi promovido a ponto de espera da própria obra.",
+      "voice": "audio/studio/gazeta-obra/04-josue.wav"
+    },
+    {
+      "t": 36.88,
+      "end": 43.39,
+      "speaker": "Josué",
+      "text": "Seis meses viraram seis anos, e o prazo ainda pediu mais um carimbo.",
+      "voice": "audio/studio/gazeta-obra/05-josue.wav"
+    }
+  ],
+  "cards": [
+    {
+      "t": 0.45,
+      "end": 9.19,
+      "kind": "gazeta",
+      "title": "GAZETA DA TESOURINHA · Edição extra",
+      "text": "Obra de seis meses vira seis anos, e o tapume pede aposentadoria."
+    },
+    {
+      "t": 36.88,
+      "end": 43.79,
+      "kind": "gazeta",
+      "title": "GAZETA DA TESOURINHA · Dia seguinte",
+      "text": "Tapume ganha crachá e passa a fiscalizar a própria obra."
+    }
+  ],
+  "audio": {
+    "music": "audio/music/bossa_town.mp3",
+    "volume": 0.14
+  }
+}

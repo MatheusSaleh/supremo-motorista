@@ -1,0 +1,719 @@
+{
+  "schema": "supremo-studio/episode-v1",
+  "id": "juros-gorjeta",
+  "kind": "short",
+  "title": "Juros explicados em gorjeta",
+  "duration": 72.09,
+  "location": "banco",
+  "actors": [
+    {
+      "id": "motorista",
+      "character": "josue",
+      "marks": [
+        {
+          "t": 0,
+          "action": "walk",
+          "at": [
+            511.4,
+            0,
+            827.3
+          ],
+          "to": [
+            515.5,
+            0,
+            828.6
+          ]
+        },
+        {
+          "t": 2.3,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.15
+        },
+        {
+          "t": 2.55,
+          "action": "wave",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 6.22,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 7.67,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 14.05,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 15.5,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 26.16,
+          "action": "wave",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 27.61,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 35.51,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 36.96,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 46.24,
+          "action": "wave",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 47.69,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 52.89,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 54.34,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 60.46,
+          "action": "wave",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 61.91,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        }
+      ]
+    },
+    {
+      "id": "parceiro",
+      "character": "caixeta",
+      "marks": [
+        {
+          "t": 0,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.2
+        },
+        {
+          "t": 2.55,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 6.22,
+          "action": "wave",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 7.67,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 14.05,
+          "action": "wave",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 15.5,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 26.16,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 27.61,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 35.51,
+          "action": "wave",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 36.96,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 46.24,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 47.69,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 52.89,
+          "action": "wave",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 54.34,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 60.46,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 61.91,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "fusao",
+      "marks": [
+        {
+          "t": 0,
+          "at": [
+            507.2,
+            0,
+            826.8
+          ],
+          "yaw": 0.35
+        }
+      ]
+    }
+  ],
+  "cameras": {
+    "vertical": [
+      {
+        "time": 0,
+        "position": [
+          500.4,
+          56.9,
+          828.8
+        ],
+        "target": [
+          516.2,
+          55.9,
+          830
+        ],
+        "fov": 54,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          513.9,
+          56.14,
+          830.85
+        ],
+        "target": [
+          515.5,
+          56.04,
+          828.6
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 6.07,
+        "position": [
+          514.15,
+          56.14,
+          829.05
+        ],
+        "target": [
+          516.65,
+          56.04,
+          831.7
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 13.9,
+        "position": [
+          514.15,
+          56.14,
+          829.05
+        ],
+        "target": [
+          516.65,
+          56.04,
+          831.7
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 26.01,
+        "position": [
+          513.9,
+          56.14,
+          830.85
+        ],
+        "target": [
+          515.5,
+          56.04,
+          828.6
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 35.36,
+        "position": [
+          514.15,
+          56.14,
+          829.05
+        ],
+        "target": [
+          516.65,
+          56.04,
+          831.7
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 46.09,
+        "position": [
+          513.9,
+          56.14,
+          830.85
+        ],
+        "target": [
+          515.5,
+          56.04,
+          828.6
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 52.74,
+        "position": [
+          514.15,
+          56.14,
+          829.05
+        ],
+        "target": [
+          516.65,
+          56.04,
+          831.7
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 60.31,
+        "position": [
+          513.9,
+          56.14,
+          830.85
+        ],
+        "target": [
+          515.5,
+          56.04,
+          828.6
+        ],
+        "fov": 42,
+        "transition": "cut"
+      }
+    ],
+    "horizontal": [
+      {
+        "time": 0,
+        "position": [
+          498.8,
+          56.55,
+          828.2
+        ],
+        "target": [
+          517.2,
+          55.75,
+          830.1
+        ],
+        "fov": 36,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          513.4,
+          56.02,
+          830.7
+        ],
+        "target": [
+          515.5,
+          55.96,
+          828.6
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 6.07,
+        "position": [
+          513.7,
+          56.02,
+          829.25
+        ],
+        "target": [
+          516.65,
+          55.96,
+          831.7
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 13.9,
+        "position": [
+          513.7,
+          56.02,
+          829.25
+        ],
+        "target": [
+          516.65,
+          55.96,
+          831.7
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 26.01,
+        "position": [
+          513.4,
+          56.02,
+          830.7
+        ],
+        "target": [
+          515.5,
+          55.96,
+          828.6
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 35.36,
+        "position": [
+          513.7,
+          56.02,
+          829.25
+        ],
+        "target": [
+          516.65,
+          55.96,
+          831.7
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 46.09,
+        "position": [
+          513.4,
+          56.02,
+          830.7
+        ],
+        "target": [
+          515.5,
+          55.96,
+          828.6
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 52.74,
+        "position": [
+          513.7,
+          56.02,
+          829.25
+        ],
+        "target": [
+          516.65,
+          55.96,
+          831.7
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 60.31,
+        "position": [
+          513.4,
+          56.02,
+          830.7
+        ],
+        "target": [
+          515.5,
+          55.96,
+          828.6
+        ],
+        "fov": 32,
+        "transition": "cut"
+      }
+    ]
+  },
+  "dialogue": [
+    {
+      "t": 0.45,
+      "end": 5.9,
+      "speaker": "Josué",
+      "text": "Doutor Caixeta, o que são juros compostos?",
+      "voice": "audio/studio/juros-gorjeta/01-josue.wav"
+    },
+    {
+      "t": 6.22,
+      "end": 13.73,
+      "speaker": "Caixeta",
+      "text": "É a gorjeta que o banco dá a ele mesmo, todo mês, com o seu dinheiro.",
+      "voice": "audio/studio/juros-gorjeta/02-caixeta.wav"
+    },
+    {
+      "t": 14.05,
+      "end": 25.84,
+      "speaker": "Caixeta",
+      "text": "No juro simples, a conta cobra uma vez. No composto, o juro de ontem também entra na conta de hoje.",
+      "voice": "audio/studio/juros-gorjeta/03-caixeta.wav"
+    },
+    {
+      "t": 26.16,
+      "end": 35.19,
+      "speaker": "Josué",
+      "text": "Então se eu deixo cem no Banco Confiança e ganho um por mês, no mês seguinte esse um também rende?",
+      "voice": "audio/studio/juros-gorjeta/04-josue.wav"
+    },
+    {
+      "t": 35.51,
+      "end": 45.92,
+      "speaker": "Caixeta",
+      "text": "Rende. O recibo quase não mexe. O juro é que rende em cima do juro.",
+      "voice": "audio/studio/juros-gorjeta/05-caixeta.wav"
+    },
+    {
+      "t": 46.24,
+      "end": 52.57,
+      "speaker": "Josué",
+      "text": "No fim, a gorjeta cresce e o recibo continua com cara de recibo.",
+      "voice": "audio/studio/juros-gorjeta/06-josue.wav"
+    },
+    {
+      "t": 52.89,
+      "end": 60.14,
+      "speaker": "Caixeta",
+      "text": "Aula clara. Consultoria assim costuma ter uma pequena taxa.",
+      "voice": "audio/studio/juros-gorjeta/07-caixeta.wav"
+    },
+    {
+      "t": 60.46,
+      "end": 70.97,
+      "speaker": "Josué",
+      "text": "A aula foi de graça, doutor. Juros compostos: o senhor entendeu ganhando, agora entende perdendo.",
+      "voice": "audio/studio/juros-gorjeta/08-josue.wav"
+    }
+  ],
+  "cards": [
+    {
+      "t": 26.16,
+      "end": 35.589999999999996,
+      "kind": "nota",
+      "title": "Exemplo didático",
+      "text": "Não é taxa de mercado: 100 rende 1. No mês seguinte, esse 1 também rende."
+    }
+  ],
+  "audio": {
+    "music": "audio/music/bossa_town.mp3",
+    "volume": 0.14
+  }
+}

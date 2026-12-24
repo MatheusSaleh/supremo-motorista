@@ -1,0 +1,345 @@
+[
+    {
+        "episode":  "juros-gorjeta",
+        "file":  "01-josue.wav",
+        "speaker":  "josue",
+        "seconds":  5.333,
+        "text":  "Doutor Caixeta, o que sÃ£o juros compostos?"
+    },
+    {
+        "episode":  "juros-gorjeta",
+        "file":  "02-caixeta.wav",
+        "speaker":  "caixeta",
+        "seconds":  7.385,
+        "text":  "Ã‰ a gorjeta que o banco dÃ¡ a ele mesmo, todo mÃªs, com o seu dinheiro."
+    },
+    {
+        "episode":  "juros-gorjeta",
+        "file":  "03-caixeta.wav",
+        "speaker":  "caixeta",
+        "seconds":  11.666,
+        "text":  "No juro simples, a conta cobra uma vez. No composto, o juro de ontem tambÃ©m entra na conta de hoje."
+    },
+    {
+        "episode":  "juros-gorjeta",
+        "file":  "04-josue.wav",
+        "speaker":  "josue",
+        "seconds":  8.906,
+        "text":  "EntÃ£o se eu deixo cem no Banco ConfianÃ§a e ganho um por mÃªs, no mÃªs seguinte esse um tambÃ©m rende?"
+    },
+    {
+        "episode":  "juros-gorjeta",
+        "file":  "05-caixeta.wav",
+        "speaker":  "caixeta",
+        "seconds":  10.293,
+        "text":  "Rende. O recibo quase nÃ£o mexe. O juro Ã© que rende em cima do juro."
+    },
+    {
+        "episode":  "juros-gorjeta",
+        "file":  "06-josue.wav",
+        "speaker":  "josue",
+        "seconds":  6.208,
+        "text":  "No fim, a gorjeta cresce e o recibo continua com cara de recibo."
+    },
+    {
+        "episode":  "juros-gorjeta",
+        "file":  "07-caixeta.wav",
+        "speaker":  "caixeta",
+        "seconds":  7.129,
+        "text":  "Aula clara. Consultoria assim costuma ter uma pequena taxa."
+    },
+    {
+        "episode":  "juros-gorjeta",
+        "file":  "08-josue.wav",
+        "speaker":  "josue",
+        "seconds":  10.388,
+        "text":  "A aula foi de graÃ§a, doutor. Juros compostos: o senhor entendeu ganhando, agora entende perdendo."
+    },
+    {
+        "episode":  "carimbo-do-carimbo",
+        "file":  "01-josue.wav",
+        "speaker":  "josue",
+        "seconds":  6.914,
+        "text":  "Para carimbar o meu formulÃ¡rio, faltava um formulÃ¡rio autorizando o carimbo."
+    },
+    {
+        "episode":  "carimbo-do-carimbo",
+        "file":  "02-protocolista.wav",
+        "speaker":  "protocolista",
+        "seconds":  6.392,
+        "text":  "O B-7 sÃ³ anda com o selo do B-6."
+    },
+    {
+        "episode":  "carimbo-do-carimbo",
+        "file":  "03-josue.wav",
+        "speaker":  "josue",
+        "seconds":  1.991,
+        "text":  "E o B-6?"
+    },
+    {
+        "episode":  "carimbo-do-carimbo",
+        "file":  "04-protocolista.wav",
+        "speaker":  "protocolista",
+        "seconds":  7.201,
+        "text":  "Assinatura de quem estÃ¡ de fÃ©rias desde 2019."
+    },
+    {
+        "episode":  "carimbo-do-carimbo",
+        "file":  "05-josue.wav",
+        "speaker":  "josue",
+        "seconds":  4.622,
+        "text":  "EntÃ£o cada papel nasce com um papel padrinho."
+    },
+    {
+        "episode":  "carimbo-do-carimbo",
+        "file":  "06-protocolista.wav",
+        "speaker":  "protocolista",
+        "seconds":  9.266,
+        "text":  "Ã‰ a regra da casa. Sem padrinho, o carimbo nÃ£o reconhece o papel."
+    },
+    {
+        "episode":  "carimbo-do-carimbo",
+        "file":  "07-josue.wav",
+        "speaker":  "josue",
+        "seconds":  8.695,
+        "text":  "Carimbei o prÃ³prio carimbo. Agora ele Ã© padrinho de si mesmo."
+    },
+    {
+        "episode":  "carimbo-do-carimbo",
+        "file":  "08-protocolista.wav",
+        "speaker":  "protocolista",
+        "seconds":  9.111,
+        "text":  "Aceito. Agora sÃ³ falta autorizar essa autorizaÃ§Ã£o."
+    },
+    {
+        "episode":  "ministro-atrasado",
+        "file":  "01-dulce.wav",
+        "speaker":  "dulce",
+        "seconds":  9.834,
+        "text":  "Eu presido o expediente, nÃ£o um passeio. Cada minuto parado Ã© uma sessÃ£o adiada."
+    },
+    {
+        "episode":  "ministro-atrasado",
+        "file":  "02-josue.wav",
+        "speaker":  "josue",
+        "seconds":  8.195,
+        "text":  "A senhora pediu a porta em dois minutos. O relÃ³gio pediu quatro."
+    },
+    {
+        "episode":  "ministro-atrasado",
+        "file":  "03-dulce.wav",
+        "speaker":  "dulce",
+        "seconds":  5.786,
+        "text":  "Atraso nÃ£o entra na ata. Entra na gorjeta."
+    },
+    {
+        "episode":  "ministro-atrasado",
+        "file":  "04-josue.wav",
+        "speaker":  "josue",
+        "seconds":  10.43,
+        "text":  "A ata pode esperar. O carro, nÃ£o. A rua jÃ¡ estava em fila antes da senhora descer."
+    },
+    {
+        "episode":  "ministro-atrasado",
+        "file":  "05-dulce.wav",
+        "speaker":  "dulce",
+        "seconds":  7.744,
+        "text":  "EntÃ£o acelera. SessÃ£o adiada nÃ£o volta no mesmo minuto."
+    },
+    {
+        "episode":  "ministro-atrasado",
+        "file":  "06-josue.wav",
+        "speaker":  "josue",
+        "seconds":  5.789,
+        "text":  "Acelero. A pressa da senhora chegou antes da senhora."
+    },
+    {
+        "episode":  "sistema-caiu",
+        "file":  "01-josue.wav",
+        "speaker":  "josue",
+        "seconds":  6.581,
+        "text":  "Vim protocolar a corrida do dia. O painel diz que o sistema caiu."
+    },
+    {
+        "episode":  "sistema-caiu",
+        "file":  "02-secretaria.wav",
+        "speaker":  "secretaria",
+        "seconds":  5.46,
+        "text":  "Sem sistema, o pedido fica em espera elegante."
+    },
+    {
+        "episode":  "sistema-caiu",
+        "file":  "03-josue.wav",
+        "speaker":  "josue",
+        "seconds":  4.727,
+        "text":  "Espera elegante Ã© fila com nome bonito."
+    },
+    {
+        "episode":  "sistema-caiu",
+        "file":  "04-secretaria.wav",
+        "speaker":  "secretaria",
+        "seconds":  5.285,
+        "text":  "Quando o sistema voltar, o senhor tira outra senha."
+    },
+    {
+        "episode":  "sistema-caiu",
+        "file":  "05-josue.wav",
+        "speaker":  "josue",
+        "seconds":  5.246,
+        "text":  "A senha de agora jÃ¡ Ã© a prova de que eu esperei."
+    },
+    {
+        "episode":  "sistema-caiu",
+        "file":  "06-secretaria.wav",
+        "speaker":  "secretaria",
+        "seconds":  6.971,
+        "text":  "A prova precisa de carimbo. O carimbo precisa do sistema."
+    },
+    {
+        "episode":  "sistema-caiu",
+        "file":  "07-josue.wav",
+        "speaker":  "josue",
+        "seconds":  5.502,
+        "text":  "EntÃ£o o papel espera o sistema, e eu espero o papel."
+    },
+    {
+        "episode":  "sistema-caiu",
+        "file":  "08-secretaria.wav",
+        "speaker":  "secretaria",
+        "seconds":  7.412,
+        "text":  "Exato. O sistema caiu. A fila, nÃ£o."
+    },
+    {
+        "episode":  "caixeta-inflacao",
+        "file":  "01-caixeta.wav",
+        "speaker":  "caixeta",
+        "seconds":  11.042,
+        "text":  "InflaÃ§Ã£o, JosuÃ©, Ã© quando o mesmo cafezinho pede mais dinheiro para continuar sendo cafezinho."
+    },
+    {
+        "episode":  "caixeta-inflacao",
+        "file":  "02-josue.wav",
+        "speaker":  "josue",
+        "seconds":  5.378,
+        "text":  "O copo nÃ£o cresceu. A conta cresceu."
+    },
+    {
+        "episode":  "caixeta-inflacao",
+        "file":  "03-caixeta.wav",
+        "speaker":  "caixeta",
+        "seconds":  10.838,
+        "text":  "O preÃ§o sobe. O bolso, Ã s vezes, chega depois. AÃ­ o troco perde o fÃ´lego."
+    },
+    {
+        "episode":  "caixeta-inflacao",
+        "file":  "04-josue.wav",
+        "speaker":  "josue",
+        "seconds":  7.54,
+        "text":  "EntÃ£o o cafezinho de ontem e o de hoje sÃ£o o mesmo copo com duas contas."
+    },
+    {
+        "episode":  "caixeta-inflacao",
+        "file":  "05-caixeta.wav",
+        "speaker":  "caixeta",
+        "seconds":  10.652,
+        "text":  "Exemplo de piada, nÃ£o Ã© Ã­ndice oficial: se o copo passa de dois para trÃªs, o troco encolhe."
+    },
+    {
+        "episode":  "caixeta-inflacao",
+        "file":  "06-josue.wav",
+        "speaker":  "josue",
+        "seconds":  9.97,
+        "text":  "Anotei. InflaÃ§Ã£o nÃ£o pede licenÃ§a. SÃ³ pede o troco que eu nÃ£o tenho."
+    },
+    {
+        "episode":  "gazeta-obra",
+        "file":  "01-josue.wav",
+        "speaker":  "josue",
+        "seconds":  8.223,
+        "text":  "Manchete da Gazeta: a obra de seis meses virou seis anos, e o tapume pediu aposentadoria."
+    },
+    {
+        "episode":  "gazeta-obra",
+        "file":  "02-josue.wav",
+        "speaker":  "josue",
+        "seconds":  7.988,
+        "text":  "A nota diz que o prazo mudou de estaÃ§Ã£o. O buraco continuou no mesmo lugar."
+    },
+    {
+        "episode":  "gazeta-obra",
+        "file":  "03-josue.wav",
+        "speaker":  "josue",
+        "seconds":  10.736,
+        "text":  "Isso Ã© a nossa versÃ£o de pastelÃ£o. A Gazeta inventa o prazo. A rua inventa o desvio."
+    },
+    {
+        "episode":  "gazeta-obra",
+        "file":  "04-josue.wav",
+        "speaker":  "josue",
+        "seconds":  7.716,
+        "text":  "No fim, o tapume foi promovido a ponto de espera da prÃ³pria obra."
+    },
+    {
+        "episode":  "gazeta-obra",
+        "file":  "05-josue.wav",
+        "speaker":  "josue",
+        "seconds":  6.392,
+        "text":  "Seis meses viraram seis anos, e o prazo ainda pediu mais um carimbo."
+    },
+    {
+        "episode":  "tesourinha-fila",
+        "file":  "01-dulce.wav",
+        "speaker":  "dulce",
+        "seconds":  5.513,
+        "text":  "Dois minutos. Eu pedi a porta em dois minutos."
+    },
+    {
+        "episode":  "tesourinha-fila",
+        "file":  "02-josue.wav",
+        "speaker":  "josue",
+        "seconds":  5.615,
+        "text":  "A senhora pediu dois. A rua pediu a fila inteira."
+    },
+    {
+        "episode":  "tesourinha-fila",
+        "file":  "03-josue.wav",
+        "speaker":  "josue",
+        "seconds":  4.842,
+        "text":  "Todo mundo viu o mesmo caminho curto e entrou junto."
+    },
+    {
+        "episode":  "tesourinha-fila",
+        "file":  "04-josue.wav",
+        "speaker":  "josue",
+        "seconds":  3.723,
+        "text":  "O caminho curto virou o caminho parado."
+    },
+    {
+        "episode":  "tesourinha-fila",
+        "file":  "05-dulce.wav",
+        "speaker":  "dulce",
+        "seconds":  4.204,
+        "text":  "EntÃ£o o atalho nÃ£o era atalho."
+    },
+    {
+        "episode":  "tesourinha-fila",
+        "file":  "06-josue.wav",
+        "speaker":  "josue",
+        "seconds":  5.443,
+        "text":  "Era. AtÃ© a cidade inteira descobrir."
+    },
+    {
+        "episode":  "tesourinha-fila",
+        "file":  "07-dulce.wav",
+        "speaker":  "dulce",
+        "seconds":  2.194,
+        "text":  "E a sessÃ£o?"
+    },
+    {
+        "episode":  "tesourinha-fila",
+        "file":  "08-josue.wav",
+        "speaker":  "josue",
+        "seconds":  6.936,
+        "text":  "A sessÃ£o comeÃ§a quando a fila lembrar que ela tambÃ©m Ã© rua."
+    }
+]

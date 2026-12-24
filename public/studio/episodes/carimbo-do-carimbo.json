@@ -1,0 +1,723 @@
+{
+  "schema": "supremo-studio/episode-v1",
+  "id": "carimbo-do-carimbo",
+  "kind": "short",
+  "title": "O carimbo do carimbo",
+  "duration": 58.96,
+  "location": "reparticao",
+  "actors": [
+    {
+      "id": "motorista",
+      "character": "josue",
+      "marks": [
+        {
+          "t": 0,
+          "action": "walk",
+          "at": [
+            529.6,
+            0,
+            735.5
+          ],
+          "to": [
+            532.3,
+            0,
+            736.7
+          ]
+        },
+        {
+          "t": 2.3,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.15
+        },
+        {
+          "t": 2.55,
+          "action": "wave",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 7.8,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 9.25,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 14.63,
+          "action": "wave",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 16.08,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 17.06,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 18.51,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 24.7,
+          "action": "wave",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 26.15,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 29.76,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 31.21,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 39.47,
+          "action": "wave",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 40.92,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 48.61,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 50.06,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        }
+      ]
+    },
+    {
+      "id": "parceiro",
+      "character": "atendimento.protocolista",
+      "marks": [
+        {
+          "t": 0,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.2
+        },
+        {
+          "t": 2.55,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 7.8,
+          "action": "wave",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 9.25,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 14.63,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 16.08,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 17.06,
+          "action": "wave",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 18.51,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 24.7,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 26.15,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 29.76,
+          "action": "wave",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 31.21,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 39.47,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 40.92,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 48.61,
+          "action": "wave",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 50.06,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "fusao",
+      "marks": [
+        {
+          "t": 0,
+          "at": [
+            525,
+            0,
+            733.6
+          ],
+          "yaw": 0.35
+        }
+      ]
+    }
+  ],
+  "cameras": {
+    "vertical": [
+      {
+        "time": 0,
+        "position": [
+          521.6,
+          53.98,
+          736.3
+        ],
+        "target": [
+          533.5,
+          53.029999999999994,
+          737.5
+        ],
+        "fov": 52,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 7.65,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 14.48,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 16.91,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 24.55,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 29.61,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 39.32,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 48.46,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 40,
+        "transition": "cut"
+      }
+    ],
+    "horizontal": [
+      {
+        "time": 0,
+        "position": [
+          519.6,
+          53.68,
+          735.9
+        ],
+        "target": [
+          533.9,
+          53.029999999999994,
+          737.5
+        ],
+        "fov": 34,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 7.65,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 14.48,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 16.91,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 24.55,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 29.61,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 39.32,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 48.46,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 30,
+        "transition": "cut"
+      }
+    ]
+  },
+  "dialogue": [
+    {
+      "t": 0.45,
+      "end": 7.48,
+      "speaker": "Josué",
+      "text": "Para carimbar o meu formulário, faltava um formulário autorizando o carimbo.",
+      "voice": "audio/studio/carimbo-do-carimbo/01-josue.wav"
+    },
+    {
+      "t": 7.8,
+      "end": 14.31,
+      "speaker": "Protocolista",
+      "text": "O B-7 só anda com o selo do B-6.",
+      "voice": "audio/studio/carimbo-do-carimbo/02-protocolista.wav"
+    },
+    {
+      "t": 14.63,
+      "end": 16.74,
+      "speaker": "Josué",
+      "text": "E o B-6?",
+      "voice": "audio/studio/carimbo-do-carimbo/03-josue.wav"
+    },
+    {
+      "t": 17.06,
+      "end": 24.38,
+      "speaker": "Protocolista",
+      "text": "Assinatura de quem está de férias desde 2019.",
+      "voice": "audio/studio/carimbo-do-carimbo/04-protocolista.wav"
+    },
+    {
+      "t": 24.7,
+      "end": 29.44,
+      "speaker": "Josué",
+      "text": "Então cada papel nasce com um papel padrinho.",
+      "voice": "audio/studio/carimbo-do-carimbo/05-josue.wav"
+    },
+    {
+      "t": 29.76,
+      "end": 39.15,
+      "speaker": "Protocolista",
+      "text": "É a regra da casa. Sem padrinho, o carimbo não reconhece o papel.",
+      "voice": "audio/studio/carimbo-do-carimbo/06-protocolista.wav"
+    },
+    {
+      "t": 39.47,
+      "end": 48.29,
+      "speaker": "Josué",
+      "text": "Carimbei o próprio carimbo. Agora ele é padrinho de si mesmo.",
+      "voice": "audio/studio/carimbo-do-carimbo/07-josue.wav"
+    },
+    {
+      "t": 48.61,
+      "end": 57.84,
+      "speaker": "Protocolista",
+      "text": "Aceito. Agora só falta autorizar essa autorização.",
+      "voice": "audio/studio/carimbo-do-carimbo/08-protocolista.wav"
+    }
+  ],
+  "cards": [],
+  "audio": {
+    "music": "audio/music/bossa_town.mp3",
+    "volume": 0.14,
+    "effects": [
+      {
+        "t": 39.47,
+        "src": "audio/ui/confirm.ogg",
+        "volume": 0.55
+      },
+      {
+        "t": 48.61,
+        "src": "audio/ui/click.ogg",
+        "volume": 0.5
+      }
+    ]
+  }
+}

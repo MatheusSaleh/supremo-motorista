@@ -1,6 +1,6 @@
 # Bíblia visual, de personagens e de vozes — Brasil por Dentro / Uma Vida em Brasília
 
-**Versão:** 1.0 · **Status:** aprovada para a fase de fundação · **Origem:** [S02 (#125)](https://github.com/MatheusSaleh/supremo-motorista/issues/125), épico [Supremo Studio / Brasil por Dentro (#121)](https://github.com/MatheusSaleh/supremo-motorista/issues/121)
+**Versão:** 1.1 · **Status:** aprovada para a fase de fundação · **Origem:** [S02 (#125)](https://github.com/MatheusSaleh/supremo-motorista/issues/125), épico [Supremo Studio / Brasil por Dentro (#121)](https://github.com/MatheusSaleh/supremo-motorista/issues/121)
 
 Esta bíblia é a fonte única de aparência, voz, cenário e continuidade dos vídeos do canal. Ela
 cataloga **somente o que já existe no jogo** — nenhum personagem, veículo ou cenário foi inventado
@@ -19,6 +19,7 @@ Histórico de versões:
 | Versão | Data | Mudança |
 |---|---|---|
 | 1.0 | 2026-12-23 | Versão inicial da S02: fichas de personagens e vozes fictícias, cenários/cabine/veículos/Gazeta/rádio, paleta, luz, tipografia, miniaturas, enquadramentos 9:16 e 16:9 com a mesma cena nos dois formatos, rigs/animações/props, auditoria de licenças para uso audiovisual e fichas de continuidade. |
+| 1.1 | 2026-12-23 | Ensaio de voz local no teste `teste-juros-caixeta`: síntese temporária Microsoft Daniel, registrada no CREDITS. O desenho oficial das vozes permanece o da S17; esta entrega não troca o timbre aprovado. |
 
 Toda mudança de aparência fixa, voz ou paleta sobe a versão, entra na tabela acima e atualiza o
 catálogo JSON no mesmo pull request. Roteiros e storyboards citam a versão usada
@@ -183,10 +184,11 @@ nunca fala inventada em close.
 
 ## 4. Vozes fictícias
 
-Não há arquivo de voz no acervo hoje: dublagem/TTS é escopo da S17 (#138) e lip sync da S18
-(#141). Esta seção fixa o **desenho de voz** que qualquer gravação ou síntese futura deve seguir,
-para os pilotos já nascerem consistentes com voz temporária (ator da equipe ou síntese declarada
-conforme o [manual editorial §9.4](EDITORIAL.md)).
+A voz oficial dos personagens continua em desenho: dublagem/TTS definitivo é escopo da S17 (#138)
+e lip sync da S18 (#141). O teste `teste-juros-caixeta` já usa síntese local temporária,
+declarada no CREDITS, só para ensaiar o corte. Esta seção fixa o **desenho de voz** que qualquer
+gravação ou síntese futura deve seguir, para os pilotos já nascerem consistentes com voz
+temporária (ator da equipe ou síntese declarada conforme o [manual editorial §9.4](EDITORIAL.md)).
 
 Regras gerais, sem exceção:
 
@@ -594,8 +596,9 @@ acrescentando narrador, capítulos e os reenquadramentos horizontais do §8.3.
    reinventado; os nomes completos vieram do i18n.
 2. No jogo o passageiro sorteia malha e cor de terno; **no canal a aparência é fixa por
    personagem** (tabela §2.1) e o Caixeta mantém o creme já fixo no código. O gameplay não muda.
-3. Voz nesta fase é desenho + registro obrigatório: nenhuma voz foi gravada, clonada ou
-   contratada; TTS é a S17, lip sync/gestos são a S18. Narrador ≠ voz do Josué, sempre.
+3. Voz oficial nesta fase é desenho + registro obrigatório. O teste do Caixeta usa síntese
+   temporária Microsoft Daniel, declarada no CREDITS; nenhuma voz foi clonada ou contratada.
+   TTS definitivo é a S17, lip sync/gestos são a S18. Narrador ≠ voz do Josué, sempre.
 4. A mesma cena em 9:16 e 16:9 usa as trilhas e zonas seguras já implementadas no Studio (S05);
    a demonstração do §8.3 usa a composição de referência existente, sem crop.
 5. Crédito CC BY vai na descrição de todo vídeo com personagem 3D (texto do §11); o CREDITS.md

@@ -1,12 +1,14 @@
 import * as THREE from 'three';
+import { createCity } from '../world/city';
 import { createTestArena } from '../world/testArena';
 import { sampleCamera } from './CinematicCamera';
 import { initScene } from './scene';
 import type { CameraKeyframe, CameraPose, Point } from './CinematicCamera';
 import { duration, formats, makeComposition } from './composition';
 import type { Format } from './composition';
-import { cueAt, EpisodeError, validateEpisode, type Episode } from './episode';
+import { cardAt, cueAt, EpisodeError, validateEpisode, type Episode } from './episode';
 import { recordEpisodeVideo } from './exportVideo';
+import { Soundtrack } from './soundtrack';
 import { mountEpisode, type StudioStage } from './stage';
 import './studio.css';
 
@@ -19,6 +21,7 @@ async function init(): Promise<void> {
   const panel = byId('controls');
   const guides = byId('guides');
   const caption = byId('caption');
+  const card = byId('card');
   const status = byId<HTMLOutputElement>('status');
   const formatInput = byId<HTMLSelectElement>('format');
   const episodeSelect = byId<HTMLSelectElement>('episode');
@@ -65,20 +68,39 @@ async function init(): Promise<void> {
     console.error(error);
     return;
   }
-  const scene = initScene(renderer, createTestArena());
-  const { presets, tracks } = makeComposition(scene.cockpit);
-  frame.prepend(renderer.domElement);
+  let scene: ReturnType<typeof initScene> | undefined;
+  let sceneLocation: string | undefined;
+  let presets = makeComposition({ position: [0, 1, 4], target: [0, 1, 0], fov: 55 }).presets;
+  let tracks = makeComposition({ position: [0, 1, 4], target: [0, 1, 0], fov: 55 }).tracks;
+  const breathe = () => new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+
+  function mountScene(location: string, focus: Point): void {
+    stage?.dispose();
+    stage = undefined;
+    scene?.dispose();
+    const city = location !== 'arena';
+    const level = city ? createCity() : createTestArena();
+    scene = initScene(renderer, level, {
+      city,
+      focus: { x: focus[0], z: focus[2] },
+      heightAt: 'heightAt' in level ? level.heightAt : undefined,
+    });
+    ({ presets, tracks } = makeComposition(scene.cockpit));
+    frame.prepend(renderer.domElement);
+    sceneLocation = location;
+  }
 
   let format: Format = 'vertical';
   let time = 0;
   let showDuration = duration;
   let episode: Episode | undefined;
   let stage: StudioStage | undefined;
+  const soundtrack = new Soundtrack();
   let draft: CameraPose | undefined;
   let startedAt: number | undefined;
   let frameRequest = 0;
   let exporting = false;
-  let cameraState: ReturnType<typeof scene.draw>;
+  let cameraState: ReturnType<NonNullable<typeof scene>['draw']> | undefined;
   const events = new AbortController();
   const listeners = { signal: events.signal };
 
@@ -91,6 +113,10 @@ async function init(): Promise<void> {
     const text = captionText(at);
     caption.hidden = !text;
     caption.textContent = text;
+    const current = episode ? cardAt(episode.cards, at) : undefined;
+    card.hidden = !current;
+    card.classList.toggle('nota', current?.kind === 'nota');
+    card.textContent = current ? `${current.title ?? (current.kind === 'gazeta' ? 'GAZETA DA TESOURINHA · Edição extra' : 'Exemplo didático')} — ${current.text}` : '';
   }
 
   function seek(next: number): void {
@@ -110,8 +136,9 @@ async function init(): Promise<void> {
   }
 
   function draw(): void {
+    if (!scene) return;
     const { width, height } = formats[format];
-    cameraState = scene.draw(draft ?? sampleCamera(tracks[format], time), width / height);
+    cameraState = scene.draw(draft ?? sampleCamera(tracks[format], time), width / height, time);
   }
 
   function refresh(): void {
@@ -151,6 +178,7 @@ async function init(): Promise<void> {
   function pause(): void {
     startedAt = undefined;
     cancelAnimationFrame(frameRequest);
+    soundtrack.pause();
     play.textContent = 'Reproduzir';
   }
 
@@ -162,6 +190,7 @@ async function init(): Promise<void> {
   function tick(now: number): void {
     if (startedAt === undefined) return;
     seek(Math.round((now - startedAt)) / 1000);
+    soundtrack.sync(time);
     if (time === showDuration) pause();
     else frameRequest = requestAnimationFrame(tick);
   }
@@ -222,10 +251,19 @@ async function init(): Promise<void> {
 
   async function loadEpisode(raw: unknown): Promise<void> {
     pause();
-    status.value = 'Montando o episódio…';
     const next = validateEpisode(raw);
+    const focus = next.actors[0]?.marks[0]?.at ?? [0, 0, 0];
+    if (!scene || sceneLocation !== next.location) {
+      status.value = next.location === 'arena' ? 'Montando a arena…' : 'Montando a cidade…';
+      await breathe();
+      mountScene(next.location, focus);
+    }
+    status.value = 'Montando o episódio…';
     stage?.dispose();
-    stage = await mountEpisode(scene.scene, scene.car, next);
+    scene!.setWeather(next.weather);
+    stage = await mountEpisode(scene!.scene, scene!.car, next, scene!.heightAt);
+    status.value = 'Carregando o áudio…';
+    await soundtrack.load(next);
     applyEpisode(next);
     seek(0);
   }
@@ -251,10 +289,17 @@ async function init(): Promise<void> {
   }, listeners);
   play.addEventListener('click', () => {
     if (startedAt !== undefined) { pause(); return; }
-    if (time === showDuration) seek(0);
-    startedAt = performance.now() - time * 1000;
-    play.textContent = 'Pausar';
-    frameRequest = requestAnimationFrame(tick);
+    void (async () => {
+      if (time === showDuration) seek(0);
+      await soundtrack.play(time);
+      if (events.signal.aborted) return;
+      startedAt = performance.now() - time * 1000;
+      play.textContent = 'Pausar';
+      frameRequest = requestAnimationFrame(tick);
+    })().catch((error: unknown) => {
+      pause();
+      status.value = error instanceof Error ? error.message : 'Não foi possível tocar o áudio.';
+    });
   }, listeners);
   byId('replay').addEventListener('click', replay, listeners);
   presetInput.addEventListener('change', () => {
@@ -333,11 +378,12 @@ async function init(): Promise<void> {
         draw();
       },
       captionAt: captionText,
+      soundtrack,
       signal: events.signal,
     }).then(() => {
       exporting = false;
       seek(time);
-      status.value = `Vídeo exportado: ${episode?.id}-${format}.webm`;
+      status.value = `Vídeo exportado: ${episode?.id}-${format}`;
     }).catch((error: unknown) => {
       exporting = false;
       seek(time);
@@ -352,8 +398,12 @@ async function init(): Promise<void> {
     pause();
     events.abort();
     observer.disconnect();
+    soundtrack.dispose();
     stage?.dispose();
-    scene.dispose();
+    scene?.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+    renderer.forceContextLoss();
   }
   close.addEventListener('click', () => {
     dispose();
@@ -371,9 +421,8 @@ async function init(): Promise<void> {
     else dispose();
   }, listeners);
   import.meta.hot?.dispose(dispose);
-  setFormat();
   exportVideo.disabled = true;
-  status.value = 'Carregando o episódio piloto…';
+  status.value = 'Carregando o episódio…';
   try {
     await loadBundled(episodeSelect.value);
   } catch (error) {

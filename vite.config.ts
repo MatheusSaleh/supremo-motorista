@@ -1,5 +1,76 @@
-import { resolve } from 'node:path';
+import { spawn } from 'node:child_process';
+import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { defineConfig, normalizePath } from 'vite';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+async function convertStudioMp4(request: IncomingMessage, response: ServerResponse): Promise<void> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buffer.length;
+    if (size > 250 * 1024 * 1024) {
+      response.writeHead(413).end();
+      return;
+    }
+    chunks.push(buffer);
+  }
+  const folder = await mkdtemp(join(tmpdir(), 'supremo-studio-'));
+  const input = join(folder, 'corte.webm');
+  const output = join(folder, 'corte.mp4');
+  try {
+    await writeFile(input, Buffer.concat(chunks));
+    await runFfmpeg(input, output);
+    const mp4 = await readFile(output);
+    response.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': mp4.length }).end(mp4);
+  } catch (error) {
+    response.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error instanceof Error ? error.message : 'FFmpeg indisponível.');
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+}
+
+function ffmpegCommand(): string {
+  if (process.env.FFMPEG_PATH) return process.env.FFMPEG_PATH;
+  const local = process.env.LOCALAPPDATA ?? '';
+  const linked = join(local, 'Microsoft', 'WinGet', 'Links', 'ffmpeg.exe');
+  if (existsSync(linked)) return linked;
+  const packages = join(local, 'Microsoft', 'WinGet', 'Packages');
+  if (existsSync(packages)) {
+    for (const name of readdirSync(packages)) {
+      if (!name.startsWith('Gyan.FFmpeg')) continue;
+      const root = join(packages, name);
+      for (const build of readdirSync(root)) {
+        const candidate = join(root, build, 'bin', 'ffmpeg.exe');
+        if (existsSync(candidate)) return candidate;
+      }
+    }
+  }
+  return 'ffmpeg';
+}
+
+function runFfmpeg(input: string, output: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const command = ffmpegCommand();
+    const child = spawn(command, ['-y', '-i', input, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-movflags', '+faststart', output], {
+      windowsHide: true,
+      env: {
+        ...process.env,
+        PATH: `${process.env.PATH ?? ''};${join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WinGet', 'Links')}`,
+      },
+    });
+    let stderr = '';
+    child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString(); });
+    child.on('error', () => reject(new Error('FFmpeg não está instalado neste computador.')));
+    child.on('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(stderr.trim().split('\n').at(-1) || 'A conversão para MP4 falhou.'));
+    });
+  });
+}
 
 export default defineConfig(({ command, mode, isPreview }) => {
   const studio = command === 'serve' && mode === 'studio' && !isPreview;
@@ -42,6 +113,8 @@ export default defineConfig(({ command, mode, isPreview }) => {
           const path = new URL(request.url ?? '/', 'http://localhost').pathname;
           if (studio && path === '/') {
             response.writeHead(302, { Location: '/studio.html' }).end();
+          } else if (studio && path === '/__studio/export-mp4' && request.method === 'POST') {
+            void convertStudioMp4(request, response);
           } else if ((!studio && path === '/studio.html')
             || (studio && path.endsWith('.html') && path !== '/studio.html')) {
             response.writeHead(404).end();
@@ -55,6 +128,12 @@ export default defineConfig(({ command, mode, isPreview }) => {
         if (!studio && (path === studioPage || path.startsWith(studioDirectory + '/'))) {
           this.error('Supremo Studio está disponível via npm run studio.');
         }
+      },
+      closeBundle() {
+        if (command !== 'build' || studio) return;
+        const out = resolve(import.meta.dirname, 'dist');
+        rmSync(join(out, 'studio'), { recursive: true, force: true });
+        rmSync(join(out, 'audio', 'studio'), { recursive: true, force: true });
       },
     }],
     build: {

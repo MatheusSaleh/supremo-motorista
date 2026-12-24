@@ -30,6 +30,21 @@ canvas { display: block; width: 100%; height: 100%; }
   border: 1px dashed #fff4c0;
   box-shadow: 0 0 0 1px #161a20a0, 0 0 0 300vmax #080a0c40;
 }
+#card {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 10%;
+  padding: 10px 12px;
+  color: #1c1c1c;
+  background: #f4efe1;
+  border: 2px solid #1c1c1c;
+  box-shadow: inset 0 0 0 3px #f4efe1, inset 0 0 0 4px #1c1c1c;
+  font: 600 clamp(12px, 1.8vw, 22px)/1.35 Georgia, serif;
+  text-align: center;
+  pointer-events: none;
+}
+#card.nota { background: #fff8e8; }
 #caption {
   position: absolute;
   left: 8%;

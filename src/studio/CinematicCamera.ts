@@ -35,16 +35,19 @@ export function sampleCamera(keys: readonly CameraKeyframe[], time: number): Cam
 }
 
 export class CinematicCamera {
-  readonly camera = new THREE.PerspectiveCamera(55, 1, 0.04, 500);
-  private readonly target = new THREE.Vector3();
-  private readonly direction = new THREE.Vector3();
-  private readonly size = new THREE.Vector2();
+  readonly camera: THREE.PerspectiveCamera;
 
   /** Volumes conservadores do cenário estático, em coordenadas de mundo. */
   constructor(
     private readonly obstacles: readonly THREE.Box3[],
     private readonly vehicleBounds: THREE.Box3,
-  ) {}
+    far = 500,
+  ) {
+    this.camera = new THREE.PerspectiveCamera(55, 1, 0.04, far);
+  }
+  private readonly target = new THREE.Vector3();
+  private readonly direction = new THREE.Vector3();
+  private readonly size = new THREE.Vector2();
 
   /**
    * Encurta o plano quando um obstáculo intercepta o segmento alvo–câmera.

@@ -9,25 +9,38 @@ universo do Supremo Motorista, não no kit da Oficina de Vídeos 3D.
 ## Episódio piloto
 
 A sessão abre o episódio `piloto-arena`: Josué e o ministro Tibúrcio na arena de testes, com o sedã
-da frota, 12 segundos, legendas e uma faixa de música. Valide o JSON com:
+da frota, 12 segundos, legendas e uma faixa de música. Os pilotos locais são `juros-gorjeta`,
+`carimbo-do-carimbo`, `ministro-atrasado`, `sistema-caiu`, `caixeta-inflacao` e `gazeta-obra`.
+O ensaio antigo `teste-juros-caixeta` continua na lista. Valide o JSON com:
 
 ```bash
 npm run studio:validar
+node scripts/validar-episodio.mjs public/studio/episodes/juros-gorjeta.json
 ```
 
 O contrato é `supremo-studio/episode-v1`. O arquivo fica em `public/studio/episodes/`. Personagens,
 ações, local e veículo precisam existir no catálogo do Studio; o JSON não aceita código livre.
-Hoje o único cenário carregado é a arena. A cidade, o clima e as falas com voz entram nas etapas
-seguintes.
+Os locais carregados são a arena (`arena`) e a cidade em frente ao banco (`banco`), à repartição
+(`reparticao`), à Gazeta (`jornal`) e à tesourinha (`tesourinha`). O episódio pode pedir `weather`: `dia`, `noite` ou `chuva`. Nesses locais da cidade, a posição dos atores e do carro usa
+Y relativo ao chão; a câmera usa Y absoluto do mundo, então some a altura do relevo. Cada fala
+pode apontar um arquivo em `audio/` pelo campo `voice`. Cartelas de `gazeta` e `nota` entram em
+`cards`. Os efeitos e os ambientes entram em `audio.effects` e `audio.ambience`, com arquivos em
+`audio/studio/biblioteca/`. Os pilotos usam síntese local temporária, registrada no CREDITS.
 
 - Use **Episódio** para recarregar o piloto, ou **Abrir JSON** para ensaiar outro arquivo no mesmo
   contrato.
-- **Reproduzir** percorre a timeline. Atores, veículo, câmera e legenda são avaliados pelo tempo
-  absoluto, inclusive ao arrastar a barra.
+- **Reproduzir** percorre a timeline. Atores, veículo, câmera, legenda, música e falas com `voice`
+  são avaliados pelo tempo absoluto. A música abaixa enquanto uma fala toca. Arrastar a barra pausa
+  o áudio; a reprodução retoma do tempo escolhido.
 - **Formato** alterna 9:16 (1080 × 1920) e 16:9 (1920 × 1080). Cada versão tem a própria faixa de
   câmera no episódio.
-- **Exportar vídeo** grava o formato atual em WebM, com legendas no quadro, e baixa o `.srt` quando
-  há falas. O FFmpeg, quando estiver instalado, pode converter o arquivo para MP4 depois.
+- **Exportar vídeo** grava o formato atual com legendas no quadro, cartelas, música e falas locais,
+  baixa o `.srt` e o `.vtt` quando há falas, e converte o corte para MP4 quando o FFmpeg está no
+  PATH ou na instalação do WinGet. Sem FFmpeg, o arquivo baixado continua em WebM.
+- Para regenerar as vozes temporárias no Windows:
+  `powershell -File scripts/gerar-vozes-ensaio.ps1` e depois `node scripts/montar-pilotos.mjs`.
+  Josué e Caixeta usam Microsoft Daniel; Dulce e o atendimento usam Microsoft Maria. Isso não
+  substitui a voz oficial dos personagens.
 - **Salvar quadro PNG** continua disponível para revisão de um instante.
 
 ## Reproduzir e reenquadrar
@@ -50,8 +63,10 @@ seguintes.
   estático. A prévia indica correções e bloqueia o render de poses obstruídas.
 - As edições de câmera ficam em memória até fechar ou recarregar a página. Trocar de episódio
   substitui as faixas pelas câmeras do JSON.
-- Vozes sintéticas, sincronização labial, a cidade procedural e a fila automática de produção ainda
-  não entram nesta sessão.
+- A voz oficial dos personagens, a sincronização labial e a fila automática de produção
+  ainda não entram nesta sessão. O clima (`dia`, `noite`, `chuva`) já entra pelo campo `weather`.
+  O fluxo de roteiro, som e conferência está em [PRODUCAO-STUDIO.md](PRODUCAO-STUDIO.md).
+  O teste do Caixeta usa só a síntese temporária declarada.
 
 A [ADR da S03](adr/003-supremo-studio.md) registra a arquitetura, o isolamento do jogo e as pastas de produção local.
 

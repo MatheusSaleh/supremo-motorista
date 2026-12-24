@@ -1,0 +1,950 @@
+BIBLIOTECA DE ÁUDIO — Supremo Studio
+====================================
+Cópia dos efeitos e ambientes CC0 da Oficina de Vídeos 3D. As cinco trilhas próprias daquele kit não foram copiadas: a licença delas impede repassar os arquivos soltos.
+
+BIBLIOTECA DE ÁUDIO — Oficina de Vídeos 3D
+============================================
+Este arquivo lista TODOS os sons prontos que vêm no kit: 157 arquivos (5 músicas, 9 ambientes, 143 efeitos). Nada a mais, nada a menos.
+(Conferência automática:  python audio/ouvir_biblioteca.py --conferir)
+
+EFEITOS E AMBIENTES (149 arquivos do Freesound + 3 feitos no kit, no fim da lista): os 149 são CC0 1.0 Universal (Public Domain Dedication, Domínio Público): podem ser usados,
+modificados e redistribuídos, inclusive comercialmente e dentro deste kit, sem atribuição obrigatória. Os créditos abaixo são
+cortesia aos autores. Origem: Freesound.org (versão MP3 de alta qualidade publicada pelo próprio site), tratada com FFmpeg (corte,
+normalização de volume, 128 kbps). A licença foi conferida NA PÁGINA de cada som, onde está escrito "Creative Commons 0":
+  • em 03/12/2026 — os 23 primeiros (pássaros, grilos e efeitos);
+  • em 05/12/2026 — os 5 de chuva e trovão e os 31 efeitos "coringa" (marcados abaixo).
+  • em 06/12/2026 — mais 20 efeitos e 1 ambiente de noite (penúltima parte deste arquivo). E, no mesmo dia, mais 66 efeitos e 2 ambientes (riacho e vento),
+    todos com a licença lida na página do som (última parte). Dois sons que também estavam na lista ficaram
+    de fora: o original tinha marca de ter sido tirado de um vídeo da internet, e aí a licença da página não garante nada.
+
+MÚSICAS (5 arquivos): NÃO são CC0. São trilhas instrumentais PRÓPRIAS do kit, criadas por quem fez o kit, em 06/12/2026, com o gerador
+de música ACE-Step v1.5 XL (https://acemusic.ai). Os termos do gerador (seção 4.2, lidos em 06/12/2026) deixam as faixas com quem criou
+e liberam uso pessoal e comercial, sem taxa e sem crédito obrigatório. Você, que tem o kit, pode usar as 5 nos seus vídeos, inclusive
+monetizados, sem dar crédito. Só não revenda nem repasse as trilhas soltas ou como pacote de músicas.
+
+O que NÃO está aqui: efeitos gerados na ElevenLabs. Eles não são CC0 e não vêm no kit. Quem quiser gera os seus, na própria
+conta, com  python audio/gerar_biblioteca.py  (eles ficam em efeitos/ com registro próprio: GERADOS-NA-MINHA-CONTA.txt).
+
+──────────────── MÚSICAS (musicas/) — trilhas próprias do kit ────────────────
+
+musicas/tensao-noite.mp3  (90.0 s)
+   o que é: suspense de noite: o vilão agindo, invasão, perigo chegando, susto (use no gancho e toda vez que o problema ataca)
+   origem: https://acemusic.ai   trilha instrumental feita para este kit em 06/12/2026 (ACE-Step v1.5 XL)
+   licença: Trilha própria do kit — uso livre nos seus vídeos, inclusive monetizados, sem crédito
+
+musicas/oficina-ritmada.mp3  (90.0 s)
+   o que é: construção com ritmo marcado: você instala, solda, parafusa e a peça aparece (a trilha principal dos ciclos "Então você…")
+   origem: https://acemusic.ai   trilha instrumental feita para este kit em 06/12/2026 (ACE-Step v1.5 XL)
+   licença: Trilha própria do kit — uso livre nos seus vídeos, inclusive monetizados, sem crédito
+
+musicas/oficina-calma.mp3  (90.0 s)
+   o que é: construção tranquila e leve: explicação sem pressa, montagem devagar, cena de dia calmo (troque pela ritmada quando o vídeo pedir mais energia)
+   origem: https://acemusic.ai   trilha instrumental feita para este kit em 06/12/2026 (ACE-Step v1.5 XL)
+   licença: Trilha própria do kit — uso livre nos seus vídeos, inclusive monetizados, sem crédito
+
+musicas/construcao-curiosa.mp3  (90.0 s)
+   o que é: curiosa e brincalhona: objeto do zero peça por peça, descoberta, "É por isso que…" (boa pra vídeo sem vilão)
+   origem: https://acemusic.ai   trilha instrumental feita para este kit em 06/12/2026 (ACE-Step v1.5 XL)
+   licença: Trilha própria do kit — uso livre nos seus vídeos, inclusive monetizados, sem crédito
+
+musicas/montagem-dinamica.mp3  (90.0 s)
+   o que é: animada, de arrancada: a prova final, a virada, o "Parabéns!" e o "Comenta A ou B" (o trecho de vitória do vídeo)
+   origem: https://acemusic.ai   trilha instrumental feita para este kit em 06/12/2026 (ACE-Step v1.5 XL)
+   licença: Trilha própria do kit — uso livre nos seus vídeos, inclusive monetizados, sem crédito
+
+──────────────── AMBIENTES em laço (ambiente/) ────────────────
+
+ambiente/dia-passaros-vento.mp3  (75.0 s)
+   o que é: manhã ao ar livre com pássaros cantando (fundo de dia)
+   origem: https://freesound.org/people/ValentinPetiteau/sounds/563547/   "Ambience - European city park - morning - birds" por ValentinPetiteau
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+ambiente/noite-grilos.mp3  (75.0 s)
+   o que é: grilos à noite (fundo de noite)
+   origem: https://freesound.org/people/Defelozedd94/sounds/522299/   "Crickets At Night - Raw sound" por Defelozedd94
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+ambiente/chuva-leve.mp3  (60.0 s)
+   o que é: chuva leve e constante ao ar livre, laço de 60 s (emenda sem estalo)
+   origem: https://freesound.org/people/seth-m/sounds/270349/   "light rain ambience" por seth-m
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 8 a 72 s do original
+
+ambiente/chuva-forte.mp3  (48.0 s)
+   o que é: chuva forte e constante, laço de 48 s (emenda sem estalo)
+   origem: https://freesound.org/people/inuetc/sounds/507902/   "Heavy Rain Sound - Inu Etc.mp3" por inuetc
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 1 a 53 s do original
+
+ambiente/chuva-telhado.mp3  (52.0 s)
+   o que é: chuva batendo em telhado de zinco, com goteira, laço de 52 s (emenda sem estalo)
+   origem: https://freesound.org/people/stecman/sounds/569313/   "Rain on tin roof, dripping onto tin window sills" por stecman
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 46 a 102 s do original
+
+──────────────── EFEITOS (sfx/) ────────────────
+
+sfx/portao-metal-tranco.mp3  (2.1 s)
+   o que é: portão de metal fechando com tranco
+   origem: https://freesound.org/people/thomasanthony321/sounds/682775/   "Metal gate closing" por thomasanthony321
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/portao-correndo.mp3  (5.0 s)
+   o que é: portão eletrônico de correr andando no trilho
+   origem: https://freesound.org/people/ThabzMalik/sounds/767060/   "Electronic sliding gate" por ThabzMalik
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/motor-eletrico.mp3  (2.2 s)
+   o que é: motor elétrico pequeno girando
+   origem: https://freesound.org/people/The_Isot_is_Back/sounds/640146/   "Motor, Small, Electric Eraser" por The_Isot_is_Back
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/estalo-trava.mp3  (1.2 s)
+   o que é: estalo de fechadura ou trava abrindo
+   origem: https://freesound.org/people/HenKonen/sounds/682135/   "Lock Open 1" por HenKonen
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/solda-faisca.mp3  (2.5 s)
+   o que é: solda elétrica contínua, chiado firme sem falhar (trecho cortado da gravação)
+   origem: https://freesound.org/people/eruk/sounds/17164/   "Lassen.wav" por eruk
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/solda-ponto.mp3  (0.3 s)
+   o que é: um ponto de solda, chiado curto (trecho cortado da mesma gravação)
+   origem: https://freesound.org/people/eruk/sounds/17164/   "Lassen.wav" por eruk
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/martelo-ferro.mp3  (0.3 s)
+   o que é: batida seca em chapa de metal
+   origem: https://freesound.org/people/loganzsound/sounds/784157/   "Metal Plate Hit 6" por loganzsound
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/parafusadeira.mp3  (1.3 s)
+   o que é: parafusadeira elétrica
+   origem: https://freesound.org/people/snapssound/sounds/649319/   "Screwdriver_electric 012" por snapssound
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/cadeado-quebrando.mp3  (2.0 s)
+   o que é: cadeado e corrente sendo forçados
+   origem: https://freesound.org/people/gabriela_melo/sounds/463217/   "padlocks and chains" por gabriela_melo
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/telha-batendo.mp3  (0.4 s)
+   o que é: telha ou cerâmica quebrando
+   origem: https://freesound.org/people/Fission9/sounds/583310/   "Tile Breaking" por Fission9
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/batida-lata-carro.mp3  (1.0 s)
+   o que é: batida de lataria de carro
+   origem: https://freesound.org/people/Logicogonist/sounds/807437/   "car crash long 1" por Logicogonist
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/bong-comico.mp3  (0.4 s)
+   o que é: pancada cômica na cabeça (bonk)
+   origem: https://freesound.org/people/Qvantor/sounds/882289/   "Cartoon Bonk Head Hit" por Qvantor
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/passos-correndo.mp3  (3.0 s)
+   o que é: passos correndo
+   origem: https://freesound.org/people/florianreichelt/sounds/459965/   "Footsteps while running on wood" por florianreichelt
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/chave-carro-falhando.mp3  (2.4 s)
+   o que é: carro tentando pegar e falhando
+   origem: https://freesound.org/people/qubodup/sounds/819555/   "Car Not Starting and Cricket Noise" por qubodup
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/moto-rolando.mp3  (2.0 s)
+   o que é: roda girando solta, com a catraca estalando
+   origem: https://freesound.org/people/yurkobb/sounds/274481/   "bike-wheel-free-looped" por yurkobb
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/pop-peca.mp3  (0.1 s)
+   o que é: pop curtinho de peça encaixando
+   origem: https://freesound.org/people/lbrady240/sounds/850097/   "Pop11" por lbrady240
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/whoosh-camera.mp3  (0.6 s)
+   o que é: sopro rápido de passagem (troca de câmera)
+   origem: https://freesound.org/people/Qvantor/sounds/877978/   "Whoosh Fast Pass-By" por Qvantor
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/erro-x.mp3  (0.6 s)
+   o que é: sinal de erro
+   origem: https://freesound.org/people/Breviceps/sounds/445978/   "Error Signal 2" por Breviceps
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/susto-curto.mp3  (0.3 s)
+   o que é: som curto de surpresa
+   origem: https://freesound.org/people/davidou/sounds/88473/   "Surprise" por davidou
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/gemido-comico.mp3  (1.7 s)
+   o que é: gemido abafado cômico, sem palavra
+   origem: https://freesound.org/people/JelloApocalypse/sounds/802586/   "Dull Groan" por JelloApocalypse
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/rewind-vhs.mp3  (1.5 s)
+   o que é: fita de vídeo rebobinando
+   origem: https://freesound.org/people/airblock/sounds/407721/   "vcr_rewind" por airblock
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/fanfarra-parabens.mp3  (1.8 s)
+   o que é: fanfarra tã-dã de parabéns
+   origem: https://freesound.org/people/Qvantor/sounds/878609/   "Ta-Da Fanfare" por Qvantor
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/
+
+sfx/trovao.mp3  (6.0 s)
+   o que é: trovão perto: estalo seco e forte, sem chuva
+   origem: https://freesound.org/people/Fission9/sounds/505113/   "Thunder, Close" por Fission9
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: os 6 primeiros segundos, com o fim sumindo
+
+sfx/trovao-longo.mp3  (12.0 s)
+   o que é: trovão com ribombo longo, sem chuva
+   origem: https://freesound.org/people/Kinoton/sounds/397952/   "Thunder Clap And Rumble #1" por Kinoton
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: os 12 primeiros segundos, com o fim sumindo
+
+──────────────── EFEITOS acrescentados em 05/12/2026 (sfx/) ────────────────
+
+sfx/tapa-impacto.mp3  (0.9 s)
+   o que é: tapa forte na pele (o estalo fica 0,28 s depois do começo)
+   origem: https://freesound.org/people/njjjjjjjjjjjjjjjjjjjjjjjj/sounds/564230/   "Huge Slap in the Face" por njjjjjjjjjjjjjjjjjjjjjjjj
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,19 a 1,13 s do original; volume nivelado
+
+sfx/tapa-impacto-2.mp3  (0.5 s)
+   o que é: tapa seco e curto na pele
+   origem: https://freesound.org/people/NateDawg808/sounds/696197/   "Slap Sound Effect" por NateDawg808
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/rewind-fita.mp3  (2.8 s)
+   o que é: fita rebobinando (volta no tempo, replay)
+   origem: https://freesound.org/people/simplewave/sounds/372876/   "Tape recorder rewind (Fanmade)" por simplewave
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,10 a 2,89 s do original; volume nivelado
+
+sfx/rewind-fita-2.mp3  (2.2 s)
+   o que é: fita rebobinando, versão mais curta
+   origem: https://freesound.org/people/Hajisounds/sounds/679970/   "Tape Rewind #1" por Hajisounds
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/pop-peca-2.mp3  (0.2 s)
+   o que é: pop de desenho animado, peça aparecendo
+   origem: https://freesound.org/people/unfa/sounds/245646/   "Cartoon Pop (Distorted)" por unfa
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/pop-peca-3.mp3  (0.1 s)
+   o que é: pop bem curtinho
+   origem: https://freesound.org/people/LilMati/sounds/506546/   "Pop 01" por LilMati
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/whoosh-camera-2.mp3  (1.5 s)
+   o que é: sopro de passagem mais longo (transição de cena)
+   origem: https://freesound.org/people/florianreichelt/sounds/683096/   "Woosh" por florianreichelt
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,08 a 1,55 s do original; volume nivelado
+
+sfx/movimento-rapido.mp3  (0.3 s)
+   o que é: zunido curto de movimento rápido (braço, ferramenta, golpe no ar)
+   origem: https://freesound.org/people/qubodup/sounds/59988/   "SWOSH-01 44.1kHz" por qubodup
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/furadeira-curta.mp3  (0.9 s)
+   o que é: furadeira ligada por um instante
+   origem: https://freesound.org/people/tackbackward/sounds/541403/   "Short Drilling Sound" por tackbackward
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/furadeira-curta-2.mp3  (1.2 s)
+   o que é: furadeira em três toques curtos
+   origem: https://freesound.org/people/AlaskaRobotics/sounds/551505/   "drill - 3 short" por AlaskaRobotics
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,06 a 1,29 s do original; volume nivelado
+
+sfx/porta-batendo.mp3  (1.0 s)
+   o que é: porta batendo com força
+   origem: https://freesound.org/people/Timmeh515/sounds/413274/   "Door Slam" por Timmeh515
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,51 a 1,53 s do original; volume nivelado
+
+sfx/porta-batendo-2.mp3  (0.8 s)
+   o que é: porta batendo seca e forte
+   origem: https://freesound.org/people/saha213131/sounds/724124/   "Door slam2" por saha213131
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,00 a 0,85 s do original; volume nivelado
+
+sfx/zumbido-inseto.mp3  (1.0 s)
+   o que é: inseto zumbindo curto
+   origem: https://freesound.org/people/FunWithSound/sounds/390733/   "Buzzing Insect Short.mp3" por FunWithSound
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/zumbido-pernilongo.mp3  (2.5 s)
+   o que é: pernilongo zumbindo perto do ouvido
+   origem: https://freesound.org/people/danielp27/sounds/409354/   "Mosquito" por danielp27
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/ta-da-vitoria.mp3  (1.6 s)
+   o que é: fanfarra tã-dã de conquista
+   origem: https://freesound.org/people/plasterbrain/sounds/397355/   "Tada Fanfare A" por plasterbrain
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,00 a 1,60 s do original; volume nivelado
+
+sfx/ta-da-vitoria-2.mp3  (1.7 s)
+   o que é: fanfarra tã-dã, outra versão
+   origem: https://freesound.org/people/plasterbrain/sounds/397353/   "Tada Fanfare G" por plasterbrain
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/agua-fluxo.mp3  (1.9 s)
+   o que é: água sendo despejada, escorrendo
+   origem: https://freesound.org/people/Godowan/sounds/240468/   "pour_water3.wav" por Godowan
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,00 a 1,90 s do original; volume nivelado
+
+sfx/agua-respingo.mp3  (1.0 s)
+   o que é: respingo de água (splash)
+   origem: https://freesound.org/people/VacekH/sounds/189504/   "water splash.wav" por VacekH
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,00 a 1,00 s do original; volume nivelado
+
+sfx/ding-acerto.mp3  (1.6 s)
+   o que é: sininho de resposta certa
+   origem: https://freesound.org/people/Fupicat/sounds/538147/   "Correct Bell" por Fupicat
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/suspense-curto.mp3  (4.5 s)
+   o que é: golpe grave de suspense (4,5 s)
+   origem: https://freesound.org/people/FartMuffin/sounds/506295/   "tension sting.mp3" por FartMuffin
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/passos-piso.mp3  (1.8 s)
+   o que é: 4 passos em piso duro (concreto, cerâmica), ritmo de caminhada
+   origem: https://freesound.org/people/SecureSubset/sounds/813622/   "Footsteps - Stone, Rock, Concrete, Cement" por SecureSubset
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: 4 passos separados do original e reencostados a cada 0,52 s; volume nivelado
+
+sfx/passo-piso.mp3  (0.5 s)
+   o que é: 1 passo só em piso duro (repita com: x6 cada 0.5)
+   origem: https://freesound.org/people/SecureSubset/sounds/813622/   "Footsteps - Stone, Rock, Concrete, Cement" por SecureSubset
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 4,75 a 5,20 s do original; volume nivelado
+
+sfx/passos-terra.mp3  (3.5 s)
+   o que é: passos em chão de terra e cascalho (3,5 s)
+   origem: https://freesound.org/people/PotatokingXII/sounds/352870/   "Footsteps Dirt Gravel" por PotatokingXII
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 4,90 a 8,40 s do original; volume nivelado
+
+sfx/queda-corpo.mp3  (0.7 s)
+   o que é: corpo caindo no chão (baque)
+   origem: https://freesound.org/people/000600/sounds/187136/   "BodyFall.wav" por 000600
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,29 a 0,96 s do original; volume nivelado
+
+sfx/objeto-caindo.mp3  (1.3 s)
+   o que é: caixa de coisas caindo no chão
+   origem: https://freesound.org/people/animationIsaac/sounds/136887/   "box of stuff falls.wav" por animationIsaac
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,02 a 1,34 s do original; volume nivelado
+
+sfx/panela-caindo.mp3  (2.0 s)
+   o que é: panela de metal caindo e rolando no chão
+   origem: https://freesound.org/people/adcbicycle/sounds/13816/   "7.wav" por adcbicycle
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: original inteiro; volume nivelado
+
+sfx/madeira-impacto.mp3  (0.5 s)
+   o que é: pancada seca em madeira
+   origem: https://freesound.org/people/deleted_user_2104797/sounds/325267/   "Wood impact 1.wav" por deleted_user_2104797
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,44 a 0,92 s do original; volume nivelado
+
+sfx/concreto-pedra.mp3  (2.5 s)
+   o que é: pedras e entulho caindo
+   origem: https://freesound.org/people/iwanPlays/sounds/567250/   "Dropping Rocks" por iwanPlays
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,00 a 2,45 s do original; volume nivelado
+
+sfx/vidro-quebrando.mp3  (0.8 s)
+   o que é: vidro quebrando
+   origem: https://freesound.org/people/unfa/sounds/221528/   "Glass Break" por unfa
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,30 a 1,13 s do original; volume nivelado
+
+sfx/corte-serra.mp3  (2.5 s)
+   o que é: serrote cortando madeira (2,5 s)
+   origem: https://freesound.org/people/fennelliott/sounds/347843/   "saw.wav" por fennelliott
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 6,90 a 9,40 s do original; volume nivelado
+
+sfx/vento-ar.mp3  (3.9 s)
+   o que é: rajada de vento
+   origem: https://freesound.org/people/crashoverride6/sounds/146932/   "Wind Gust" por crashoverride6
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 05/12/2026)
+   tratamento: trecho de 0,54 a 4,40 s do original; volume nivelado
+
+──────────────── EFEITOS e AMBIENTE acrescentados em 06/12/2026 ────────────────
+
+ambiente/noite-calma.mp3  (75.0 s)
+   o que é: noite calma com grilos suaves, sem barulho de rua (fundo de madrugada)
+   origem: https://freesound.org/people/Goldenboy76/sounds/857163/   "Quiet Night Atmosphere – Soft Crickets (Eagle Mountain, Utah)" por Goldenboy76
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 20 a 96,5 s do original (de 8 min 56 s), fim emendado no começo pra repetir sem tranco; volume nivelado
+
+sfx/acendendo-isqueiro.mp3  (0.2 s)
+   o que é: isqueiro acendendo: um clique seco e curto
+   origem: https://freesound.org/people/NearTheAtmoshphere/sounds/676471/   "Lighter - Short" por NearTheAtmoshphere
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: som inteiro; volume nivelado
+
+sfx/clique-interruptor.mp3  (0.4 s)
+   o que é: interruptor de luz: clique de ligar (serve pra botão e controle)
+   origem: https://freesound.org/people/grizzlypwn/sounds/347946/   "Light Switch" por grizzlypwn
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,00 a 0,40 s do original; volume nivelado
+
+sfx/confete.mp3  (0.4 s)
+   o que é: estouro de confete (balão ou canhão de confete estourando)
+   origem: https://freesound.org/people/Breviceps/sounds/458398/   "Balloon Pop / Christmas cracker / Confetti Cannon" por Breviceps
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: som inteiro; volume nivelado
+
+sfx/conquista.mp3  (1.4 s)
+   o que é: musiquinha curta de conquista, estilo jogo (ganhou um item)
+   origem: https://freesound.org/people/Qvantor/sounds/878616/   "Item Get" por Qvantor
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,00 a 1,42 s do original; volume nivelado
+
+sfx/ideia-ding.mp3  (0.3 s)
+   o que é: sininho de ideia (um ting curto e agudo)
+   origem: https://freesound.org/people/sqeeeek/sounds/237106/   "sqeeeek_bell_ting1.wav" por sqeeeek
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,00 a 0,27 s do original; volume nivelado
+
+sfx/impacto-queda.mp3  (0.9 s)
+   o que é: baque surdo: corpo ou objeto batendo na parede ou no chão
+   origem: https://freesound.org/people/Osiruswaltz/sounds/457741/   "Wall Bump 1.wav" por Osiruswaltz
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,37 a 1,25 s do original; volume nivelado
+
+sfx/bolhas-agua.mp3  (0.7 s)
+   o que é: bolhas de água estourando (borbulho curto) — não é jato forte
+   origem: https://freesound.org/people/florianreichelt/sounds/683100/   "mutliple bubbles bursting" por florianreichelt
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,02 a 0,75 s do original; volume nivelado
+
+sfx/madeira-batida.mp3  (0.2 s)
+   o que é: toc de madeira: um bloco de madeira batido uma vez
+   origem: https://freesound.org/people/Jagadamba/sounds/219162/   "FrogBlock05.wav" por Jagadamba
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,00 a 0,20 s do original; volume nivelado
+
+sfx/madeira-estalo.mp3  (0.4 s)
+   o que é: estalo com rangido curto de tábua de madeira (assoalho cedendo)
+   origem: https://freesound.org/people/Joao_Janz/sounds/504137/   "Wood Floor Creaking  2_13" por Joao_Janz
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,01 a 0,46 s do original; volume nivelado
+
+sfx/martelo-metal.mp3  (0.2 s)
+   o que é: martelinho batendo numa barra de metal (tinido curto)
+   origem: https://freesound.org/people/romulofs/sounds/127550/   "Metal-Bleep.wav" por romulofs
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,07 a 0,27 s do original; volume nivelado
+
+sfx/passo-salto.mp3  (0.4 s)
+   o que é: UM passo duro de sapato no piso (repita pra fazer a caminhada)
+   origem: https://freesound.org/people/OwlStorm/sounds/151238/   "Hard Female Footstep (2)" por OwlStorm
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,04 a 0,46 s do original; volume nivelado
+
+sfx/pop-peca-4.mp3  (0.2 s)
+   o que é: pop feito com a boca (bop) — peça aparecendo
+   origem: https://freesound.org/people/Sadiquecat/sounds/784041/   "Mouth bop" por Sadiquecat
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: som inteiro; volume nivelado
+
+sfx/porta-rangido.mp3  (2.0 s)
+   o que é: porta rangendo ao abrir devagar (2 s)
+   origem: https://freesound.org/people/Q.K./sounds/56232/   "Creak.wav" por Q.K.
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: som inteiro; volume nivelado
+
+sfx/rewind-fita-3.mp3  (2.2 s)
+   o que é: fita rebobinando (2,2 s)
+   origem: https://freesound.org/people/Hajisounds/sounds/679970/   "Tape Rewind #1" por Hajisounds
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: som inteiro; volume nivelado
+
+sfx/splash-agua.mp3  (0.5 s)
+   o que é: splash: algo caindo na água
+   origem: https://freesound.org/people/NoisyRedFox/sounds/868245/   "WaterSplash5" por NoisyRedFox
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: som inteiro; volume nivelado
+
+sfx/gota-agua.mp3  (0.5 s)
+   o que é: gota pingando na água (plim seco, sem eco)
+   origem: https://freesound.org/people/magnuswaker/sounds/524216/   "Drip 2 (dry) [plippy]" por magnuswaker
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,00 a 0,49 s do original; volume nivelado
+
+sfx/vidro-quebrando-2.mp3  (0.8 s)
+   o que é: vidro grosso quebrando (estilhaço forte)
+   origem: https://freesound.org/people/ElevatorFan2020/sounds/861043/   "Hard Glass Break 2" por ElevatorFan2020
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,06 a 0,90 s do original; volume nivelado
+
+sfx/whoosh-curto.mp3  (0.4 s)
+   o que é: whoosh curto de movimento ou de troca de cena
+   origem: https://freesound.org/people/Kinoton/sounds/427823/   "Whoosh #1" por Kinoton
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: trecho de 0,11 a 0,50 s do original; volume nivelado
+
+sfx/furadeira-gatilho.mp3  (0.6 s)
+   o que é: furadeira: UM aperto curto de gatilho (repita pra cada furo ou parafuso)
+   origem: https://freesound.org/people/metrostock99/sounds/345073/   "DRILL GUN 2X.wav" por metrostock99
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: só a primeira das duas furadas do original (de 0.22 a 0.82 s); volume nivelado
+
+sfx/rewind-rapido.mp3  (0.4 s)
+   o que é: fita rebobinando BEM rápido (0,4 s): do tamanho do rebobinar que aparece na tela no "Então você…"
+   origem: https://freesound.org/people/Hajisounds/sounds/679970/   "Tape Rewind #1" por Hajisounds
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: os últimos 0,72 s do original (o mesmo som do rewind-fita-3), tocados 1,8 vez mais rápido; volume nivelado
+
+──────────────── EFEITOS e AMBIENTES acrescentados em 06/12/2026, segunda leva (sfx/ e ambiente/) ────────────────
+
+sfx/plateia-risada.mp3  (2.1 s)
+   o que é: grupo pequeno rindo de verdade
+   origem: https://freesound.org/people/deleted_user_2104797/sounds/324894/   "crowd-laugh" por deleted_user_2104797
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.47 a 2.56 s do original (3.3 s); volume nivelado
+
+sfx/plateia-aplausos.mp3  (4.4 s)
+   o que é: aplausos de umas 30 pessoas
+   origem: https://freesound.org/people/breviceps/sounds/462362/   "small-applause" por breviceps
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 4.37 s do original (4.5 s); volume nivelado
+
+sfx/plateia-espanto.mp3  (1.5 s)
+   o que é: grupo fazendo "ooh" de espanto
+   origem: https://freesound.org/people/dvideoguy/sounds/207779/   "gasp" por dvideoguy
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 1.49 s do original (1.5 s); volume nivelado
+
+sfx/plateia-torcida.mp3  (4.0 s)
+   o que é: grupo pequeno comemorando
+   origem: https://freesound.org/people/jayfrosting/sounds/333405/   "cheer-1-short" por jayfrosting
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 4.00 s do original (5.0 s); volume nivelado
+
+sfx/bocejo.mp3  (3.4 s)
+   o que é: bocejo de homem cansado
+   origem: https://freesound.org/people/drfortyseven/sounds/240139/   "yawn-male" por drfortyseven
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.07 a 3.43 s do original (3.5 s); volume nivelado
+
+sfx/ronco.mp3  (3.0 s)
+   o que é: ronco de desenho, rápido
+   origem: https://freesound.org/people/bsmacbride/sounds/108519/   "fast-snore" por bsmacbride
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.08 a 3.08 s do original (5.0 s); volume nivelado
+
+sfx/espirro.mp3  (0.6 s)
+   o que é: espirro curto e forte de homem
+   origem: https://freesound.org/people/transitking/sounds/59324/   "sneeze" por transitking
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.25 a 0.87 s do original (1.2 s); volume nivelado
+
+sfx/tosse.mp3  (0.9 s)
+   o que é: tosse dupla de homem
+   origem: https://freesound.org/people/qubodup/sounds/743360/   "strong-double-cough" por qubodup
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.03 a 0.96 s do original (1.1 s); volume nivelado
+
+sfx/suspiro-alivio.mp3  (1.9 s)
+   o que é: suspiro de alívio
+   origem: https://freesound.org/people/jarebear1223/sounds/618526/   "gasp-of-relief" por jarebear1223
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.04 a 1.90 s do original (1.9 s); volume nivelado
+
+sfx/gemido-dor.mp3  (0.3 s)
+   o que é: gemido curto de dor
+   origem: https://freesound.org/people/snaginneb/sounds/90164/   "gruntsound" por snaginneb
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.46 a 0.74 s do original (1.1 s); volume nivelado
+
+sfx/grito-homem.mp3  (0.5 s)
+   o que é: grito curto de homem
+   origem: https://freesound.org/people/aldenroth2/sounds/272023/   "male-scream" por aldenroth2
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.03 a 0.55 s do original (0.6 s); volume nivelado
+
+sfx/grito-panico.mp3  (1.3 s)
+   o que é: grito de pânico de homem
+   origem: https://freesound.org/people/klangkobold/sounds/547964/   "panic-stricken-screaming-2" por klangkobold
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.01 a 1.29 s do original (1.4 s); volume nivelado
+
+sfx/engole-seco.mp3  (1.1 s)
+   o que é: engolindo em seco, estilo desenho
+   origem: https://freesound.org/people/breviceps/sounds/450624/   "cartoon-gulp" por breviceps
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 1.11 s do original (1.1 s); volume nivelado
+
+sfx/risada-homem.mp3  (1.8 s)
+   o que é: risada baixa e natural de homem
+   origem: https://freesound.org/people/deleted_user_2104797/sounds/166141/   "laugh_male_quiet" por deleted_user_2104797
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.13 a 1.97 s do original (2.0 s); volume nivelado
+
+sfx/susto-puxada-de-ar.mp3  (0.6 s)
+   o que é: susto: homem puxando o ar de repente
+   origem: https://freesound.org/people/bertiehs/sounds/271245/   "gasp-male" por bertiehs
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.58 s do original (0.6 s); volume nivelado
+
+sfx/esforco.mp3  (0.3 s)
+   o que é: gemido curto de esforço (levantando ou empurrando)
+   origem: https://freesound.org/people/keskaowl/sounds/507730/   "effortnoise" por keskaowl
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.01 a 0.33 s do original (0.3 s); volume nivelado
+
+sfx/porta-abrindo.mp3  (1.1 s)
+   o que é: porta de casa abrindo
+   origem: https://freesound.org/people/anthousai/sounds/398750/   "door-open-01" por anthousai
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.03 a 1.16 s do original (1.2 s); volume nivelado
+
+sfx/porta-trancada.mp3  (0.6 s)
+   o que é: forçando a maçaneta de uma porta trancada
+   origem: https://freesound.org/people/benjaminnelan/sounds/321087/   "door-locked" por benjaminnelan
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.62 s do original (0.6 s); volume nivelado
+
+sfx/chave-girando.mp3  (0.8 s)
+   o que é: chave girando na fechadura
+   origem: https://freesound.org/people/kierankeegan/sounds/418846/   "key-twist-in-lock" por kierankeegan
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.83 s do original (1.0 s); volume nivelado
+
+sfx/campainha.mp3  (1.2 s)
+   o que é: campainha de casa
+   origem: https://freesound.org/people/kulppari/sounds/345275/   "door-bell" por kulppari
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 1.22 s do original (1.2 s); volume nivelado
+
+sfx/batida-na-porta.mp3  (1.8 s)
+   o que é: batendo na porta
+   origem: https://freesound.org/people/wjtaylor/sounds/268500/   "door_knock" por wjtaylor
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.28 a 2.09 s do original (2.1 s); volume nivelado
+
+sfx/gaveta-abrindo.mp3  (0.7 s)
+   o que é: gaveta abrindo
+   origem: https://freesound.org/people/marcusgar/sounds/360949/   "drawer" por marcusgar
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.01 a 0.68 s do original (0.7 s); volume nivelado
+
+sfx/torneira.mp3  (4.4 s)
+   o que é: torneira abrindo e fechando
+   origem: https://freesound.org/people/timmeh515/sounds/413283/   "faucet-1" por timmeh515
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 4.44 s do original (4.4 s); volume nivelado
+
+sfx/despertador.mp3  (2.7 s)
+   o que é: despertador antigo tocando
+   origem: https://freesound.org/people/tuberatanka/sounds/102435/   "old-alarm-clock-ringing" por tuberatanka
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.05 a 2.72 s do original (3.1 s); volume nivelado
+
+sfx/relogio-tique-taque.mp3  (3.1 s)
+   o que é: relógio fazendo tique-taque
+   origem: https://freesound.org/people/antumdeluge/sounds/188033/   "ticking-clock" por antumdeluge
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.15 a 3.30 s do original (3.7 s); volume nivelado
+
+sfx/moedas-caindo.mp3  (1.3 s)
+   o que é: moedas caindo no chão
+   origem: https://freesound.org/people/petervh/sounds/324760/   "coin-drop-on-concrete" por petervh
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.01 a 1.34 s do original (1.5 s); volume nivelado
+
+sfx/telefone-tocando.mp3  (2.2 s)
+   o que é: telefone tocando (toque feito em sintetizador)
+   origem: https://freesound.org/people/nabito/sounds/60901/   "phone" por nabito
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 2.20 s do original (3.1 s); volume nivelado
+
+sfx/martelo-prego.mp3  (1.6 s)
+   o que é: martelo batendo num prego
+   origem: https://freesound.org/people/cognito-perceptu/sounds/17012/   "hammering-2" por cognito-perceptu
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 1.57 s do original (1.6 s); volume nivelado
+
+sfx/britadeira.mp3  (1.7 s)
+   o que é: britadeira trabalhando
+   origem: https://freesound.org/people/davidou/sounds/88466/   "marteaupiqueur" por davidou
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 1.67 s do original (1.7 s); volume nivelado
+
+sfx/pa-cavando.mp3  (1.4 s)
+   o que é: pá cavando terra ou pedra
+   origem: https://freesound.org/people/abstraktgeneriert/sounds/213005/   "shovel" por abstraktgeneriert
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 1.42 s do original (1.5 s); volume nivelado
+
+sfx/catraca.mp3  (0.2 s)
+   o que é: catraca (chave de boca com catraca)
+   origem: https://freesound.org/people/nomadyag/sounds/193058/   "ratchet" por nomadyag
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.08 a 0.33 s do original (0.6 s); volume nivelado
+
+sfx/rangido-metal.mp3  (3.1 s)
+   o que é: rangido grave e longo de metal
+   origem: https://freesound.org/people/loafdv/sounds/238289/   "long-metal-creak" por loafdv
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 3.13 s do original (3.1 s); volume nivelado
+
+sfx/explosao.mp3  (1.6 s)
+   o que é: explosão
+   origem: https://freesound.org/people/qubodup/sounds/182429/   "explosion" por qubodup
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 1.58 s do original (3.0 s); volume nivelado
+
+sfx/entulho-caindo.mp3  (0.8 s)
+   o que é: pedra batendo e entulho caindo
+   origem: https://freesound.org/people/sheyvan/sounds/569510/   "stone-impact-rubble-debris-14" por sheyvan
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.78 s do original (1.0 s); volume nivelado
+
+sfx/agua-derramando.mp3  (2.8 s)
+   o que é: líquido sendo derramado
+   origem: https://freesound.org/people/dvideoguy/sounds/207781/   "pouring-liquid" por dvideoguy
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 2.83 s do original (2.8 s); volume nivelado
+
+sfx/ralo-engolindo.mp3  (2.5 s)
+   o que é: ralo engolindo o resto da água (glug)
+   origem: https://freesound.org/people/brittmosel/sounds/529300/   "drain-finishingglug" por brittmosel
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.02 a 2.50 s do original (2.5 s); volume nivelado
+
+sfx/cachorro-latido.mp3  (0.2 s)
+   o que é: um latido só de cachorro
+   origem: https://freesound.org/people/kwahmah_02/sounds/277058/   "single-dog-bark" por kwahmah_02
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.23 s do original (0.4 s); volume nivelado
+
+sfx/cachorro-latindo.mp3  (1.5 s)
+   o que é: cachorro latindo várias vezes
+   origem: https://freesound.org/people/ken788/sounds/386766/   "dog_barking" por ken788
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.06 a 1.60 s do original (2.6 s); volume nivelado
+
+sfx/gato-miando.mp3  (1.5 s)
+   o que é: gato miando
+   origem: https://freesound.org/people/tuberatanka/sounds/110011/   "cat-meow" por tuberatanka
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 1.54 s do original (1.5 s); volume nivelado
+
+sfx/galo-cantando.mp3  (3.0 s)
+   o que é: galo cantando uma vez
+   origem: https://freesound.org/people/agfx/sounds/43382/   "rooster-chicken-calls_2" por agfx
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.03 a 2.98 s do original (3.0 s); volume nivelado
+
+sfx/fogo-crepitando.mp3  (2.9 s)
+   o que é: fogo estalando (lareira)
+   origem: https://freesound.org/people/antumdeluge/sounds/188038/   "fire-crackling" por antumdeluge
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 2.87 s do original (2.9 s); volume nivelado
+
+sfx/carro-dando-partida.mp3  (2.8 s)
+   o que é: carro dando a partida
+   origem: https://freesound.org/people/snakebarney/sounds/138099/   "car-start" por snakebarney
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 2.80 s do original (2.8 s); volume nivelado
+
+sfx/porta-de-carro.mp3  (0.4 s)
+   o que é: porta de carro fechando
+   origem: https://freesound.org/people/monotraum/sounds/208695/   "car-door-close" por monotraum
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.03 a 0.46 s do original (0.6 s); volume nivelado
+
+sfx/buzina-carro.mp3  (0.6 s)
+   o que é: buzina de carro
+   origem: https://freesound.org/people/mickthemicguy/sounds/434878/   "car-honking" por mickthemicguy
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.59 s do original (0.9 s); volume nivelado
+
+sfx/freada-pneu.mp3  (1.6 s)
+   o que é: pneu cantando na freada
+   origem: https://freesound.org/people/rutgermuller/sounds/104026/   "tires-squeaking" por rutgermuller
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.02 a 1.67 s do original (2.0 s); volume nivelado
+
+sfx/sirene-policia.mp3  (3.4 s)
+   o que é: sirene de polícia curta
+   origem: https://freesound.org/people/guitarguy1985/sounds/70938/   "police2" por guitarguy1985
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.30 a 3.66 s do original (4.3 s); volume nivelado
+
+sfx/moto-passando.mp3  (4.9 s)
+   o que é: moto passando na rua
+   origem: https://freesound.org/people/janisaguy/sounds/432804/   "passing-motorcycle" por janisaguy
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 4.88 s do original (4.9 s); volume nivelado
+
+sfx/campainha-bicicleta.mp3  (1.8 s)
+   o que é: campainha de bicicleta
+   origem: https://freesound.org/people/bsumusictech/sounds/81875/   "bike-bell" por bsumusictech
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 1.77 s do original (1.8 s); volume nivelado
+
+sfx/soco.mp3  (0.2 s)
+   o que é: soco
+   origem: https://freesound.org/people/thefsoundman/sounds/118513/   "punch_02" por thefsoundman
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.03 a 0.28 s do original (0.6 s); volume nivelado
+
+sfx/bonk.mp3  (0.7 s)
+   o que é: pancada grave na cabeça (bonk)
+   origem: https://freesound.org/people/facklere/sounds/458572/   "bonk" por facklere
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.68 s do original (0.7 s); volume nivelado
+
+sfx/mola-boing.mp3  (0.9 s)
+   o que é: mola (boing) de desenho
+   origem: https://freesound.org/people/magnuswaker/sounds/540790/   "boing-2" por magnuswaker
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.01 a 0.95 s do original (1.1 s); volume nivelado
+
+sfx/assobio-caindo.mp3  (2.0 s)
+   o que é: assobio de queda de desenho
+   origem: https://freesound.org/people/plasterbrain/sounds/395443/   "cartoon-fall" por plasterbrain
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.01 a 2.04 s do original (2.0 s); volume nivelado
+
+sfx/assobio-subindo.mp3  (1.2 s)
+   o que é: assobio de êmbolo subindo
+   origem: https://freesound.org/people/v0idation/sounds/497092/   "fx-swanee-whistle-up" por v0idation
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.01 a 1.20 s do original (1.2 s); volume nivelado
+
+sfx/zip-rapido.mp3  (0.2 s)
+   o que é: zip rápido de desenho (saiu correndo)
+   origem: https://freesound.org/people/se2001/sounds/541506/   "cartoon-quick-zip" por se2001
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.08 a 0.28 s do original (0.3 s); volume nivelado
+
+sfx/rimshot.mp3  (0.7 s)
+   o que é: batida de caixa no aro (rimshot)
+   origem: https://freesound.org/people/sajmund/sounds/132418/   "rimshot-sweet" por sajmund
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.71 s do original (1.1 s); volume nivelado
+
+sfx/rufar-tambores.mp3  (4.4 s)
+   o que é: rufar de tambor com batida no fim
+   origem: https://freesound.org/people/bigjoedrummer/sounds/77305/   "buzz-roll" por bigjoedrummer
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.02 a 4.41 s do original (4.8 s); volume nivelado
+
+sfx/bip-curto.mp3  (0.1 s)
+   o que é: bip curto
+   origem: https://freesound.org/people/slappy13/sounds/151779/   "outtake-beep-1k" por slappy13
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.12 s do original (0.1 s); volume nivelado
+
+sfx/notificacao.mp3  (0.5 s)
+   o que é: som de notificação
+   origem: https://freesound.org/people/yfjesse/sounds/235911/   "notification-sound" por yfjesse
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.46 s do original (0.7 s); volume nivelado
+
+sfx/brilho-magico.mp3  (1.7 s)
+   o que é: brilho de cristal (plim)
+   origem: https://freesound.org/people/qvantor/sounds/878614/   "gem-sparkle" por qvantor
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 1.73 s do original (2.3 s); volume nivelado
+
+sfx/camera-clique.mp3  (0.3 s)
+   o que é: clique de câmera fotográfica
+   origem: https://freesound.org/people/roachpowder/sounds/170229/   "camera-shutter" por roachpowder
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.30 s do original (0.3 s); volume nivelado
+
+sfx/caixa-registradora.mp3  (1.4 s)
+   o que é: caixa registradora (dinheiro entrando)
+   origem: https://freesound.org/people/capslok/sounds/184438/   "cash-register-fake" por capslok
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.07 a 1.44 s do original (2.2 s); volume nivelado
+
+sfx/zap-eletrico.mp3  (0.8 s)
+   o que é: zap elétrico curto
+   origem: https://freesound.org/people/joelaudio/sounds/136542/   "electric_zap_001" por joelaudio
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.75 s do original (0.8 s); volume nivelado
+
+sfx/drama-tres-notas.mp3  (1.5 s)
+   o que é: tã-tã-tããã de drama (de brincadeira)
+   origem: https://freesound.org/people/sean-te0/sounds/411232/   "sarcastic-dramatic-sound-effect" por sean-te0
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.02 a 1.52 s do original (1.6 s); volume nivelado
+
+sfx/tensao-subindo.mp3  (2.7 s)
+   o que é: som subindo de tensão (riser)
+   origem: https://freesound.org/people/syntheffects/sounds/685256/   "riser-sound-effect-short" por syntheffects
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.35 a 3.05 s do original (3.0 s); volume nivelado
+
+sfx/harpa-magica.mp3  (2.6 s)
+   o que é: harpa subindo (conquista, sonho)
+   origem: https://freesound.org/people/qvantor/sounds/878598/   "level-up-magic-harp" por qvantor
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 2.65 s do original (3.5 s); volume nivelado
+
+sfx/disco-arranhando.mp3  (0.5 s)
+   o que é: disco arranhando (parou tudo)
+   origem: https://freesound.org/people/ludvique/sounds/71853/   "record_scratch" por ludvique
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: de 0.00 a 0.45 s do original (0.4 s); volume nivelado
+
+ambiente/riacho.mp3  (27.5 s)
+   o que é: riacho correndo (fundo em laço)
+   origem: https://freesound.org/people/burghrecords/sounds/415151/   "stream-running-water-aviemore-scotland" por burghrecords
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: primeiros 27 s, fim emendado no começo; volume nivelado
+
+ambiente/vento-frio.mp3  (30.0 s)
+   o que é: vento frio constante (fundo em laço)
+   origem: https://freesound.org/people/cobratronik/sounds/117136/   "wind__artic__cold" por cobratronik
+   licença: CC0 1.0 Public Domain — https://creativecommons.org/publicdomain/zero/1.0/  (conferida em 06/12/2026)
+   tratamento: primeiros 30 s, fim emendado no começo; volume nivelado
+
+──────────────── SONS PRÓPRIOS DO KIT (feitos por cálculo, sem gravação de ninguém) ────────────────
+
+ambiente/ondas-praia.mp3  (28.0 s)
+   o que é: ondas do mar quebrando na praia (fundo em laço, no ritmo do mar do cenário de praia)
+   origem: feito-no-kit   sintetizado para este kit em 17/12/2026
+   licença: Som próprio do kit — uso livre nos seus vídeos, inclusive monetizados, sem crédito
+
+sfx/onda-quebrando.mp3  (4.4 s)
+   o que é: uma onda do mar quebrando e espalhando na areia
+   origem: feito-no-kit   sintetizado para este kit em 17/12/2026
+   licença: Som próprio do kit — uso livre nos seus vídeos, inclusive monetizados, sem crédito
+
+sfx/concreto-enchendo.mp3  (2.0 s)
+   o que é: concreto mole caindo e enchendo o furo (fluxo grosso e constante)
+   origem: feito-no-kit   montado para este kit em 17/12/2026 a partir de 2 sons CC0 desta lista (agua-fluxo e pa-cavando), mais lentos e grossos
+   licença: Som próprio do kit — uso livre nos seus vídeos, inclusive monetizados, sem crédito

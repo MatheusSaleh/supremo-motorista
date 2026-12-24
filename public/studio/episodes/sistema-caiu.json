@@ -1,0 +1,718 @@
+{
+  "schema": "supremo-studio/episode-v1",
+  "id": "sistema-caiu",
+  "kind": "short",
+  "title": "O sistema caiu",
+  "duration": 51.96,
+  "location": "reparticao",
+  "actors": [
+    {
+      "id": "motorista",
+      "character": "josue",
+      "marks": [
+        {
+          "t": 0,
+          "action": "walk",
+          "at": [
+            529.6,
+            0,
+            735.5
+          ],
+          "to": [
+            532.3,
+            0,
+            736.7
+          ]
+        },
+        {
+          "t": 2.3,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.15
+        },
+        {
+          "t": 2.55,
+          "action": "wave",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 7.47,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 8.92,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 13.37,
+          "action": "wave",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 14.82,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 18.54,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 19.99,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 24.27,
+          "action": "wave",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 25.72,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 29.96,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 31.41,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 37.37,
+          "action": "wave",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 38.82,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 43.31,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 44.76,
+          "action": "idle",
+          "at": [
+            532.3,
+            0,
+            736.7
+          ],
+          "yaw": 0.1
+        }
+      ]
+    },
+    {
+      "id": "parceiro",
+      "character": "atendimento.secretaria",
+      "marks": [
+        {
+          "t": 0,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.2
+        },
+        {
+          "t": 2.55,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 7.47,
+          "action": "wave",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 8.92,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 13.37,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 14.82,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 18.54,
+          "action": "wave",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 19.99,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 24.27,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 25.72,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 29.96,
+          "action": "wave",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 31.41,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 37.37,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 38.82,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 43.31,
+          "action": "wave",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 44.76,
+          "action": "idle",
+          "at": [
+            534.7,
+            0,
+            738.5
+          ],
+          "yaw": 3.22
+        }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "fusao",
+      "marks": [
+        {
+          "t": 0,
+          "at": [
+            525,
+            0,
+            733.6
+          ],
+          "yaw": 0.35
+        }
+      ]
+    }
+  ],
+  "cameras": {
+    "vertical": [
+      {
+        "time": 0,
+        "position": [
+          521.6,
+          53.98,
+          736.3
+        ],
+        "target": [
+          533.5,
+          53.029999999999994,
+          737.5
+        ],
+        "fov": 52,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 7.32,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 13.22,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 18.39,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 24.12,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 29.81,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 37.22,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 40,
+        "transition": "cut"
+      },
+      {
+        "time": 43.16,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 40,
+        "transition": "cut"
+      }
+    ],
+    "horizontal": [
+      {
+        "time": 0,
+        "position": [
+          519.6,
+          53.68,
+          735.9
+        ],
+        "target": [
+          533.9,
+          53.029999999999994,
+          737.5
+        ],
+        "fov": 34,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 7.32,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 13.22,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 18.39,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 24.12,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 29.81,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 37.22,
+        "position": [
+          530,
+          53.379999999999995,
+          738.5
+        ],
+        "target": [
+          532.3,
+          53.029999999999994,
+          736.7
+        ],
+        "fov": 30,
+        "transition": "cut"
+      },
+      {
+        "time": 43.16,
+        "position": [
+          532.4000000000001,
+          53.379999999999995,
+          736.9
+        ],
+        "target": [
+          534.7,
+          53.029999999999994,
+          738.5
+        ],
+        "fov": 30,
+        "transition": "cut"
+      }
+    ]
+  },
+  "dialogue": [
+    {
+      "t": 0.45,
+      "end": 7.15,
+      "speaker": "Josué",
+      "text": "Vim protocolar a corrida do dia. O painel diz que o sistema caiu.",
+      "voice": "audio/studio/sistema-caiu/01-josue.wav"
+    },
+    {
+      "t": 7.47,
+      "end": 13.05,
+      "speaker": "Secretaria",
+      "text": "Sem sistema, o pedido fica em espera elegante.",
+      "voice": "audio/studio/sistema-caiu/02-secretaria.wav"
+    },
+    {
+      "t": 13.37,
+      "end": 18.22,
+      "speaker": "Josué",
+      "text": "Espera elegante é fila com nome bonito.",
+      "voice": "audio/studio/sistema-caiu/03-josue.wav"
+    },
+    {
+      "t": 18.54,
+      "end": 23.95,
+      "speaker": "Secretaria",
+      "text": "Quando o sistema voltar, o senhor tira outra senha.",
+      "voice": "audio/studio/sistema-caiu/04-secretaria.wav"
+    },
+    {
+      "t": 24.27,
+      "end": 29.64,
+      "speaker": "Josué",
+      "text": "A senha de agora já é a prova de que eu esperei.",
+      "voice": "audio/studio/sistema-caiu/05-josue.wav"
+    },
+    {
+      "t": 29.96,
+      "end": 37.05,
+      "speaker": "Secretaria",
+      "text": "A prova precisa de carimbo. O carimbo precisa do sistema.",
+      "voice": "audio/studio/sistema-caiu/06-secretaria.wav"
+    },
+    {
+      "t": 37.37,
+      "end": 42.99,
+      "speaker": "Josué",
+      "text": "Então o papel espera o sistema, e eu espero o papel.",
+      "voice": "audio/studio/sistema-caiu/07-josue.wav"
+    },
+    {
+      "t": 43.31,
+      "end": 50.84,
+      "speaker": "Secretaria",
+      "text": "Exato. O sistema caiu. A fila, não.",
+      "voice": "audio/studio/sistema-caiu/08-secretaria.wav"
+    }
+  ],
+  "cards": [],
+  "audio": {
+    "music": "audio/music/bossa_town.mp3",
+    "volume": 0.14,
+    "effects": [
+      {
+        "t": 0.45,
+        "src": "audio/ui/error.ogg",
+        "volume": 0.45
+      }
+    ]
+  }
+}

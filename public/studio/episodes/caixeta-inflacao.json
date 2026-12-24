@@ -1,0 +1,565 @@
+{
+  "schema": "supremo-studio/episode-v1",
+  "id": "caixeta-inflacao",
+  "kind": "short",
+  "title": "Caixeta explica inflação",
+  "duration": 59.31,
+  "location": "banco",
+  "actors": [
+    {
+      "id": "motorista",
+      "character": "josue",
+      "marks": [
+        {
+          "t": 0,
+          "action": "walk",
+          "at": [
+            511.4,
+            0,
+            827.3
+          ],
+          "to": [
+            515.5,
+            0,
+            828.6
+          ]
+        },
+        {
+          "t": 2.3,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.15
+        },
+        {
+          "t": 2.55,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 11.93,
+          "action": "wave",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 13.38,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 17.75,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 19.2,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 29.03,
+          "action": "wave",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 30.48,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 37.01,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 38.46,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        },
+        {
+          "t": 48.1,
+          "action": "wave",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.12
+        },
+        {
+          "t": 49.55,
+          "action": "idle",
+          "at": [
+            515.5,
+            0,
+            828.6
+          ],
+          "yaw": 0.1
+        }
+      ]
+    },
+    {
+      "id": "parceiro",
+      "character": "caixeta",
+      "marks": [
+        {
+          "t": 0,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.2
+        },
+        {
+          "t": 2.55,
+          "action": "wave",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 11.93,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 13.38,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 17.75,
+          "action": "wave",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 19.2,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 29.03,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 30.48,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 37.01,
+          "action": "wave",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 38.46,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        },
+        {
+          "t": 48.1,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.18
+        },
+        {
+          "t": 49.55,
+          "action": "idle",
+          "at": [
+            516.7,
+            0,
+            831.8
+          ],
+          "yaw": 3.22
+        }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "fusao",
+      "marks": [
+        {
+          "t": 0,
+          "at": [
+            507.2,
+            0,
+            826.8
+          ],
+          "yaw": 0.35
+        }
+      ]
+    }
+  ],
+  "cameras": {
+    "vertical": [
+      {
+        "time": 0,
+        "position": [
+          500.4,
+          56.9,
+          828.8
+        ],
+        "target": [
+          516.2,
+          55.9,
+          830
+        ],
+        "fov": 54,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          514.15,
+          56.14,
+          829.05
+        ],
+        "target": [
+          516.65,
+          56.04,
+          831.7
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 11.78,
+        "position": [
+          513.9,
+          56.14,
+          830.85
+        ],
+        "target": [
+          515.5,
+          56.04,
+          828.6
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 17.6,
+        "position": [
+          514.15,
+          56.14,
+          829.05
+        ],
+        "target": [
+          516.65,
+          56.04,
+          831.7
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 28.88,
+        "position": [
+          513.9,
+          56.14,
+          830.85
+        ],
+        "target": [
+          515.5,
+          56.04,
+          828.6
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 36.86,
+        "position": [
+          514.15,
+          56.14,
+          829.05
+        ],
+        "target": [
+          516.65,
+          56.04,
+          831.7
+        ],
+        "fov": 42,
+        "transition": "cut"
+      },
+      {
+        "time": 47.95,
+        "position": [
+          513.9,
+          56.14,
+          830.85
+        ],
+        "target": [
+          515.5,
+          56.04,
+          828.6
+        ],
+        "fov": 42,
+        "transition": "cut"
+      }
+    ],
+    "horizontal": [
+      {
+        "time": 0,
+        "position": [
+          498.8,
+          56.55,
+          828.2
+        ],
+        "target": [
+          517.2,
+          55.75,
+          830.1
+        ],
+        "fov": 36,
+        "transition": "cut"
+      },
+      {
+        "time": 2.4,
+        "position": [
+          513.7,
+          56.02,
+          829.25
+        ],
+        "target": [
+          516.65,
+          55.96,
+          831.7
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 11.78,
+        "position": [
+          513.4,
+          56.02,
+          830.7
+        ],
+        "target": [
+          515.5,
+          55.96,
+          828.6
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 17.6,
+        "position": [
+          513.7,
+          56.02,
+          829.25
+        ],
+        "target": [
+          516.65,
+          55.96,
+          831.7
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 28.88,
+        "position": [
+          513.4,
+          56.02,
+          830.7
+        ],
+        "target": [
+          515.5,
+          55.96,
+          828.6
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 36.86,
+        "position": [
+          513.7,
+          56.02,
+          829.25
+        ],
+        "target": [
+          516.65,
+          55.96,
+          831.7
+        ],
+        "fov": 32,
+        "transition": "cut"
+      },
+      {
+        "time": 47.95,
+        "position": [
+          513.4,
+          56.02,
+          830.7
+        ],
+        "target": [
+          515.5,
+          55.96,
+          828.6
+        ],
+        "fov": 32,
+        "transition": "cut"
+      }
+    ]
+  },
+  "dialogue": [
+    {
+      "t": 0.45,
+      "end": 11.61,
+      "speaker": "Caixeta",
+      "text": "Inflação, Josué, é quando o mesmo cafezinho pede mais dinheiro para continuar sendo cafezinho.",
+      "voice": "audio/studio/caixeta-inflacao/01-caixeta.wav"
+    },
+    {
+      "t": 11.93,
+      "end": 17.43,
+      "speaker": "Josué",
+      "text": "O copo não cresceu. A conta cresceu.",
+      "voice": "audio/studio/caixeta-inflacao/02-josue.wav"
+    },
+    {
+      "t": 17.75,
+      "end": 28.71,
+      "speaker": "Caixeta",
+      "text": "O preço sobe. O bolso, às vezes, chega depois. Aí o troco perde o fôlego.",
+      "voice": "audio/studio/caixeta-inflacao/03-caixeta.wav"
+    },
+    {
+      "t": 29.03,
+      "end": 36.69,
+      "speaker": "Josué",
+      "text": "Então o cafezinho de ontem e o de hoje são o mesmo copo com duas contas.",
+      "voice": "audio/studio/caixeta-inflacao/04-josue.wav"
+    },
+    {
+      "t": 37.01,
+      "end": 47.78,
+      "speaker": "Caixeta",
+      "text": "Exemplo de piada, não é índice oficial: se o copo passa de dois para três, o troco encolhe.",
+      "voice": "audio/studio/caixeta-inflacao/05-caixeta.wav"
+    },
+    {
+      "t": 48.1,
+      "end": 58.19,
+      "speaker": "Josué",
+      "text": "Anotei. Inflação não pede licença. Só pede o troco que eu não tenho.",
+      "voice": "audio/studio/caixeta-inflacao/06-josue.wav"
+    }
+  ],
+  "cards": [
+    {
+      "t": 37.01,
+      "end": 48.18,
+      "kind": "nota",
+      "title": "Número de piada",
+      "text": "O copo passa de 2 para 3. Não é índice oficial."
+    }
+  ],
+  "audio": {
+    "music": "audio/music/bossa_town.mp3",
+    "volume": 0.14
+  }
+}
