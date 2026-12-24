@@ -22,9 +22,12 @@ export default defineConfig(({ command, mode, isPreview }) => {
         headers: {
           'Content-Security-Policy': [
             "default-src 'self'",
-            "connect-src 'self'",
+            "script-src 'self' 'wasm-unsafe-eval'",
+            "connect-src 'self' blob:",
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob:",
+            "media-src 'self' blob:",
+            "worker-src 'self' blob:",
             "object-src 'none'",
             "base-uri 'none'",
             "frame-ancestors 'none'",

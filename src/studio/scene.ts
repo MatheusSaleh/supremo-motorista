@@ -92,5 +92,5 @@ export function initScene(renderer: THREE.WebGLRenderer, level: Pick<Level, 'roo
     renderer.forceContextLoss();
   }
 
-  return { cockpit, draw, dispose };
+  return { cockpit, draw, dispose, scene, car };
 }

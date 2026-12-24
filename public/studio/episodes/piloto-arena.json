@@ -1,0 +1,62 @@
+{
+  "schema": "supremo-studio/episode-v1",
+  "id": "piloto-arena",
+  "kind": "short",
+  "title": "Josué atravessa a arena",
+  "duration": 12,
+  "location": "arena",
+  "actors": [
+    {
+      "id": "motorista",
+      "character": "josue",
+      "marks": [
+        { "t": 0, "action": "idle", "at": [2.4, 0, 3.2], "yaw": -2.4 },
+        { "t": 1.2, "action": "walk", "at": [2.4, 0, 3.2], "to": [0.6, 0, 1.4] },
+        { "t": 5.2, "action": "wave", "at": [0.6, 0, 1.4], "yaw": -0.4 },
+        { "t": 7.4, "action": "idle", "at": [0.6, 0, 1.4], "yaw": -0.4 },
+        { "t": 8.2, "action": "walk", "at": [0.6, 0, 1.4], "to": [-1.8, 0, 0.4] },
+        { "t": 11.2, "action": "idle", "at": [-1.8, 0, 0.4], "yaw": 1.2 }
+      ]
+    },
+    {
+      "id": "passageiro",
+      "character": "tiburcio",
+      "marks": [
+        { "t": 0, "action": "idle", "at": [-2.2, 0, 2.6], "yaw": 0.8 },
+        { "t": 6.2, "action": "wave", "at": [-2.2, 0, 2.6], "yaw": 0.6 },
+        { "t": 8.4, "action": "idle", "at": [-2.2, 0, 2.6], "yaw": 0.6 }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "fusao",
+      "marks": [
+        { "t": 0, "at": [0, 0, 0], "yaw": 0 }
+      ]
+    }
+  ],
+  "cameras": {
+    "vertical": [
+      { "time": 0, "position": [6, 4, 11], "target": [0.4, 1, 1.2], "fov": 62, "transition": "cut" },
+      { "time": 2, "position": [5.2, 2.4, 7.2], "target": [1.2, 1.1, 2.2], "fov": 58, "transition": "cut" },
+      { "time": 5.2, "position": [2.4, 1.7, 4.2], "target": [0.6, 1.35, 1.4], "fov": 48, "transition": "smooth" },
+      { "time": 8.2, "position": [-4.4, 2.2, 5.4], "target": [-0.6, 1.1, 0.8], "fov": 55, "transition": "cut" }
+    ],
+    "horizontal": [
+      { "time": 0, "position": [8, 3.6, 8], "target": [0.2, 1, 1], "fov": 42, "transition": "cut" },
+      { "time": 2, "position": [5.6, 2.1, 5.8], "target": [1.1, 1.05, 2], "fov": 40, "transition": "cut" },
+      { "time": 5.2, "position": [2.6, 1.55, 3.6], "target": [0.6, 1.3, 1.4], "fov": 34, "transition": "smooth" },
+      { "time": 8.2, "position": [-5.2, 2, 4.8], "target": [-0.7, 1.05, 0.7], "fov": 38, "transition": "cut" }
+    ]
+  },
+  "dialogue": [
+    { "t": 1.4, "end": 4.8, "speaker": "Josué", "text": "O expediente ainda nem começou e a cidade já pediu pressa." },
+    { "t": 5.3, "end": 7.8, "speaker": "Tibúrcio", "text": "Motorista, eu ainda estou discursando." },
+    { "t": 8.4, "end": 11.4, "speaker": "Josué", "text": "Então o senhor discursa no banco de trás." }
+  ],
+  "audio": {
+    "music": "audio/music/bossa_town.mp3",
+    "volume": 0.16
+  }
+}
