@@ -1,0 +1,73 @@
+{
+  "schema": "supremo-studio/episode-v1",
+  "id": "teste-juros-caixeta",
+  "kind": "short",
+  "title": "Juros explicados em gorjeta",
+  "duration": 32,
+  "location": "arena",
+  "actors": [
+    {
+      "id": "motorista",
+      "character": "josue",
+      "marks": [
+        { "t": 0, "action": "idle", "at": [1.6, 0, 2.4], "yaw": -0.7 },
+        { "t": 1.2, "action": "walk", "at": [1.6, 0, 2.4], "to": [0.7, 0, 1.5] },
+        { "t": 4.2, "action": "idle", "at": [0.7, 0, 1.5], "yaw": -1.5 },
+        { "t": 16.4, "action": "wave", "at": [0.7, 0, 1.5], "yaw": -1.4 },
+        { "t": 19.2, "action": "idle", "at": [0.7, 0, 1.5], "yaw": -1.5 },
+        { "t": 27.4, "action": "wave", "at": [0.7, 0, 1.5], "yaw": -1.3 }
+      ]
+    },
+    {
+      "id": "banqueiro",
+      "character": "caixeta",
+      "marks": [
+        { "t": 0, "action": "idle", "at": [-1.8, 0, 2.2], "yaw": 0.9 },
+        { "t": 4.4, "action": "walk", "at": [-1.8, 0, 2.2], "to": [-0.6, 0, 1.6] },
+        { "t": 7.6, "action": "idle", "at": [-0.6, 0, 1.6], "yaw": 1.65 },
+        { "t": 8.2, "action": "wave", "at": [-0.6, 0, 1.6], "yaw": 1.6 },
+        { "t": 11.4, "action": "idle", "at": [-0.6, 0, 1.6], "yaw": 1.65 },
+        { "t": 22.2, "action": "wave", "at": [-0.6, 0, 1.6], "yaw": 1.55 },
+        { "t": 25.4, "action": "idle", "at": [-0.6, 0, 1.6], "yaw": 1.65 }
+      ]
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "fusao",
+      "marks": [
+        { "t": 0, "at": [0.2, 0, -0.4], "yaw": 0.15 }
+      ]
+    }
+  ],
+  "cameras": {
+    "vertical": [
+      { "time": 0, "position": [4.8, 2.6, 7.4], "target": [0.1, 1.15, 1.6], "fov": 58, "transition": "cut" },
+      { "time": 4.2, "position": [1.7, 1.55, 3.5], "target": [-0.7, 1.4, 1.7], "fov": 40, "transition": "cut" },
+      { "time": 8.0, "position": [-1.9, 1.55, 3.4], "target": [0.7, 1.4, 1.5], "fov": 40, "transition": "cut" },
+      { "time": 16.2, "position": [1.6, 1.55, 3.4], "target": [-0.6, 1.4, 1.6], "fov": 40, "transition": "cut" },
+      { "time": 22.0, "position": [-1.8, 1.55, 3.3], "target": [0.7, 1.4, 1.5], "fov": 40, "transition": "cut" },
+      { "time": 27.2, "position": [1.5, 1.6, 3.6], "target": [-0.5, 1.35, 1.6], "fov": 42, "transition": "cut" }
+    ],
+    "horizontal": [
+      { "time": 0, "position": [6.4, 2.4, 6.6], "target": [0.1, 1.1, 1.4], "fov": 40, "transition": "cut" },
+      { "time": 4.2, "position": [1.9, 1.5, 3.1], "target": [-0.7, 1.35, 1.7], "fov": 30, "transition": "cut" },
+      { "time": 8.0, "position": [-2.1, 1.5, 3.0], "target": [0.7, 1.35, 1.5], "fov": 30, "transition": "cut" },
+      { "time": 16.2, "position": [1.8, 1.5, 3.0], "target": [-0.6, 1.35, 1.6], "fov": 30, "transition": "cut" },
+      { "time": 22.0, "position": [-2.0, 1.5, 2.9], "target": [0.7, 1.35, 1.5], "fov": 30, "transition": "cut" },
+      { "time": 27.2, "position": [1.7, 1.55, 3.2], "target": [-0.5, 1.3, 1.6], "fov": 32, "transition": "cut" }
+    ]
+  },
+  "dialogue": [
+    { "t": 0.4, "end": 4.0, "speaker": "Josué", "text": "Doutor Caixeta, o que são juros compostos?" },
+    { "t": 4.4, "end": 8.0, "speaker": "Caixeta", "text": "É a gorjeta que o banco dá a ele mesmo, todo mês, com o seu dinheiro." },
+    { "t": 8.4, "end": 15.8, "speaker": "Josué", "text": "Então se eu deixar cem no Banco Confiança, o banco fica com a gorjeta e eu fico com o recibo?" },
+    { "t": 16.2, "end": 21.6, "speaker": "Caixeta", "text": "O recibo rende pouco, Josué. O juro rende em cima do juro." },
+    { "t": 22.0, "end": 27.0, "speaker": "Josué", "text": "Anotado. A aula foi de graça." },
+    { "t": 27.4, "end": 31.4, "speaker": "Caixeta", "text": "A aula, sim. O juro, não." }
+  ],
+  "audio": {
+    "music": "audio/music/bossa_town.mp3",
+    "volume": 0.14
+  }
+}

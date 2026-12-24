@@ -10,10 +10,12 @@
 <body>
   <main>
     <section id="preview" aria-label="Prévia da cena">
-      <div id="frame"><div id="guides" aria-hidden="true"></div></div>
+      <div id="frame"><div id="guides" aria-hidden="true"></div><div id="caption" hidden></div></div>
     </section>
     <aside id="controls" aria-label="Controles de câmera">
       <header><h1>Supremo Studio</h1><button id="close" type="button">Encerrar sessão</button><a id="reopen" href="./studio.html" hidden>Abrir nova sessão</a></header>
+      <label>Episódio <select id="episode"><option value="piloto-arena">piloto-arena</option><option value="teste-juros-caixeta">teste-juros-caixeta</option></select></label>
+      <label>Abrir JSON <input id="episode-file" type="file" accept="application/json,.json"></label>
       <div class="row">
         <label>Formato <select id="format"><option value="vertical">9:16 · 1080 × 1920</option><option value="horizontal">16:9 · 1920 × 1080</option></select></label>
         <label class="check"><input id="safe" type="checkbox" checked> Zonas seguras</label>
@@ -23,9 +25,10 @@
         <button id="replay" type="button">Reiniciar</button>
         <button id="clean" type="button" title="Esc para voltar aos controles">Prévia limpa</button>
         <button id="render" type="button">Salvar quadro PNG</button>
+        <button id="export" type="button">Exportar vídeo</button>
       </div>
       <label for="time">Tempo <output id="time-value"></output></label>
-      <input type="range" id="time" min="0" max="9" step="0.001" value="0">
+      <input type="range" id="time" min="0" max="12" step="0.001" value="0">
       <label>Keyframe <select id="keyframes"></select></label>
       <label>Preset
         <select id="preset">
