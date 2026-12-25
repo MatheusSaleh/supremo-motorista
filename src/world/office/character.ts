@@ -5,7 +5,7 @@
 //  - nos links de contato (vitrine) ou quando alguém chega perto (jogo), vira por cima do ombro e acena sentado;
 //    nas conquistas (vitrine), levanta e comemora.
 //
-// Os clips do executivo.glb são poses paradas ou loops curtos (Sitting e Jump não têm movimento): levantar e
+// Os clips do esqueleto.glb são poses paradas ou loops curtos (Sitting e Jump não têm movimento): levantar e
 // sentar são uma mistura entre as poses, com o corpo subindo, girando e saindo de lado da cadeira ao mesmo tempo.
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';

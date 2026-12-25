@@ -156,15 +156,19 @@ Em `terrain.ts`, os dados passam por estes ajustes:
 
 ## Personagens (`src/player/`)
 
-- **`CharacterAsset.ts`:** carrega o `.glb` do personagem uma vez, normaliza a altura para a cápsula e
-  centraliza. Os clips são buscados pelo nome definido em `config.character.clips`.
+- **`CharacterAsset.ts`:** carrega o esqueleto uma vez e veste nele o corpo de cada pessoa: `dress(corpo, persona)`
+  troca só a geometria, que fica em cache. Os clips são buscados pelo nome definido em `config.character.clips`.
 - **`Player.ts` e `PlayerState.ts`:** física e estado do jogador. **`Avatar.ts` e `PlayerAnimator.ts`:**
   visual e transições de animação.
 - **`SeatedDriver.ts`:** clone sentado (pose `Sitting`) com IK de dois ossos levando as mãos às pegadas do
   volante. É usado pelo motorista e pelo passageiro do banco de trás.
-- **`outfit.ts`:** visuais dos passageiros (cor do terno e tom de pele multiplicando as texturas).
+- **`seatFit.ts`:** encaixe de quem senta. Cada carro mede a folga entre o banco e o teto, e o corpo afunda no
+  banco ou encolhe a cabeça só o necessário.
+- **`cabecudo.ts`:** desenha o corpo cabeçudo (malha com pesos, cor por vértice, um material só) e a versão leve
+  dos pedestres e figurantes (`crowdGeometry`). Também encurta as pernas do esqueleto ao carregar.
+- **`../data/elenco.ts`:** a ficha de cada personagem, incluindo as caras dos jogadores remotos.
 
-O modelo `executivo.glb` usa esqueleto Mixamo (`mixamorigHips`…). As animações e o processo de montagem estão
+O `esqueleto.glb` usa ossos Mixamo (`mixamorigHips`…). As animações e o processo de montagem estão
 em [ASSETS.md](ASSETS.md).
 
 ## Corridas (`src/rides/`, `src/data/rides.ts`)

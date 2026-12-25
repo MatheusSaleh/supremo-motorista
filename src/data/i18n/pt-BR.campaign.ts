@@ -13,7 +13,7 @@ export const campaignPtBR = {
   'credits.title': 'Créditos',
   'credits.body':
     'Criado por Matheus Saleh.<br><br>Carros: fictícios, gerados no próprio jogo.<br>' +
-    'Personagens: Jungle Jim e Renderpeople (CC BY), animações Mixamo.<br>Sons: autores CC0 do OpenGameArt.<br>' +
+    'Personagens: desenho próprio, sobre esqueleto de Jungle Jim (CC BY) e animações Mixamo.<br>Sons: autores CC0 do OpenGameArt.<br>' +
     'Música (CC0): KarateStudios, Zane Little Music, Pro Sensory, Spring Spring.<br>' +
     'Clima e relevo: Open-Meteo (CC BY 4.0) e Copernicus DEM. Feriados: BrasilAPI.<br><br>' +
     'Lista completa, com licenças e alterações: CREDITS.md.<br><br>' +

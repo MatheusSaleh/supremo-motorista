@@ -1,10 +1,11 @@
-// Pedestres (M6): bonequinhos low-poly que andam pelas calçadas (ao lado das pistas, pelo grafo de ruas) e
+// Pedestres (M6): cabeçudos low-poly (o desenho do elenco, em versão leve) que andam pelas calçadas (ao lado das pistas, pelo grafo de ruas) e
 // esperam nas paradas de ônibus. Regra de conteúdo (violência só no pastelão): ninguém é atropelado. Quando
 // o carro vem rápido na direção de um pedestre, ele dá um pulo cômico para o lado e depois volta para a
-// calçada. Sem colisão física. Quatro draw calls para todos (tronco, cabeça e as duas pernas).
+// calçada. Sem colisão física. Seis draw calls para todos (tronco, cabeça, cabelo, rosto e as duas pernas).
 // Local a cada jogador (não sincroniza no multiplayer).
 import * as THREE from 'three';
 import { createRng } from '../core/random';
+import { CROWD_HIP, CROWD_LEG_X, crowdGeometry } from '../player/cabecudo';
 import type { LevelBounds, WaterArea } from '../world/Level';
 import type { RoadGraph, RoadNode } from '../world/RoadGraph';
 import { GroundProbe } from './GroundProbe';
@@ -28,6 +29,7 @@ interface Ped {
   shirt: THREE.Color;
   pants: THREE.Color;
   skin: THREE.Color;
+  hair: THREE.Color;
 }
 
 export interface CarThreat {
@@ -46,6 +48,7 @@ const HOP_DIST = 4.8;
 const SHIRTS = [0x2b2d31, 0x3a3f47, 0xf2f2f2, 0xdcdcdc, 0x1f5aa6, 0xc0392b, 0x2e7d32, 0xf2c94c, 0x8e44ad, 0xe67e22, 0x5b6770];
 const PANTS = [0x1f1f22, 0x2b3a55, 0x3e3a33, 0x5b5b5b, 0x1d2a33, 0x7a6a55];
 const SKINS = [0xf1d1b5, 0xe0ac7d, 0xc68642, 0x8d5524, 0x5c3a21, 0xf6e0c8];
+const HAIRS = [0x17110e, 0x231913, 0x4a3626, 0x6b4426, 0x8d8a86, 0xb9b6b0];
 
 export class Pedestrians {
   private readonly peds: Ped[] = [];
@@ -53,6 +56,8 @@ export class Pedestrians {
   private readonly probe: GroundProbe;
   private readonly torso: THREE.InstancedMesh;
   private readonly head: THREE.InstancedMesh;
+  private readonly hair: THREE.InstancedMesh;
+  private readonly face: THREE.InstancedMesh;
   private readonly legL: THREE.InstancedMesh;
   private readonly legR: THREE.InstancedMesh;
   private target = 0;
@@ -87,26 +92,33 @@ export class Pedestrians {
       return !keepOut.some((r) => segmentHitsRect(a.x, a.z, b.x, b.z, r.minX - 3, r.minZ - 3, r.maxX + 3, r.maxZ + 3));
     };
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
-    const make = (geo: THREE.BufferGeometry, name: string) => {
-      const mesh = new THREE.InstancedMesh(geo, mat, CAPACITY);
+    const make = (geo: THREE.BufferGeometry, name: string, material = mat) => {
+      const mesh = new THREE.InstancedMesh(geo, material, CAPACITY);
       mesh.count = 0;
       mesh.frustumCulled = false;
       mesh.castShadow = true;
       mesh.name = name;
-      mesh.setColorAt(0, new THREE.Color());
+      if (material === mat) mesh.setColorAt(0, new THREE.Color());
       scene.add(mesh);
       return mesh;
     };
-    // Tronco com os braços colados (uma caixa mais larga em cima), cabeça e pernas com o quadril na origem.
-    this.torso = make(new THREE.BoxGeometry(0.5, 0.62, 0.26).translate(0, 1.22, 0), 'pedestres-tronco');
-    this.head = make(new THREE.IcosahedronGeometry(0.14, 1).translate(0, 1.68, 0), 'pedestres-cabeca');
-    const legGeo = new THREE.BoxGeometry(0.17, 0.9, 0.2).translate(0, -0.45, 0);
-    this.legL = make(legGeo, 'pedestres-perna-e');
-    this.legR = make(legGeo.clone(), 'pedestres-perna-d');
+    // Tronco com os braços colados, cabeça com mãos, e pernas com o quadril na origem.
+    const geo = crowdGeometry();
+    this.torso = make(geo.torso, 'pedestres-tronco');
+    this.head = make(geo.head, 'pedestres-cabeca');
+    this.hair = make(geo.hair, 'pedestres-cabelo');
+    this.face = make(geo.face, 'pedestres-rosto', new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }));
+    this.face.castShadow = false;
+    this.legL = make(geo.leg, 'pedestres-perna-e');
+    this.legR = make(geo.leg.clone(), 'pedestres-perna-d');
   }
 
   setDensity(n: number): void {
     this.target = Math.max(0, Math.min(CAPACITY, n));
+  }
+
+  private get meshes(): THREE.InstancedMesh[] {
+    return [this.torso, this.head, this.hair, this.face, this.legL, this.legR];
   }
 
   get count(): number {
@@ -169,23 +181,23 @@ export class Pedestrians {
       const bob = walking ? Math.abs(Math.sin(p.phase)) * 0.05 : 0;
       this.q.setFromAxisAngle(this.up, p.yaw + (p.hopT > 0 ? Math.sin((1 - p.hopT / HOP_TIME) * Math.PI) * 0.6 : 0));
       this.m.compose(this.v.set(x, p.y + lift + bob, z), this.q, this.one);
-      this.torso.setMatrixAt(i, this.m);
-      this.head.setMatrixAt(i, this.m);
+      for (const mesh of [this.torso, this.head, this.hair, this.face]) mesh.setMatrixAt(i, this.m);
       // Pernas: giram no quadril (pulo: pernas abertas).
       const swing = p.hopT > 0 ? 0.7 : walking ? Math.sin(p.phase) * 0.55 : 0;
       for (const [mesh, sx, sgn] of [
-        [this.legL, 0.12, 1],
-        [this.legR, -0.12, -1],
+        [this.legL, CROWD_LEG_X, 1],
+        [this.legR, -CROWD_LEG_X, -1],
       ] as const) {
-        this.leg.makeRotationX(swing * sgn).setPosition(sx, 0.92, 0);
+        this.leg.makeRotationX(swing * sgn).setPosition(sx, CROWD_HIP, 0);
         mesh.setMatrixAt(i, this.tmp.multiplyMatrices(this.m, this.leg));
       }
       this.torso.setColorAt(i, p.shirt);
       this.head.setColorAt(i, p.skin);
+      this.hair.setColorAt(i, p.hair);
       this.legL.setColorAt(i, p.pants);
       this.legR.setColorAt(i, p.pants);
     }
-    for (const mesh of [this.torso, this.head, this.legL, this.legR]) {
+    for (const mesh of this.meshes) {
       mesh.count = this.peds.length;
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -243,11 +255,12 @@ export class Pedestrians {
       shirt: pick(SHIRTS),
       pants: pick(PANTS),
       skin: pick(SKINS),
+      hair: pick(HAIRS),
     });
   }
 
   dispose(): void {
-    for (const mesh of [this.torso, this.head, this.legL, this.legR]) {
+    for (const mesh of this.meshes) {
       mesh.removeFromParent();
       mesh.geometry.dispose();
     }

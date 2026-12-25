@@ -17,7 +17,7 @@ import {
   type RideTemplate,
 } from '../data/rides';
 import type { CharacterAsset } from '../player/CharacterAsset';
-import { PASSENGER_LOOKS } from '../player/outfit';
+import { ELENCO, persona } from '../data/elenco';
 import { FACTIONS, PURSUIT, type FactionId } from '../data/factions';
 import { CAIXETA, CAIXETA_LINES, FAVORS, MALETA_LINES, type FavorKind } from '../data/banker';
 import { SeatedDriver } from '../player/SeatedDriver';
@@ -139,10 +139,9 @@ export class RideManager {
 
   private readonly beacon: Beacon;
   private readonly arrow = new DirectionArrow();
-  /** Um passageiro (na calçada e sentado) por modelo de personagem; `who` = o da corrida atual. */
-  private readonly npcs: PassengerNpc[];
-  private readonly seated: SeatedDriver[];
-  private who = 0;
+  /** O passageiro na calçada e no banco de trás (null sem modelo); quem é muda a cada corrida. */
+  private readonly npc: PassengerNpc | null;
+  private readonly rearPassenger: SeatedDriver | null;
   private vehicle: Car | null = null;
   private conditions: RideConditions = { holiday: false, holidayEve: false, rain: false, dry: false, night: false };
   /** A próxima oferta pode ser um favor (decidido pelo Game, que conhece a suspeição). */
@@ -159,33 +158,24 @@ export class RideManager {
     private readonly level: Level,
     scene: THREE.Scene,
     rearSeat: THREE.Object3D,
-    /** Modelos de passageiro; o primeiro é o executivo (o único que veste o Dr. Caixeta). */
-    characters: CharacterAsset[],
+    character: CharacterAsset | null,
     cfg: Config,
     private readonly hooks: RideHooks,
   ) {
     this.beacon = new Beacon(COLORS.pickup, T.pickupRadius);
     scene.add(this.beacon.root, this.arrow.root);
-    this.npcs = characters.map((c) => new PassengerNpc(c, 'Wave'));
-    for (const n of this.npcs) scene.add(n.root);
-    this.seated = characters.map((c) => new SeatedDriver(c, cfg));
-    for (const p of this.seated) rearSeat.add(p.root);
+    this.npc = character ? new PassengerNpc(character, cfg.character.waveClip) : null;
+    if (this.npc) scene.add(this.npc.root);
+    this.rearPassenger = character ? new SeatedDriver(character, cfg) : null;
+    this.rearPassenger?.sitIn(rearSeat);
     rearSeat.add(this.maleta.seated);
     scene.add(this.maleta.ground);
-  }
-
-  private get npc(): PassengerNpc | null {
-    return this.npcs[this.who] ?? null;
-  }
-
-  private get rearPassenger(): SeatedDriver | null {
-    return this.seated[this.who] ?? null;
   }
 
   /** Carro atual (frota): o passageiro a bordo muda junto; gorjeta e falas dependem do modelo. */
   setVehicle(car: Car): void {
     this.vehicle = car;
-    for (const p of this.seated) car.model.rearSeat.add(p.root);
+    this.rearPassenger?.sitIn(car.model.rearSeat);
     car.model.rearSeat.add(this.maleta.seated);
   }
 
@@ -277,14 +267,11 @@ export class RideManager {
     this.beacon.setRadius(T.pickupRadius);
     this.beacon.place(from.x, this.groundAt(from), from.z, COLORS.pickup);
     // Passageiro de frente para o centro do mapa (≈ lado da rua na maioria dos endereços).
-    const banker = this.ride.passenger.id === CAIXETA.passengerId;
-    // Rosto do passageiro: o Dr. Caixeta é sempre o executivo (terno creme); os outros, sorteados.
-    for (const n of this.npcs) n.hide();
-    for (const p of this.seated) p.visible = false;
-    this.who = banker ? 0 : Math.floor(Math.random() * this.npcs.length);
-    const look = banker ? CAIXETA.look : PASSENGER_LOOKS[Math.floor(Math.random() * PASSENGER_LOOKS.length)];
-    this.npc?.setLook(look);
-    this.rearPassenger?.setLook(look);
+    // Cada passageiro tem a própria cara (a mesma dos vídeos do canal).
+    const who = persona(this.ride.passenger.id) ?? ELENCO.assessor;
+    if (this.rearPassenger) this.rearPassenger.visible = false;
+    this.npc?.setPersona(who);
+    this.rearPassenger?.setPersona(who);
     this.npc?.place(from.x, this.groundAt(from), from.z, from.x * 0.98, from.z * 0.98);
     // Maleta: o Dr. Caixeta espera com ela ao lado, na calçada.
     if (this.ride.template.favor === 'maleta') this.maleta.placeBeside(this.npc?.root ?? null, from.x, this.groundAt(from), from.z);
@@ -423,8 +410,8 @@ export class RideManager {
   dispose(): void {
     this.beacon.dispose();
     this.arrow.dispose();
-    for (const n of this.npcs) n.dispose();
-    for (const p of this.seated) p.dispose();
+    this.npc?.dispose();
+    this.rearPassenger?.dispose();
   }
 
   // -------------------------------------------------------------------------

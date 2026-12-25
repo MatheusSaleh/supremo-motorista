@@ -23,7 +23,7 @@ import { SnapshotBuffer } from '../net/SnapshotBuffer';
 import { Avatar } from '../player/Avatar';
 import type { CharacterAsset } from '../player/CharacterAsset';
 import { createPlayerState, moveStateFromSpeed, type PlayerState as WalkerState } from '../player/PlayerState';
-import { lookForPlayer } from '../player/outfit';
+import { personaForPlayer } from '../data/elenco';
 import { simpleCarGeometry } from '../vehicle/simpleCarGeometry';
 import { createTerrain } from '../world/city/terrain';
 import { CHAIR, OFFICE, ROOM, officeFloorY, worldToRoom } from '../world/office/geometry';
@@ -361,7 +361,7 @@ export class LiveVisitors {
   }
 
   private makeAvatar(id: number, vis: Visitor): Avatar {
-    const avatar = new Avatar(this.asset, this.cfg, lookForPlayer(id));
+    const avatar = new Avatar(this.asset, this.cfg, personaForPlayer(id));
     avatar.root.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       o.castShadow = true;

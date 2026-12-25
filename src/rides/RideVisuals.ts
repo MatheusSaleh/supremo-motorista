@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { CharacterAsset } from '../player/CharacterAsset';
-import { makeDresser, type Look } from '../player/outfit';
+import type { Persona } from '../data/elenco';
 
 /**
  * Coluna de luz + anel no chão. Só aparece perto (revealDistance): de longe, o jogador tem que se virar
@@ -110,8 +110,8 @@ export class DirectionArrow {
 export class PassengerNpc {
   readonly root = new THREE.Group();
   private readonly mixer: THREE.AnimationMixer | null = null;
-  /** Troca terno/pele (um passageiro diferente a cada corrida). */
-  readonly setLook: (look: Look) => void;
+  /** Troca quem espera (um passageiro diferente a cada corrida). */
+  readonly setPersona: (persona: Persona) => void;
 
   constructor(asset: CharacterAsset, waveClip: string) {
     const body = cloneSkinned(asset.template);
@@ -119,7 +119,7 @@ export class PassengerNpc {
       if (o instanceof THREE.Mesh) o.castShadow = true;
     });
     this.root.add(body);
-    this.setLook = makeDresser(body);
+    this.setPersona = (persona) => asset.dress(body, persona);
     const clip = asset.clips.find((c) => c.name.toLowerCase().includes(waveClip.toLowerCase()));
     if (clip) {
       this.mixer = new THREE.AnimationMixer(body);

@@ -1,5 +1,5 @@
 // NPCs internos (interiores I3, #29): quem dá corpo à cadeia de burocracia (data/bureaucracy).
-// - NPCs com papel usam os modelos de passageiro (CharacterAsset) com PASSENGER_LOOKS: de pé em
+// - NPCs com papel são do elenco (data/elenco.ts, um personagem por papel): de pé em
 //   idle (Avatar) ou sentados na pose `Sitting` congelada (como o motorista ao volante: o mixer
 //   roda uma vez e para — pose pronta, custo zero por frame).
 // - Figurantes da espera são os bonecos baratos estilo Pedestrians (4 InstancedMesh), sentados.
@@ -25,7 +25,8 @@ import {
 import { Avatar } from '../../player/Avatar';
 import type { CharacterAsset } from '../../player/CharacterAsset';
 import { createPlayerState, type PlayerState } from '../../player/PlayerState';
-import { PASSENGER_LOOKS, makeDresser, type Look } from '../../player/outfit';
+import { CROWD_HIP, CROWD_LEG_X, crowdGeometry } from '../../player/cabecudo';
+import { ELENCO, variantOf, type Persona } from '../../data/elenco';
 import type { LobbyAnchors } from '../Level';
 import type { InteriorManager } from './InteriorManager';
 import type { NpcSpot, SeatSpot } from './kit';
@@ -79,8 +80,6 @@ interface Rig {
   avatar: Avatar | null;
   state: PlayerState | null;
   collider: RAPIER.Collider | null;
-  /** Materiais clonados pelo dresser (sentados), para liberar no dispose. */
-  owned: { dispose(): void }[];
 }
 
 interface LobbySet {
@@ -100,14 +99,13 @@ export class InteriorNpcs {
   private bubbleState: { text: string; x: number; y: number; z: number; ttl: number } | null = null;
   private readonly events: NpcEvent[] = [];
   private securityCooldown = 0;
-  private lookSeed = 0;
   /** Despacho (I4): conversa que vem antes da cadeia (null = só a cadeia). */
   interceptor: NpcTalkInterceptor | null = null;
   /** Quantos mixers avançaram no último frame (teto: MAX_ANIMATED_NPCS). */
   animatedLastFrame = 0;
 
   constructor(
-    private readonly models: CharacterAsset[],
+    private readonly character: CharacterAsset | null,
     private readonly cfg: Config,
     private readonly physics: RAPIER.World,
     private readonly cityScene: THREE.Scene,
@@ -280,7 +278,7 @@ export class InteriorNpcs {
 
   private buildLobby(l: LobbySet): void {
     l.built = true;
-    for (const s of l.anchors.npcs) l.rigs.push(this.makeRig(s.role, l.anchors.building, s.x, s.y, s.z, s.yaw, s.seated, l.group));
+    for (const s of l.anchors.npcs) l.rigs.push(this.makeRig(s.role, sameRole(l.rigs, s.role), l.anchors.building, s.x, s.y, s.z, s.yaw, s.seated, l.group));
     l.extras.fill(l.anchors.seats, hashCode(l.anchors.building));
     l.group.add(l.extras.root, l.panel.mesh);
     l.panel.setNumber(this.chain.called);
@@ -297,9 +295,10 @@ export class InteriorNpcs {
     group.name = `npcs-${spaceId}`;
     this.interiors.scene.add(group);
     const building = this.interiors.buildingId;
-    const rigs = this.interiors.npcSpots.map((s: NpcSpot) =>
-      this.makeRig(s.role, building, origin.x + s.x, origin.y + s.y, origin.z + s.z, s.yaw, s.seated, group),
-    );
+    const rigs: Rig[] = [];
+    for (const s of this.interiors.npcSpots as readonly NpcSpot[]) {
+      rigs.push(this.makeRig(s.role, sameRole(rigs, s.role), building, origin.x + s.x, origin.y + s.y, origin.z + s.z, s.yaw, s.seated, group));
+    }
     const extras = new SeatedExtras();
     extras.fill(
       this.interiors.seatSpots.map((s: SeatSpot) => ({ x: origin.x + s.x, y: origin.y + s.y, z: origin.z + s.z, yaw: s.yaw })),
@@ -317,15 +316,15 @@ export class InteriorNpcs {
     this.pocket = null;
   }
 
-  private makeRig(role: NpcRole, building: string, x: number, y: number, z: number, yaw: number, seated: boolean, parent: THREE.Object3D): Rig {
-    const seed = hashCode(`${building}:${role}`) + this.lookSeed++;
-    const look = PASSENGER_LOOKS[seed % PASSENGER_LOOKS.length];
-    const asset = this.models.length ? this.models[seed % this.models.length] : null;
-    const rig: Rig = { role, building, x, y, z, baseYaw: yaw, seated, root: new THREE.Group(), avatar: null, state: null, collider: null, owned: [] };
+  /** `twin`: quantos do mesmo papel já estão no lugar (cada um ganha outra cara). */
+  private makeRig(role: NpcRole, twin: number, building: string, x: number, y: number, z: number, yaw: number, seated: boolean, parent: THREE.Object3D): Rig {
+    const who = variantOf(ELENCO[role], twin);
+    const asset = this.character;
+    const rig: Rig = { role, building, x, y, z, baseYaw: yaw, seated, root: new THREE.Group(), avatar: null, state: null, collider: null };
     if (seated && asset) {
-      rig.root = this.seatedBody(asset, look, rig.owned);
+      rig.root = this.seatedBody(asset, who);
     } else {
-      const avatar = new Avatar(asset, this.cfg, look);
+      const avatar = new Avatar(asset, this.cfg, who);
       const state = createPlayerState(`npc-${role}`, role);
       Object.assign(state, { x, y, z, yaw });
       avatar.update(0.01, state); // pose inicial já no lugar, mesmo antes do primeiro frame animado
@@ -343,12 +342,9 @@ export class InteriorNpcs {
   }
 
   /** Clone sentado: pose final do clip `Sitting`, com o quadril assentado na altura da cadeira. */
-  private seatedBody(asset: CharacterAsset, look: Look, owned: { dispose(): void }[]): THREE.Group {
+  private seatedBody(asset: CharacterAsset, who: Persona): THREE.Group {
     const body = cloneSkinned(asset.template);
-    makeDresser(body)(look);
-    body.traverse((o) => {
-      if (o instanceof THREE.Mesh && !Array.isArray(o.material) && (o.material.name === 'Suit' || o.material.name === 'maleBody')) owned.push(o.material);
-    });
+    asset.dress(body, who);
     const root = new THREE.Group();
     root.add(body);
     const c = this.cfg.character;
@@ -359,9 +355,8 @@ export class InteriorNpcs {
       action.setLoop(THREE.LoopOnce, 1);
       action.clampWhenFinished = true;
       action.play();
-      mixer.update(clip.duration + 0.01); // pose final, parada (sem mixer rodando depois)
-      mixer.stopAllAction();
-      mixer.uncacheRoot(body);
+      // Pose final, parada. O mixer é só descartado: parar a ação devolveria os ossos à pose de repouso (em T).
+      mixer.update(clip.duration + 0.01);
     }
     // Assenta: desloca o corpo para o quadril cair na altura do assento, centrado na cadeira.
     const hipsName = c.hipsBone;
@@ -380,7 +375,6 @@ export class InteriorNpcs {
     if (r.collider) this.physics.removeCollider(r.collider, false);
     if (r.avatar) r.avatar.dispose();
     else r.root.removeFromParent();
-    for (const o of r.owned) o.dispose();
   }
 
   private rigOf(target: NpcTarget): Rig | undefined {
@@ -448,6 +442,7 @@ class TicketPanelMesh {
 const EXTRA_SHIRTS = [0x2b2d31, 0xf2f2f2, 0x1f5aa6, 0xc0392b, 0x2e7d32, 0xf2c94c, 0x8e44ad, 0x5b6770];
 const EXTRA_PANTS = [0x1f1f22, 0x2b3a55, 0x3e3a33, 0x5b5b5b];
 const EXTRA_SKINS = [0xf1d1b5, 0xe0ac7d, 0xc68642, 0x8d5524, 0x5c3a21, 0xf6e0c8];
+const EXTRA_HAIRS = [0x17110e, 0x231913, 0x4a3626, 0x8d8a86, 0xb9b6b0];
 
 /**
  * Figurantes sentados na espera: os mesmos bonecos baratos dos pedestres (tronco, cabeça e pernas
@@ -470,21 +465,23 @@ class SeatedExtras {
     this.count = picked.length;
     if (!picked.length) return;
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
-    const make = (geo: THREE.BufferGeometry, name: string) => {
-      const mesh = new THREE.InstancedMesh(geo, mat, picked.length);
+    const make = (geo: THREE.BufferGeometry, name: string, material = mat) => {
+      const mesh = new THREE.InstancedMesh(geo, material, picked.length);
       mesh.name = name;
       mesh.frustumCulled = false;
       mesh.castShadow = true;
-      mesh.setColorAt(0, new THREE.Color());
+      if (material === mat) mesh.setColorAt(0, new THREE.Color());
       this.root.add(mesh);
       this.meshes.push(mesh);
       return mesh;
     };
-    const torso = make(new THREE.BoxGeometry(0.5, 0.62, 0.26).translate(0, 1.22, 0), 'figurantes-tronco');
-    const head = make(new THREE.IcosahedronGeometry(0.14, 1).translate(0, 1.68, 0), 'figurantes-cabeca');
-    const legGeo = new THREE.BoxGeometry(0.17, 0.9, 0.2).translate(0, -0.45, 0);
-    const legL = make(legGeo, 'figurantes-perna-e');
-    const legR = make(legGeo.clone(), 'figurantes-perna-d');
+    const geo = crowdGeometry();
+    const torso = make(geo.torso, 'figurantes-tronco');
+    const head = make(geo.head, 'figurantes-cabeca');
+    const hair = make(geo.hair, 'figurantes-cabelo');
+    const face = make(geo.face, 'figurantes-rosto', new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }));
+    const legL = make(geo.leg, 'figurantes-perna-e');
+    const legR = make(geo.leg.clone(), 'figurantes-perna-d');
     const m = new THREE.Matrix4();
     const leg = new THREE.Matrix4();
     const tmp = new THREE.Matrix4();
@@ -492,20 +489,20 @@ class SeatedExtras {
     const up = new THREE.Vector3(0, 1, 0);
     const pick = (list: number[]) => new THREE.Color(list[Math.floor(rng() * list.length)]);
     picked.forEach((s, i) => {
-      // Sentado: o boneco desce até o quadril (0,92 em pé) encostar no assento (~0,5).
+      // Sentado: o boneco sobe ou desce até o quadril encostar no assento (~0,55 com a folga da coxa).
       q.setFromAxisAngle(up, s.yaw);
-      m.compose(new THREE.Vector3(s.x, s.y - 0.42, s.z), q, new THREE.Vector3(1, 1, 1));
-      torso.setMatrixAt(i, m);
-      head.setMatrixAt(i, m);
+      m.compose(new THREE.Vector3(s.x, s.y + SEAT_HIP_Y + 0.02 - CROWD_HIP, s.z), q, new THREE.Vector3(1, 1, 1));
+      for (const mesh of [torso, head, hair, face]) mesh.setMatrixAt(i, m);
       for (const [mesh, sx] of [
-        [legL, 0.12],
-        [legR, -0.12],
+        [legL, CROWD_LEG_X],
+        [legR, -CROWD_LEG_X],
       ] as const) {
-        leg.makeRotationX(-1.25).setPosition(sx, 0.92, 0); // coxas para a frente, como quem espera (há horas)
+        leg.makeRotationX(-1.25).setPosition(sx, CROWD_HIP, 0); // coxas para a frente, como quem espera (há horas)
         mesh.setMatrixAt(i, tmp.multiplyMatrices(m, leg));
       }
       torso.setColorAt(i, pick(EXTRA_SHIRTS));
       head.setColorAt(i, pick(EXTRA_SKINS));
+      hair.setColorAt(i, pick(EXTRA_HAIRS));
       const pants = pick(EXTRA_PANTS);
       legL.setColorAt(i, pants);
       legR.setColorAt(i, pants);
@@ -525,6 +522,11 @@ class SeatedExtras {
     this.root.removeFromParent();
     this.count = 0;
   }
+}
+
+/** Quantos do mesmo papel já foram montados. */
+function sameRole(rigs: readonly Rig[], role: NpcRole): number {
+  return rigs.filter((r) => r.role === role).length;
 }
 
 function hashCode(s: string): number {

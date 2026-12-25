@@ -29,8 +29,8 @@ navegador ── https ──> matheussaleh.com.br/jogo   (Vercel: o jogo, está
   tranco do seu lado; o outro jogador sente do lado dele.
 - **A pé:** o outro jogador é um avatar animado (`src/player/Avatar.ts`, o mesmo componente do jogador
   local, sem física — a vitrine também pode usá-lo), interpolado pelo mesmo `SnapshotBuffer` dos carros.
-  Ele clona o esqueleto e os clips do personagem já carregado (nada de baixar outro modelo), com o terno
-  recolorido (`REMOTE_LOOKS` em `src/player/outfit.ts`): ninguém é confundido com o Josué, e a cor é
+  Ele clona o esqueleto e os clips do personagem já carregado (nada de baixar outro modelo), com cara e
+  terno próprios (`REMOTE_PERSONAS` em `src/data/elenco.ts`): ninguém é confundido com o Josué, e a cor é
   estável por jogador (derivada do id, igual em todos os clientes, também no apelido e no minimapa). A
   animação (parado, andando, correndo, no ar) sai da velocidade recebida no estado e do bit `AIRBORNE`
   de `FLAG`, com os mesmos limiares do jogador local (`moveStateFromSpeed` em `src/player/PlayerState.ts`).
@@ -81,7 +81,7 @@ Limitações conhecidas:
 | `src/net/NetClient.ts` | WebSocket do navegador, reconexão |
 | `src/net/SnapshotBuffer.ts` | Fila de estados recebidos e interpolação (jogadores e perseguidores) |
 | `src/net/RemotePlayer.ts` | Carro remoto, corpo cinemático, avatar a pé, apelido |
-| `src/player/Avatar.ts` + `outfit.ts` | Avatar animado reutilizável (sem Rapier) e a roupa por jogador |
+| `src/player/Avatar.ts` + `src/data/elenco.ts` | Avatar animado reutilizável (sem Rapier) e a cara por jogador |
 | `src/net/Multiplayer.ts` | Liga tudo ao `Game`; papel na sala (offline, anfitrião, réplica) e perseguição |
 | `src/factions/Pursuers.ts` | Perseguidores: IA com vários alvos (anfitrião) ou réplica |
 | `server/index.ts` | Servidor: salas, repasse, limites |

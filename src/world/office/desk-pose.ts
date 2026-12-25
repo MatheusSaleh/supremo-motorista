@@ -20,7 +20,7 @@ function pointBone(bone: THREE.Object3D, end: THREE.Object3D, direction: THREE.V
 /** Prepara uma cópia da pose para a mesa; o mixer também usa essa pose ao chegar e ao levantar. */
 export function fitDeskPose(body: THREE.Object3D, find: FindBone, cfg: Config['character'], sit: THREE.AnimationClip | undefined, seat: Chair) {
   // Na pose de referência o modelo está normalizado com as solas no chão.
-  const legs = [];
+  const legs: { hip: THREE.Bone; knee: THREE.Bone; foot: THREE.Object3D; ankleY: number; flat: THREE.Quaternion }[] = [];
   for (const side of ['left', 'right'] as const) {
     const foot = find(cfg.footBones[side]);
     const knee = foot?.parent;
@@ -57,7 +57,11 @@ export function fitDeskPose(body: THREE.Object3D, find: FindBone, cfg: Config['c
   const vertex = new THREE.Vector3();
   body.traverse((mesh) => {
     if (!(mesh instanceof THREE.SkinnedMesh)) return;
+    // Só quadril e coxas apoiam no assento: a canela curta e as mãos também passam por cima dele.
+    const support = new Set([cfg.hipsBone, ...legs.map(({ hip }) => hip.name)]);
+    const { skinIndex } = mesh.geometry.attributes;
     for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
+      if (!support.has(mesh.skeleton.bones[skinIndex.getX(i)]?.name)) continue;
       mesh.getVertexPosition(i, vertex).applyMatrix4(mesh.matrixWorld);
       if (Math.abs(vertex.x + position.x - seat.x) <= seat.width / 2 && Math.abs(vertex.z + position.z - seat.z) <= seat.depth / 2) {
         contactY = Math.min(contactY, vertex.y);

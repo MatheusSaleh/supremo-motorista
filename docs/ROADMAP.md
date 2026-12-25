@@ -38,7 +38,7 @@ precisa passar.
 ### Fase 2 — Personagem animado
 - Modelo com animações (parado, andar, correr, pular, cair) e transições suaves. A velocidade da animação
   acompanha a velocidade real.
-- O personagem atual é o executivo de terno (ver "Extras").
+- O personagem atual é o Josué do elenco cabeçudo (ver "Extras").
 
 ### Fase 3 — Esplanada procedural
 - Esplanada, Congresso, Catedral, Rodoviária, ministérios e palácios gerados por código: sem dependência de
@@ -226,9 +226,8 @@ falas e a conta:
   substituídos para o jogo não depender do desenho de nenhuma montadora.
 - **Interior e cockpit:** painel, volante que gira, velocímetro e conta-giros funcionando. As mãos do
   motorista seguem o volante por cinemática inversa (IK). A câmera interna fica na tecla C.
-- **Personagem realista:** Josué e os passageiros são executivos de terno e gravata. Os passageiros têm dois
-  rostos (dois modelos com o mesmo esqueleto e as mesmas animações) e sorteiam a cor do terno e o tom de pele
-  a cada corrida.
+- **Elenco cabeçudo:** o jogo usa os mesmos personagens dos vídeos do canal, desenhados em código. Cada passageiro
+  tem cara e roupa fixas; pedestres e figurantes seguem o mesmo desenho.
 - **Garagem à noite:** a luminária central do teto acende ao anoitecer (e com chuva forte ou neblina).
 - **Desktop (Electron):** AppImage para Linux e zip para Windows. Pede a GPU dedicada e tem opção de FPS sem
   limite.
@@ -264,7 +263,7 @@ falas e a conta:
 - **Garagem à noite:** a luminária central acende.
 
 ### Pendências e ideias
-- **Mais rostos:** outros modelos com esqueleto compatível entram só pela lista `passengerUrls`.
+- **Mais rostos:** gente nova entra com uma ficha em `src/data/elenco.ts`.
 - **Carros:** o gerador aceita novos desenhos (ver ASSETS.md); dá para ampliar a frota ou dar mais detalhes
   (para-choques, faróis com lentes, frisos laterais).
 - **Balanceamento:** metas do expediente, gorjetas e suspeição, com base em partidas de teste.

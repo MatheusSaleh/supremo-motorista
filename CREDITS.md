@@ -6,21 +6,16 @@ Registro de origem e licença de todo asset de terceiros usado no jogo.
 
 | Arquivo | Autor | Licença | Origem |
 | --- | --- | --- | --- |
-| `public/models/characters/executivo.glb` (malha e texturas) | Jungle Jim — https://sketchfab.com/jungle_jim | CC BY 4.0 | "Businessman (Rigged)": https://sketchfab.com/3d-models/businessman-rigged-8933d61fcb1e46f3aead661227bb4fed |
-| `public/models/characters/executivo.glb` (animações parado/andar/correr) | Mixamo (Adobe), via `Xbot.glb` do repositório do three.js | Termos do Mixamo (uso livre em projetos) | https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf |
-| `public/models/characters/passageiro-eric.glb` (malha e texturas) | Renderpeople — https://sketchfab.com/renderpeople | CC BY 4.0 | "Eric Rigged 001 - Rigged 3D Business Man": https://sketchfab.com/3d-models/eric-rigged-001-rigged-3d-business-man-a46bc9f67aaa415bb4f3241eef900e7f |
-| `public/models/characters/passageiro-eric.glb` (animações) | Mixamo (Adobe), via `Xbot.glb` do repositório do three.js | Termos do Mixamo (uso livre em projetos) | https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf |
+| Corpo, rosto e roupa de todos os personagens (`src/player/cabecudo.ts`, `src/data/elenco.ts`) | Projeto (gerado em código) | a do projeto | o elenco "cabeçudo" dos vídeos do canal |
+| `public/models/characters/esqueleto.glb` (só os ossos, sem malha) | Jungle Jim — https://sketchfab.com/jungle_jim | CC BY 4.0 | "Businessman (Rigged)": https://sketchfab.com/3d-models/businessman-rigged-8933d61fcb1e46f3aead661227bb4fed |
+| `public/models/characters/esqueleto.glb` (animações parado/andar/correr) | Mixamo (Adobe), via `Xbot.glb` do repositório do three.js | Termos do Mixamo (uso livre em projetos) | https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf |
+
+**Alterações no esqueleto (exigência da CC BY):** malha e texturas removidas; ossos renomeados para o padrão
+Mixamo e, ao carregar, reproporcionados (perna curta, cabeça grande); animações do Xbot redirecionadas para ele;
+poses de sentar, acenar e pular criadas para o jogo.
 
 Os carros da frota não usam modelos de terceiros: são fictícios e gerados em código
 (`src/vehicle/carDesign.ts`).
-
-**Alterações no executivo (exigência da CC BY):** ossos renomeados para o padrão Mixamo; dentes/língua
-(sem skinning) removidos; animações do Xbot redirecionadas para o esqueleto dele; poses de sentar, acenar e
-pular criadas para o jogo; texturas reduzidas. Os passageiros sorteiam a cor do terno e o tom de pele.
-
-**Alterações no passageiro "Eric" (exigência da CC BY):** ossos renomeados do padrão Renderpeople para o
-Mixamo; animações do Xbot redirecionadas para o esqueleto dele (com ajuste da pose A para a pose T); poses de
-sentar, acenar e pular criadas para o jogo; texturas reduzidas.
 
 ## Biblioteca do Studio (`public/audio/studio/biblioteca/`)
 

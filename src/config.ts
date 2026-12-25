@@ -32,20 +32,17 @@ export const config = {
   },
 
   character: {
-    // Caminho relativo a public/. Executivo de terno (esqueleto Mixamo; clips montados na conversão).
-    url: 'models/characters/executivo.glb',
-    /** Fase 12+: modelos extras de passageiro (mesmo esqueleto Mixamo e clips), para variar os rostos. */
-    passengerUrls: ['models/characters/passageiro-eric.glb'] as string[],
+    // Caminho relativo a public/. Só o esqueleto Mixamo e os clips; o corpo cabeçudo é gerado em player/cabecudo.ts.
+    url: 'models/characters/esqueleto.glb',
     // Nome (ou parte do nome, sem diferenciar maiúsculas) de cada animação no .glb. '' = não existe.
     clips: { idle: 'Idle', walk: 'Walking', run: 'Running', jump: 'Jump', fall: '' },
     /** Rotação extra caso o modelo não olhe para +Z (ex.: Math.PI). */
     yawOffset: 0,
-    /** Altura do modelo em metros; null = mesma altura da cápsula de colisão. */
-    height: null as number | null,
     fadeTime: 0.2,
     // Velocidade (m/s) em que os clips de andar/correr ficam naturais com timeScale = 1.
-    walkClipSpeed: 2.0,
-    runClipSpeed: 4.6,
+    // (O cabeçudo tem perna curta: dá mais passos para cobrir o mesmo chão.)
+    walkClipSpeed: 1.5,
+    runClipSpeed: 3.4,
     jumpClipOffset: 0.1, // pula o início do clip (agachamento) para o salto parecer imediato
     airDelay: 0.15, // tempo no ar antes de tocar a animação de queda
     sitClip: 'Sitting', // pose do motorista ao volante
@@ -64,7 +61,7 @@ export const config = {
     hipsBone: 'mixamorigHips',
     chestBone: 'mixamorigSpine2',
     headBone: 'mixamorigHead',
-    driverScale: 1,
+    driverScale: 0.85, // corpo sentado no carro (a cabeça ainda se ajusta ao teto: player/seatFit.ts)
   },
 
   // Carro oficial (Rapier DynamicRayCastVehicleController). Forças em newtons, velocidades em m/s.

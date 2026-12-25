@@ -12,11 +12,18 @@ episódio: é lá que ficam aparência fixa por personagem, licenças de uso aud
 
 | Arquivo | O quê | Origem |
 |---|---|---|
-| `characters/executivo.glb` | Josué e os passageiros, com as animações | Sketchfab (CC BY 4.0) + animações Mixamo |
-| `characters/passageiro-eric.glb` | outro rosto de passageiro (mesmo esqueleto e animações) | Sketchfab (CC BY 4.0) + animações Mixamo |
+| `characters/esqueleto.glb` | ossos e animações de todos os personagens, sem malha | Sketchfab (CC BY 4.0) + animações Mixamo |
 
-Os modelos extras de passageiro ficam em `config.character.passengerUrls` (`src/config.ts`). Cada corrida
-sorteia um deles; o Dr. Caixeta usa sempre o executivo.
+## Personagens (gerados em código)
+
+O corpo "cabeçudo", o mesmo dos vídeos do canal, não tem arquivo: `src/player/cabecudo.ts` desenha a malha sobre
+o esqueleto a partir da ficha de cada pessoa em `src/data/elenco.ts` (cabeça, cabelo, nariz, cores, barriga).
+
+- **Mudar ou criar alguém:** edite a ficha e confira em `npx vite --config tools/vitrine-elenco/vite.config.mjs`,
+  que mostra o elenco em http://localhost:5192 (`?who=caixeta`, `?remote`, `?clip=Walking`, `?view=face`).
+- **Mudou alguém nos vídeos?** Repita em `elenco.ts`: as caras do canal ficam em `oficina/motor-3d/caras-do-canal.js`.
+- **Refazer o esqueleto:** `node tools/conversor-modelos/extrair-esqueleto.mjs <origem.glb> public/models/characters/esqueleto.glb`.
+  A origem é o `executivo.glb`, que saiu do projeto e continua no histórico: `git restore --source a165538 -- public/models/characters/executivo.glb`.
 
 ## Carros (gerados em código)
 
@@ -91,7 +98,7 @@ O que a montagem faz:
 - **Poses procedurais:** cria `Sitting` (motorista e passageiro), `Wave` (passageiro na calçada) e `Jump`.
 - **Exportação:** gera um `.glb` com tudo e texturas em JPEG.
 
-Depois de copiar para `public/models/characters/`, ajuste `config.character` em `src/config.ts`: arquivo,
+Para usar no jogo, extraia o esqueleto do resultado (acima). Se os nomes mudarem, ajuste `config.character` em `src/config.ts`: arquivo,
 nomes dos clips, ossos do braço para a IK do volante, osso da cabeça e velocidades das animações.
 
 ## Sons (`public/audio/`)
