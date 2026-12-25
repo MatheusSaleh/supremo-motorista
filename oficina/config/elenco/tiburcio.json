@@ -1,0 +1,21 @@
+{
+  "corpo": "masculino",
+  "manga": "longa",
+  "sapato": "#1c1b1d",
+  "sola": "#3a3634",
+  "chapeu": {
+    "tipo": "nenhum",
+    "cor": "#1c1b1d"
+  },
+  "oculos": false,
+  "nomeDoCanal": "Ministro Tibúrcio Pompeu",
+  "pele": "#d9a27a",
+  "camisa": "#22315c",
+  "calca": "#22315c",
+  "cabelo": {
+    "estilo": "careca",
+    "cor": "#9a9793"
+  },
+  "gravata": "#8e2424",
+  "terno": true
+}

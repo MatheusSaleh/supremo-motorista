@@ -3,8 +3,8 @@
 Rode `npm run studio` para abrir a cena em `http://127.0.0.1:5174/studio.html`. O Studio requer
 WebGL 2. Para abrir o jogo em paralelo, use `npm run dev` em outro terminal.
 
-Os vídeos do canal **Brasil por Dentro** saem daqui: animações e cortes são gravados dentro do
-universo do Supremo Motorista, não no kit da Oficina de Vídeos 3D.
+Os vídeos do canal **Brasil por Dentro** são gravados dentro do universo do Supremo Motorista. O Studio
+monta diálogos a partir de JSON; a [oficina](OFICINA.md) monta cenas com boneco, peças e obra na mesma cidade.
 
 ## Episódio piloto
 

@@ -1,0 +1,21 @@
+{
+  "corpo": "masculino",
+  "manga": "longa",
+  "sapato": "#1c1b1d",
+  "sola": "#3a3634",
+  "chapeu": {
+    "tipo": "nenhum",
+    "cor": "#1c1b1d"
+  },
+  "oculos": false,
+  "nomeDoCanal": "Ministro Anselmo Recurso",
+  "pele": "#8a5c40",
+  "camisa": "#5a4030",
+  "calca": "#5a4030",
+  "cabelo": {
+    "estilo": "curto",
+    "cor": "#17110e"
+  },
+  "gravata": "#c07a2a",
+  "terno": true
+}

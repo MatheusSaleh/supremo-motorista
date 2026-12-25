@@ -1,0 +1,21 @@
+{
+  "corpo": "masculino",
+  "manga": "longa",
+  "sapato": "#1c1b1d",
+  "sola": "#3a3634",
+  "chapeu": {
+    "tipo": "nenhum",
+    "cor": "#1c1b1d"
+  },
+  "oculos": true,
+  "nomeDoCanal": "Ministro Euclides Embargo",
+  "pele": "#efcbb0",
+  "camisa": "#7d8087",
+  "calca": "#7d8087",
+  "cabelo": {
+    "estilo": "disfarcado",
+    "cor": "#b9b6b0"
+  },
+  "gravata": "#3b4a63",
+  "terno": true
+}

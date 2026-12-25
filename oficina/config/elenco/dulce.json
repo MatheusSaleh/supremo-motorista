@@ -1,0 +1,20 @@
+{
+  "corpo": "feminino",
+  "manga": "longa",
+  "sapato": "#1c1b1d",
+  "sola": "#3a3634",
+  "chapeu": {
+    "tipo": "nenhum",
+    "cor": "#1c1b1d"
+  },
+  "oculos": false,
+  "nomeDoCanal": "Ministra Dulce Liminar",
+  "pele": "#b57e58",
+  "camisa": "#3f4a30",
+  "calca": "#3f4a30",
+  "cabelo": {
+    "estilo": "coque",
+    "cor": "#2a211c"
+  },
+  "terno": true
+}

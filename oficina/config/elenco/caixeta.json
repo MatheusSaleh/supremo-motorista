@@ -1,0 +1,21 @@
+{
+  "corpo": "masculino",
+  "manga": "longa",
+  "sapato": "#6b4a2e",
+  "sola": "#3a3634",
+  "chapeu": {
+    "tipo": "nenhum",
+    "cor": "#1c1b1d"
+  },
+  "oculos": false,
+  "nomeDoCanal": "Dr. Rubens Caixeta",
+  "pele": "#cf9468",
+  "camisa": "#e8dcc0",
+  "calca": "#e8dcc0",
+  "cabelo": {
+    "estilo": "disfarcado",
+    "cor": "#8d8a86"
+  },
+  "gravata": "#8a6a1f",
+  "terno": true
+}

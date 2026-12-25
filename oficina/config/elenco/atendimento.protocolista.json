@@ -1,0 +1,21 @@
+{
+  "corpo": "masculino",
+  "manga": "longa",
+  "sapato": "#1c1b1d",
+  "sola": "#3a3634",
+  "chapeu": {
+    "tipo": "nenhum",
+    "cor": "#1c1b1d"
+  },
+  "oculos": true,
+  "nomeDoCanal": "Protocolista",
+  "pele": "#d8a47e",
+  "camisa": "#3a4660",
+  "calca": "#2d3444",
+  "cabelo": {
+    "estilo": "curto",
+    "cor": "#4a3626"
+  },
+  "gravata": "#4f6b3a",
+  "terno": true
+}

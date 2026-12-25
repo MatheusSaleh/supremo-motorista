@@ -1,6 +1,6 @@
 # Produção no Supremo Studio
 
-Este é o fluxo de vídeo do canal, agora dentro do jogo. A oficina-3d continua sendo o kit do outro formato. Aqui o palco é o Supremo Motorista: Josué, o elenco, a frota e a cidade.
+Este é o fluxo de vídeo do canal, agora dentro do jogo. A oficina-3d também está dentro do jogo, em `oficina/`, para vídeos com boneco, peças e obra: veja [OFICINA.md](OFICINA.md). Aqui o palco é o Supremo Motorista: Josué, o elenco, a frota e a cidade.
 
 Leia também o [manual editorial](EDITORIAL.md), a [bíblia visual](BIBLIA-VISUAL.md) e o [Studio](STUDIO.md).
 
@@ -10,7 +10,7 @@ O vídeo se ganha nos primeiros segundos. No quadro 0 o problema já está acont
 
 Cada fala tem uma ação própria. Conversa parada dentro do carro não segura. A câmera corta pelo menos a cada 4 segundos e mostra quem fala ou o que a fala está explicando. O fim é curto: a última frase fecha a piada e o vídeo acaba.
 
-Não use o molde da oficina: sem boneco próprio, sem obra peça por peça e sem "Parabéns". A sátira continua sendo a do Brasil por Dentro.
+No Studio, não use o molde da oficina: sem boneco próprio, sem obra peça por peça e sem "Parabéns". A sátira continua sendo a do Brasil por Dentro.
 
 ## Ordem de um episódio
 

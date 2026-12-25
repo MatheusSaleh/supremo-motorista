@@ -1,6 +1,6 @@
 # Manual editorial — Brasil por Dentro
 
-**Versão:** 1.0 · **Status:** aprovado para a fase de fundação · **Origem:** [S01 (#123)](https://github.com/MatheusSaleh/supremo-motorista/issues/123), épico [Supremo Studio / Brasil por Dentro (#121)](https://github.com/MatheusSaleh/supremo-motorista/issues/121)
+**Versão:** 1.1 · **Status:** aprovado para a fase de fundação · **Origem:** [S01 (#123)](https://github.com/MatheusSaleh/supremo-motorista/issues/123), épico [Supremo Studio / Brasil por Dentro (#121)](https://github.com/MatheusSaleh/supremo-motorista/issues/121)
 
 Este manual é a fonte única de identidade, formatos e regras de sátira do canal **Brasil por Dentro**.
 Ele vale para roteiros, storyboards, narração, legendas, títulos, miniaturas, descrições e comentários
@@ -15,6 +15,7 @@ Histórico de versões:
 | Versão | Data | Mudança |
 |---|---|---|
 | 1.0 | 2026-12-23 | Versão inicial aprovada na S01: identidade, quadros, dois formatos, 5 exemplos completos, checklist de revisão, temas permitidos/restritos e política de correção. |
+| 1.1 | 2026-12-25 | Exceção para a série de carreiras (§2, item 2): instituição pública real pode ser nomeada em título e narração quando o vídeo é informativo, com fonte e sem piada sobre ela. Pedido do Matheus para "Você virou policial federal". |
 
 Toda mudança de regra neste manual sobe a versão, entra na tabela acima e é registrada no pull request
 que a propõe. Roteiros citam a versão do manual usada na revisão (ex.: "revisado contra EDITORIAL 1.0").
@@ -48,6 +49,11 @@ quebrar qualquer item:
 2. **Nomes reais só como cenário.** Marcos e instituições reais (Congresso, Torre de TV, Lago Paranoá)
    podem aparecer e ser nomeados como cenário visual ou geográfico. Nunca entram em falas, piadas,
    manchetes, títulos ou conflitos — nem como alvo, nem como personagem.
+   **Exceção — série de carreiras ("Você virou…"):** a instituição pública real que emprega a profissão
+   pode ser nomeada em título, miniatura e narração, desde que: (a) o vídeo seja informativo e a
+   instituição nunca seja alvo de piada; (b) cada fato sobre ela tenha fonte oficial (§7); (c) pessoas,
+   operações e casos sejam fictícios, com aviso na tela e na descrição; (d) não apareçam brasão,
+   distintivo, uniforme ou viatura iguais aos oficiais; (e) nada sugira vínculo com o órgão ou apoio dele.
 3. **Sem autoridades ou pessoas reais em falas e piadas.** Nenhuma pessoa real, viva ou morta, vira
    personagem, é citada como autora de fala, ou é alvo identificável de piada.
 4. **Sem mimetizar vozes nem vincular personagens a pessoas reais.** Vozes são próprias dos
@@ -260,7 +266,7 @@ Copie para a ficha de cada episódio e marque item a item:
 - [ ] Gancho falado entre 0–5 s (Short) ou 0–30 s (longo), sem apresentação do canal.
 - [ ] Uma ideia central só; estrutura do §5 ou §6 reconhecível nos tempos do corte.
 - [ ] Punchline fecha o vídeo e retoma elemento da abertura.
-- [ ] Nenhum nome real em fala, piada, manchete, título ou miniatura; nomes reais, se houver, só como cenário.
+- [ ] Nenhum nome real em fala, piada, manchete, título ou miniatura; nomes reais, se houver, só como cenário (ou na exceção da série de carreiras, §2, item 2).
 - [ ] Nenhuma pessoa real como personagem, alvo ou voz; teste de identificabilidade aplicado.
 - [ ] Nenhuma voz, bordão, roteiro ou arte imitando terceiro (inclui a referência de formato do §6).
 - [ ] Violência, se houver, é pastelão; nenhum grupo é alvo da piada.
@@ -313,7 +319,8 @@ comercial dentro do episódio.
 - Tema sensível da vida real (saúde, dinheiro de verdade, direito): apenas como fato com fonte e
   serviço ao espectador; nunca como conselho individual ("faça este investimento", "tome isto").
 - Instituição real nomeada além do cenário (ex.: citar um dado de um órgão): só como fonte de fato,
-  na forma do item 4 do §7, nunca como personagem, alvo ou cenário de piada.
+  na forma do item 4 do §7, nunca como personagem, alvo ou cenário de piada. A série de carreiras segue
+  a exceção do §2, item 2.
 - Personagem fictício novo com profissão real (juiz fictício, deputado fictício): permitido apenas
   como arquétipo genérico sem traço identificável de pessoa real; revisão de identificabilidade
   obrigatória e registrada.

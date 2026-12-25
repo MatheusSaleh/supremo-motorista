@@ -5,3 +5,13 @@ release
 
 # Conversor de modelos: arquivos de origem (baixados à parte, não versionados)
 tools/conversor-modelos/entrada/
+
+# Oficina de Vídeos 3D: kit comprado, com trilhas que não podem ser repassadas e chaves de API. Fica só neste
+# computador. Exceção: a ponte com o jogo e o elenco, que são deste projeto. Ver docs/OFICINA.md.
+oficina/*
+!oficina/biblioteca-objetos/
+oficina/biblioteca-objetos/*
+!oficina/biblioteca-objetos/jogo-brasilia.js
+!oficina/config/
+oficina/config/*
+!oficina/config/elenco/

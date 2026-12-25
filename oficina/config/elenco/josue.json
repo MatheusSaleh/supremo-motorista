@@ -1,0 +1,21 @@
+{
+  "corpo": "masculino",
+  "manga": "longa",
+  "sapato": "#1c1b1d",
+  "sola": "#3a3634",
+  "chapeu": {
+    "tipo": "nenhum",
+    "cor": "#1c1b1d"
+  },
+  "oculos": false,
+  "nomeDoCanal": "Josué",
+  "pele": "#c98e63",
+  "camisa": "#24262b",
+  "calca": "#24262b",
+  "cabelo": {
+    "estilo": "curto",
+    "cor": "#231913"
+  },
+  "gravata": "#7a2030",
+  "terno": true
+}
