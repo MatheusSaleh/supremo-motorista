@@ -109,8 +109,8 @@ export class PlayerAnimator {
   /** Acelera/desacelera o ciclo de passos conforme a velocidade real, para reduzir o "patinar". */
   private timeScaleFor(key: AnimKey, speed: number): number {
     const c = this.cfg.character;
-    if (key === 'walk') return THREE.MathUtils.clamp(speed / c.walkClipSpeed, 0.5, 1.8);
-    if (key === 'run') return THREE.MathUtils.clamp(speed / c.runClipSpeed, 0.6, 1.8);
+    if (key === 'walk') return THREE.MathUtils.clamp(speed / c.walkClipSpeed, 0.5, 2.4);
+    if (key === 'run') return THREE.MathUtils.clamp(speed / c.runClipSpeed, 0.6, 2.4);
     return 1;
   }
 }

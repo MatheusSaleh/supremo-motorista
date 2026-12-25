@@ -3,8 +3,9 @@
 // apodrecer em silêncio quando o jogo muda. Uso: `node scripts/validar-catalogo-studio.mjs`.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const cat = JSON.parse(readFileSync(join(root, 'docs/catalogo-studio.json'), 'utf8'));
 const erros = [];
 const ok = (cond, msg) => { if (!cond) erros.push(msg); };

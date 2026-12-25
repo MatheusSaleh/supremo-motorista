@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import type { Assets } from '../core/Assets';
 import type { Grips } from '../player/SeatedDriver';
+import { measureHeadroom } from '../player/seatFit';
 import { createCarInterior } from './carInterior';
 import { mergeByMaterial } from './mergeParts';
 
@@ -217,6 +218,8 @@ export function createCarModelFromAsset(
   };
   const seatAnchor = anchor(interior.driverSeat);
   const rearAnchor = anchor(interior.rearSeat);
+  bodyGroup.updateWorldMatrix(true, true);
+  for (const seat of [seatAnchor, rearAnchor]) measureHeadroom(seat, bodyMeshes);
   // Olhos: mesma distância do banco que no sedã de referência (acompanha o corpo do motorista, não a cabine).
   const eyesAnchor = new THREE.Object3D();
   eyesAnchor.position.copy(seatAnchor.position).add(interior.eyes.position.clone().sub(interior.driverSeat.position));

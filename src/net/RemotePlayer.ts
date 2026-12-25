@@ -12,7 +12,7 @@ import { FLEET, vehicleParams, type VehicleDef } from '../data/vehicles';
 import { Avatar } from '../player/Avatar';
 import type { CharacterAsset } from '../player/CharacterAsset';
 import { createPlayerState, moveStateFromSpeed, type PlayerState as WalkerState } from '../player/PlayerState';
-import { lookForPlayer } from '../player/outfit';
+import { personaForPlayer } from '../data/elenco';
 import { WHEEL_Y } from '../vehicle/Car';
 import { createCarModelFromAsset, type CarAsset, type CarModel } from '../vehicle/CarVisual';
 import { FLAG, type PlayerState, type SpaceId } from './protocol';
@@ -22,7 +22,7 @@ export const REMOTE_COLOR = '#4fd1ff';
 
 /** Cor de destaque estável deste jogador (apelido, minimapa); a roupa do avatar usa a mesma paleta. */
 export function colorForPlayer(id: number): string {
-  return lookForPlayer(id).color;
+  return personaForPlayer(id).color;
 }
 
 /** Apelido some de longe. */
@@ -74,7 +74,7 @@ export class RemotePlayer {
     this.name = name;
     this.color = colorForPlayer(id);
     this.walker = createPlayerState(String(id), name);
-    this.pedestrian = new Avatar(assets.character, cfg, lookForPlayer(id));
+    this.pedestrian = new Avatar(assets.character, cfg, personaForPlayer(id));
     this.pedestrian.root.visible = false;
     scene.add(this.pedestrian.root);
     this.tag = makeNameTag(name, this.color);

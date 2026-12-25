@@ -363,6 +363,17 @@ export class RoomKit {
     }
   }
 
+  /** Cadeira de escritório virada para +Z (assento, encosto, coluna e base); cabe alguém sentado nela. */
+  deskChair(x: number, z: number): void {
+    const m = this.mats;
+    this.ibox(0.52, 0.08, 0.5, m.chair, x, 0.45, z);
+    this.ibox(0.5, 0.55, 0.06, m.chair, x, 0.8, z - 0.27);
+    this.ibox(0.07, 0.36, 0.07, m.darkMetal, x, 0.23, z);
+    this.ibox(0.5, 0.05, 0.07, m.darkMetal, x, 0.03, z);
+    this.ibox(0.07, 0.05, 0.5, m.darkMetal, x, 0.03, z);
+    this.boxes.push({ hx: 0.3, hy: 0.5, hz: 0.3, x, y: 0.5, z });
+  }
+
   /** Fileira de cadeiras de espera (assentos instanciados, um colisor só para a fileira). */
   chairRow(x: number, z: number, count: number, alongX: boolean, faceSign: 1 | -1): void {
     const m = this.mats;

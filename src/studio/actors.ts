@@ -1,25 +1,22 @@
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Assets } from '../core/Assets';
+import { fitToSeat, seatedSize } from '../player/seatFit';
 import { config } from '../config';
 import { loadCharacterAsset, type CharacterAsset } from '../player/CharacterAsset';
-import { makeDresser } from '../player/outfit';
+import type { Persona } from '../data/elenco';
 import { castMember, type Action } from './cast';
 import type { ActorMark, EpisodeActor, Point } from './episode';
 
 export interface StudioCharacters {
-  executivo: CharacterAsset;
-  passageiro: CharacterAsset;
+  asset: CharacterAsset;
   dispose(): void;
 }
 
 export async function loadStudioCharacters(): Promise<StudioCharacters> {
   const assets = new Assets();
-  const [executivo, passageiro] = await Promise.all([
-    loadCharacterAsset(assets, config, undefined, config.character.url),
-    loadCharacterAsset(assets, config, undefined, config.character.passengerUrls[0]),
-  ]);
-  return { executivo, passageiro, dispose: () => assets.dispose() };
+  const asset = await loadCharacterAsset(assets, config);
+  return { asset, dispose: () => assets.dispose() };
 }
 
 function findClip(clips: readonly THREE.AnimationClip[], name: string): THREE.AnimationClip | undefined {
@@ -44,11 +41,15 @@ export class StudioActor {
   readonly root = new THREE.Group();
   private readonly mixer: THREE.AnimationMixer;
   private readonly actions = new Map<Action, THREE.AnimationAction>();
+  private readonly head: THREE.Object3D | null;
+  /** Rotação da cabeça antes do balanço da fala. */
+  private still: THREE.Quaternion | null = null;
 
-  constructor(asset: CharacterAsset, look?: { suit: [number, number, number]; skin: [number, number, number]; fabric?: number }) {
+  constructor(asset: CharacterAsset, persona: Persona) {
     const body = cloneSkinned(asset.template);
-    if (look) makeDresser(body)(look);
+    asset.dress(body, persona);
     this.root.add(body);
+    this.head = body.getObjectByName(config.character.headBone) ?? null;
     this.mixer = new THREE.AnimationMixer(body);
     for (const action of ['idle', 'walk', 'run', 'wave', 'sit', 'jump'] as const) {
       const clip = findClip(asset.clips, clipName(action));
@@ -61,7 +62,31 @@ export class StudioActor {
     }
   }
 
+  /** Senta no banco (depois de evaluate): mesmo encaixe do jogo, com a cabeça cabendo no teto do carro. */
+  sitIn(seat: THREE.Object3D, yaw: number): void {
+    const head = this.head;
+    let mesh: THREE.SkinnedMesh | null = null;
+    this.root.traverse((o) => {
+      if (o instanceof THREE.SkinnedMesh) mesh = o;
+    });
+    if (!head || !mesh) return;
+    const scale = config.character.driverScale;
+    const fit = fitToSeat(seatedSize(this.root, mesh, head), seat, scale);
+    this.root.scale.setScalar(scale);
+    head.scale.setScalar(fit.head);
+    seat.getWorldPosition(this.root.position);
+    this.root.position.y += fit.y;
+    this.root.rotation.y = yaw;
+  }
+
   evaluate(actor: EpisodeActor, time: number, speaking = false): void {
+    this.root.scale.setScalar(1);
+    if (this.head) {
+      this.head.scale.setScalar(1);
+      // Desfaz o balanço da fala: numa pose parada (sentado) o mixer não reescreve o osso, e ele se acumularia.
+      if (this.still) this.head.quaternion.copy(this.still);
+      this.still = null;
+    }
     const marks = actor.marks;
     let index = 0;
     for (let i = 0; i < marks.length; i++) if (marks[i].t <= time) index = i;
@@ -99,8 +124,9 @@ export class StudioActor {
 
   /** Os modelos do jogo só têm seis clips. Enquanto a fala toca, a cabeça acompanha o ritmo. */
   private talk(time: number): void {
-    const head = this.root.getObjectByName(config.character.headBone);
+    const head = this.head;
     if (!head) return;
+    this.still = head.quaternion.clone();
     head.rotation.x += Math.sin(time * 9.5) * 0.045;
     head.rotation.y += Math.sin(time * 6.2) * 0.03;
   }
@@ -120,7 +146,7 @@ export class StudioActor {
       const distance = Math.hypot(mark.to[0] - mark.at[0], mark.to[2] - mark.at[2]);
       const speed = distance / Math.max(0.001, until - mark.t);
       const natural = mark.action === 'run' ? config.character.runClipSpeed : config.character.walkClipSpeed;
-      const scale = THREE.MathUtils.clamp(speed / natural, 0.5, 1.8);
+      const scale = THREE.MathUtils.clamp(speed / natural, 0.5, 2.4);
       clipTime = (local * scale) % duration;
     }
     if (mark.action === 'jump') clipTime = Math.min(duration, local + config.character.jumpClipOffset);
@@ -140,6 +166,5 @@ export class StudioActor {
 export function createActor(characters: StudioCharacters, characterId: string): StudioActor {
   const member = castMember(characterId);
   if (!member) throw new Error(`Personagem fora do catálogo: ${characterId}`);
-  const asset = member.mesh.includes('passageiro') ? characters.passageiro : characters.executivo;
-  return new StudioActor(asset, member.look);
+  return new StudioActor(characters.asset, member.persona);
 }

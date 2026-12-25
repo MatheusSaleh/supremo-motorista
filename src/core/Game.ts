@@ -204,7 +204,7 @@ export class Game {
 
     progress.set('physics', 0, t('loading.physics'));
     const lowQuality = ['baixa', 'media'].includes(loadSettings().quality);
-    const [, character, level, , carAssets, pursuerAssets, passengerAssets] = await Promise.all([
+    const [, character, level, , carAssets, pursuerAssets] = await Promise.all([
       RAPIER.init().then(() => progress.set('physics', 1)),
       loadCharacterAsset(assets, cfg, (f) => progress.set('character', f, t('loading.character')))
         .catch((err: unknown) => {
@@ -230,8 +230,6 @@ export class Game {
           return def ? buildCarAsset(def.design, true) : null;
         }),
       ),
-      // Passageiros com outros rostos (falha num modelo: só não entra na variedade).
-      Promise.all(cfg.character.passengerUrls.map((url) => loadCharacterAsset(assets, cfg, undefined, url).catch(() => null))),
     ]);
 
     progress.set('build', 0, t('loading.colliders'));
@@ -242,7 +240,6 @@ export class Game {
       cfg,
       assets,
       character,
-      passengerAssets.filter((a): a is CharacterAsset => a !== null),
       level,
       audio,
       carAssets,
@@ -266,7 +263,6 @@ export class Game {
     readonly cfg: Config,
     readonly assets: Assets,
     character: CharacterAsset | null,
-    extraPassengers: CharacterAsset[],
     level: Level,
     readonly audio: AudioSystem,
     carAssets: Map<string, CarAsset | null>,
@@ -339,7 +335,7 @@ export class Game {
     );
     this.net.attachPursuers(this.pursuers);
     this.driver = character ? new SeatedDriver(character, cfg) : null;
-    if (this.driver) this.car.model.seat.add(this.driver.root);
+    this.driver?.sitIn(this.car.model.seat);
     for (const c of this.cars) this.world.scene.add(c.model.root);
 
     const touch = isTouchDevice();
@@ -388,8 +384,7 @@ export class Game {
     this.carAudio = new CarAudio(audio, this.car, cfg);
     this.playerAudio = new PlayerAudio(audio, this.localPlayer, (feet) => this.interiors.surfaceAt(feet) ?? this.world.surfaceAt(feet));
     this.ambientAudio = new AmbientAudio(audio, level);
-    const passengerModels = character ? [character, ...extraPassengers] : [];
-    this.rides = new RideManager(level, this.world.scene, this.car.model.rearSeat, passengerModels, cfg, {
+    this.rides = new RideManager(level, this.world.scene, this.car.model.rearSeat, character, cfg, {
       sound: (id) => audio.play(id),
       toast: (text) => this.showToast(text, 3, 'info'),
       delivered: (f) => this.polarization.delivered(f),
@@ -405,8 +400,8 @@ export class Game {
       offerDispatch: (carPos, opts) => this.dispatch.offer(carPos, opts),
     });
     this.rides.setVehicle(this.car);
-    // NPCs dos interiores (I3): mesmos modelos dos passageiros, nos saguões e nos andares de bolso.
-    this.npcs = new InteriorNpcs(passengerModels, cfg, this.physics, this.world.scene, this.interiors, level.lobbies ?? []);
+    // NPCs dos interiores (I3): o mesmo elenco dos passageiros, nos saguões e nos andares de bolso.
+    this.npcs = new InteriorNpcs(character, cfg, this.physics, this.world.scene, this.interiors, level.lobbies ?? []);
     // Despacho (I4): o rádio sorteia entre corrida e despacho; buscar o papel é a cadeia da I3 e
     // entregar é falar com quem recebe no destino (a conversa passa antes pelo despacho).
     this.dispatch = new DispatchManager(level.lobbies ?? [], this.world.scene, this.localPlayer.avatar.root, cfg, {
@@ -849,7 +844,7 @@ export class Game {
   private switchCar(car: Car): void {
     if (car === this.car) return;
     this.car = car;
-    if (this.driver) car.model.seat.add(this.driver.root);
+    this.driver?.sitIn(car.model.seat);
     this.carAudio.setCar(car);
     this.rides.setVehicle(car);
     this.atmosphere.attachCar(car, this.allCars);

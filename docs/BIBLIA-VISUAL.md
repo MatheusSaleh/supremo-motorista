@@ -1,10 +1,10 @@
 # Bíblia visual, de personagens e de vozes — Brasil por Dentro / Uma Vida em Brasília
 
-**Versão:** 1.1 · **Status:** aprovada para a fase de fundação · **Origem:** [S02 (#125)](https://github.com/MatheusSaleh/supremo-motorista/issues/125), épico [Supremo Studio / Brasil por Dentro (#121)](https://github.com/MatheusSaleh/supremo-motorista/issues/121)
+**Versão:** 1.2 · **Status:** aprovada para a fase de fundação · **Origem:** [S02 (#125)](https://github.com/MatheusSaleh/supremo-motorista/issues/125), épico [Supremo Studio / Brasil por Dentro (#121)](https://github.com/MatheusSaleh/supremo-motorista/issues/121)
 
 Esta bíblia é a fonte única de aparência, voz, cenário e continuidade dos vídeos do canal. Ela
 cataloga **somente o que já existe no jogo** — nenhum personagem, veículo ou cenário foi inventado
-aqui. Onde o jogo sorteia (cor de terno, rosto de passageiro) ou ainda não decide (voz), a bíblia
+aqui. Onde o jogo ainda não decide (voz), a bíblia
 fixa uma escolha estável para o canal e registra a decisão no §13, sem mudar o gameplay.
 
 Ordem de autoridade em caso de conflito: [manual editorial](EDITORIAL.md) (tom, sátira, formatos),
@@ -70,28 +70,28 @@ destas fichas.
 
 ### 2.1 Aparência fixa por personagem
 
-Há **duas malhas** e um sistema de recoloração de terno/pele (`src/player/outfit.ts`). No jogo, o
-passageiro sorteia malha e cor; **no canal, a tabela abaixo é fixa** — é o que permite reconhecer
-quem é quem de costas, no banco de trás e na miniatura. `suit`/`skin` multiplicam as texturas;
-`fabric` recolore o tecido para o hex indicado.
+O elenco é o **"cabeçudo"** dos vídeos do canal: corpo pequeno, cabeça grande e cara própria. A ficha de
+cada um está em `src/data/elenco.ts`, vale para o jogo e para o Studio, e **é fixa**: é o que permite
+reconhecer quem é quem de costas, no banco de trás e na miniatura.
 
-| Personagem | Malha (`public/models/characters/`) | Terno fixo | Pele | Sinal de reconhecimento |
-|---|---|---|---|---|
-| Josué | `executivo.glb` | original, quase preto (`suit [1,1,1]`, sem `fabric`) | original | é quem dirige; mãos no volante (IK) |
-| Dr. Caixeta | `executivo.glb` (sempre) | **creme** `fabric 0xe8dcc0`, `suit [1,1,1]` | `[1.05, 0.98, 0.92]` | terno creme inconfundível de longe (`CAIXETA.look`) |
-| Tibúrcio (Orador) | `executivo.glb` | azul-marinho `suit [0.9, 1.15, 2.3]` | `[1, 1, 1]` | fala gesticulando para uma plateia que não existe |
-| Clotilde (Palestrante) | `passageiro-eric.glb` | grafite `suit [1.25, 1.25, 1.3]` | `[1.12, 1.05, 1]` | desce no meio do caminho para a "palestra rápida" |
-| Anselmo (Novato) | `passageiro-eric.glb` | marrom `suit [1.9, 1.45, 1.05]` | `[0.72, 0.62, 0.56]` | segura no banco; o humor (medo/euforia) é da fala, não da roupa |
-| Dulce (Presidente) | `executivo.glb` | verde-oliva escuro `suit [1.3, 1.6, 1.3]` | `[0.85, 0.76, 0.68]` | pressa permanente; nunca aparece relaxada |
-| Euclides (Discreto) | `passageiro-eric.glb` | cinza `suit [2.1, 2.1, 2.2]` | `[1.2, 1.12, 1.06]` | abaixado no banco em área movimentada |
-| Atendimento (4 papéis) | malhas de passageiro, rodando os 5 `PASSENGER_LOOKS` | qualquer um, **exceto** creme e o preto do Josué | conforme o look | atrás de guichê/mesa; papel dito na legenda |
-| Figurantes | bonecos de instancing / looks remotos | variado | variado | nunca com o terno creme nem em close com fala |
+| Personagem | Cabeça e cabelo | Roupa | Sinal de reconhecimento |
+|---|---|---|---|
+| Josué | comprida, topete | terno quase preto `0x24262b`, gravata vinho | é quem dirige; mãos no volante (IK) |
+| Dr. Caixeta | pera, cabelo só dos lados, bigode, barriga | terno **creme** `0xe8dcc0` | terno creme inconfundível de longe |
+| Tibúrcio (Orador) | quadrada, cabelo só dos lados, sobrancelha grossa | azul-marinho `0x22315c` | fala gesticulando para uma plateia que não existe |
+| Clotilde (Palestrante) | triângulo, cabelo capacete, óculos | blazer grafite `0x4a4d55` | desce no meio do caminho para a "palestra rápida" |
+| Anselmo (Novato) | quadrada, cabelo curto, bigode | marrom `0x5a4030`, gravata laranja | segura no banco; o humor (medo/euforia) é da fala, não da roupa |
+| Dulce (Presidente) | pera, coque | blazer verde-oliva `0x3f4a30` | pressa permanente; nunca aparece relaxada |
+| Euclides (Discreto) | comprida, cabelo só dos lados, óculos, nariz longo | cinza `0x7d8087` | abaixado no banco em área movimentada |
+| Protocolista | triângulo, topete, óculos | azul-acinzentado `0x3a4660` | de pé atrás do guichê; papel dito na legenda |
+| Secretaria | comprida, rabo de cavalo | blazer bordô `0x6a4038` | sentada à mesa |
+| Assessor | pera, cabelo curto | verde-petróleo `0x3b5a57` | mesa do gabinete principal |
+| Segurança | quadrada, careca | preto-azulado `0x33363f` | junto ao elevador |
+| Figurantes | versão simples do mesmo desenho (instancing) | variada | nunca com o terno creme nem em close com fala |
 
-Limite assumido: as duas malhas são masculinas e de terno. Clotilde e Dulce são personagens
-femininas nos textos do jogo, mas **não há malha feminina licenciada no acervo**; até existir uma
-registrada no CREDITS, elas são interpretadas pelo rig disponível e identificadas por nome, voz
-(§4) e legenda — sem peruca, sem "fantasia" e sem piada sobre a aparência. Registrar qualquer
-malha nova exige o fluxo de [ASSETS.md](ASSETS.md) (conversor + CREDITS + nova versão da bíblia).
+Quando o mesmo papel aparece duas vezes no lugar, o segundo ganha outra cara (`variantOf`).
+
+Personagem novo entra com ficha em `elenco.ts`, linha nesta tabela e nova versão da bíblia.
 
 Trocar a cor fixa de um personagem entre episódios é erro de continuidade (§10), não variação de
 figurino. Figurino alternativo (ex.: chuva, feriado) só entra como linha nova nesta tabela.
@@ -354,7 +354,7 @@ legenda; música é cama, efeito é pontuação da gag.
 | Destaque de UI/legenda enfática | `#ffd34d` sobre fundo escuro translúcido | `--accent`, `--hud-bg` |
 | Vermelhos (pintura / UI) | `#b3141b` / `#e0353c`, destaque branco | `FACTIONS.vermelhos` |
 | Amarelos (pintura / UI) | `#e8b400` / `#f2c200`, destaque `#1c1c1c` | `FACTIONS.amarelos` |
-| Terno do Caixeta / imprensa | `#e8dcc0` / branco `#eef1f4` + azul `#1b5fa8` | `CAIXETA.look`, `PRESS` |
+| Terno do Caixeta / imprensa | `#e8dcc0` / branco `#eef1f4` + azul `#1b5fa8` | `ELENCO.caixeta`, `PRESS` |
 | Fundo do Studio (fora de cena) | `#111418` (painel), `#080a0c` (prévia) | `src/studio/studio.css` — nunca aparece no quadro exportado |
 
 Cor de facção é código de leitura, não torcida: nunca pinte o carro do Josué de vermelho/amarelo
@@ -437,11 +437,10 @@ plano de costas/lateral ou o papel da Gazeta em tela. Entrada/saída de cockpit 
 
 ### 9.1 Rigs disponíveis
 
-Duas malhas com o **mesmo esqueleto-padrão Mixamo** (`mixamorig…`), montadas pelo conversor
-([ASSETS.md](ASSETS.md)): `executivo.glb` e `passageiro-eric.glb`. Altura de trabalho ~1,8 m
-(cápsula do jogador). Ossos nomeados usados pelo código: quadris, coluna/peito, cabeça, braços
-para a IK de duas juntas no volante, pés e pontas dos dedos (`config.character`). A recoloração
-de terno/pele é por material (`makeDresser`), sem recompilar shader ao trocar de personagem.
+Um esqueleto só, no padrão Mixamo (`mixamorig…`), em `esqueleto.glb`. O corpo de cada pessoa é gerado em
+código (`src/player/cabecudo.ts`, ver [ASSETS.md](ASSETS.md)). Altura ~1,8 m com o cabelo. Ossos nomeados
+usados pelo código: quadris, coluna/peito, cabeça, braços para a IK de duas juntas no volante, pés e pontas
+dos dedos (`config.character`). No carro, a cabeça se ajusta ao teto de cada modelo.
 
 **Limitações que o roteiro precisa respeitar:**
 
@@ -449,8 +448,8 @@ de terno/pele é por material (`makeDresser`), sem recompilar shader ao trocar d
   cuja graça dependa de sobrancelha, choro ou boca mexendo. Emoção = postura + cabeça + voz +
   legenda + câmera (§4, regra 5). Gestos/expressões/lip sync programados são a S18 — até lá, não
   prometa no storyboard.
-- **Duas silhuetas só**, ambas de terno masculino (§2.1). Multidão em close vira "exército de
-  executivos": figurante com fala não existe; fila e plateia usam os bonecos de instancing.
+- **Rosto parado:** cada um tem uma expressão fixa. Multidão em close não existe: fila e plateia usam
+  a versão simples, e figurante não fala.
 - **Mãos** servem ao volante (IK) e a poses congeladas; segurar prop pequeno com precisão
   (caneta carimbando em close) não é garantido — carimbo se filma em plano médio com o som de UI.
 - **Sentado é pose congelada** fora do carro (mixer roda uma vez): personagem sentado em guichê
@@ -464,7 +463,7 @@ de terno/pele é por material (`makeDresser`), sem recompilar shader ao trocar d
 | Clip | Origem | Uso em cena |
 |---|---|---|
 | `Idle` | Mixamo (via Xbot) retargetado | parado, guichê, discurso (base) |
-| `Walking` / `Running` | Mixamo retargetado (naturais a ~2,0 e ~4,6 m/s) | chegada à calçada, pressa da Presidente |
+| `Walking` / `Running` | Mixamo retargetado (naturais a ~1,5 e ~3,4 m/s) | chegada à calçada, pressa da Presidente |
 | `Jump` | pose criada para o jogo (início cortado em 0,1 s) | susto/euforia do Novato, pastelão |
 | `Sitting` | pose criada para o jogo | Josué ao volante, passageiro no banco, espera sentada |
 | `Wave` | pose criada para o jogo | passageiro chamando o carro na calçada, despedida |
@@ -504,7 +503,7 @@ revisado" do manual editorial.
 | Campo | Valor |
 |---|---|
 | Id / nome / arquétipo | ex.: `euclides` — Euclides Embargo (Discreto) |
-| Malha + terno (id do catálogo) | ex.: `passageiro-eric.glb`, cinza `[2.1, 2.1, 2.2]` |
+| Personagem (id do catálogo) | ex.: `euclides`, terno cinza `0x7d8087` |
 | Humor fixo (só Novato) | medroso / empolgado |
 | Voz: desenho desta bíblia + intérprete/síntese + licença | ex.: §4 Euclides; gravação própria, 2026-12-23 |
 | Animações usadas | ex.: `Sitting`, `Wave` |
@@ -533,8 +532,8 @@ qualquer divergência se corrige lá primeiro e esta tabela acompanha.
 
 | Grupo | Licença/termo registrado | Vídeo pode? | Atribuição exigida (onde vai) |
 |---|---|---|---|
-| Malha `executivo.glb` — Jungle Jim (Sketchfab) | CC BY 4.0 | sim, inclusive comercial | crédito + link + alterações na **descrição de todo episódio** em que aparece (texto pronto abaixo) |
-| Malha `passageiro-eric.glb` — Renderpeople (Sketchfab) | CC BY 4.0 | sim, inclusive comercial | idem |
+| Corpo e rosto do elenco (`cabecudo.ts`) | criação do projeto | sim | — |
+| Esqueleto (`esqueleto.glb`) — Jungle Jim (Sketchfab) | CC BY 4.0 | sim, inclusive comercial | crédito + link + alterações na **descrição de todo episódio** feito a partir desta versão (texto pronto abaixo) |
 | Animações Mixamo (via `Xbot.glb` do three.js) | Termos do Mixamo: uso livre em projetos/renderizações; **não redistribuir** o arquivo-fonte nem usar para treinar IA/extrair o asset cru | sim, renderizar e publicar o vídeo | sem crédito obrigatório; manter a menção no CREDITS (já existe). Nunca distribuir o `.glb` cru como "pacote do canal" |
 | Sons e músicas CC0 (OpenGameArt, Kenney) | CC0 1.0 (`mad_bossa` registrada como CC0/OGA-BY, usada como CC0) | sim, livre | nenhuma obrigatória; a descrição pode linkar o CREDITS por cortesia |
 | Sons sintetizados de interiores (projeto) | criação do projeto | sim | crédito do projeto (o bloco de transparência já cobre) |
@@ -546,14 +545,14 @@ qualquer divergência se corrige lá primeiro e esta tabela acompanha.
 
 **Lacunas e cuidados registrados:**
 
-1. A CC BY 4.0 exige crédito razoável e indicação de alterações. Como os dois personagens de
-   terno aparecem em praticamente toda cena, o crédito vai na **descrição de todo vídeo** (e, nos
+1. A CC BY 4.0 exige crédito razoável e indicação de alterações. Como o esqueleto
+   anima todo o elenco, o crédito vai na **descrição de todo vídeo** (e, nos
    longos, também nos créditos finais), nunca só "no canal". Texto pronto, junto ao bloco de
    transparência:
 
-   > Personagens 3D: "Businessman (Rigged)", de Jungle Jim (Sketchfab), e "Eric Rigged 001", de
-   > Renderpeople (Sketchfab), ambos CC BY 4.0, com ossos renomeados, animações redirecionadas,
-   > poses próprias e texturas reduzidas. Animações base do Mixamo (Adobe). Sons e músicas CC0.
+   > Personagens 3D: desenho próprio do canal, sobre o esqueleto de "Businessman (Rigged)", de Jungle
+   > Jim (Sketchfab), CC BY 4.0, sem a malha original, com ossos renomeados e reproporcionados e poses
+   > próprias. Animações base do Mixamo (Adobe). Sons e músicas CC0.
    > Lista completa de créditos no repositório do jogo (CREDITS.md).
 
 2. Os termos do Mixamo são termos de serviço, não uma licença CC: valem para o uso registrado.
@@ -594,8 +593,8 @@ acrescentando narrador, capítulos e os reenquadramentos horizontais do §8.3.
 1. Elenco fechado = elenco do jogo (Josué, Caixeta, 5 ministros fictícios nomeados, 4 papéis de
    atendimento, facções, imprensa sem repórter, figurantes mudos, narrador só voz). Nada foi
    reinventado; os nomes completos vieram do i18n.
-2. No jogo o passageiro sorteia malha e cor de terno; **no canal a aparência é fixa por
-   personagem** (tabela §2.1) e o Caixeta mantém o creme já fixo no código. O gameplay não muda.
+2. A aparência é **fixa por personagem** (tabela §2.1), igual no jogo e no canal desde a versão 1.2,
+   quando o elenco cabeçudo dos vídeos substituiu os executivos realistas. O gameplay não muda.
 3. Voz oficial nesta fase é desenho + registro obrigatório. O teste do Caixeta usa síntese
    temporária Microsoft Daniel, declarada no CREDITS; nenhuma voz foi clonada ou contratada.
    TTS definitivo é a S17, lip sync/gestos são a S18. Narrador ≠ voz do Josué, sempre.
@@ -609,9 +608,9 @@ acrescentando narrador, capítulos e os reenquadramentos horizontais do §8.3.
 
 **Limitações conhecidas:**
 
-- Sem malha feminina, sem animais (pombos do exemplo 2 são manchete/som), sem crianças, sem
-  multidão em close: o acervo é "executivos de terno em Brasília procedural". Roteiro que precise
-  de outro corpo espera asset licenciado novo pelo fluxo de ASSETS/CREDITS.
+- Sem animais (pombos do exemplo 2 são manchete/som), sem crianças, sem multidão em close: o
+  elenco é de adultos de terno ou blazer. Roteiro que precise de outro corpo pede ficha nova em
+  `src/data/elenco.ts`.
 - Sem expressão facial, lip sync e clip de queda: vide §9.1. A S18 pode mudar isso; até lá o
   storyboard obedece às soluções de câmera do §8.3.
 - O Studio atual tem cena estática de teste e exporta PNG por quadro; atores animados na

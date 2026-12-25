@@ -89,7 +89,6 @@ export async function mountEpisode(
     scene.add(built.model.root);
     return { vehicle, car: built.model, lift: built.lift };
   });
-  const seatPoint = new THREE.Vector3();
 
   return {
     evaluate(time: number) {
@@ -111,12 +110,7 @@ export async function mountEpisode(
         let index = 0;
         for (let i = 0; i < marks.length; i++) if (marks[i].t <= time) index = i;
         if (marks[index]?.action === 'sit' && hero) {
-          const seat = item.spec.character === 'josue' ? car.seat : car.rearSeat;
-          seat.getWorldPosition(seatPoint);
-          root.position.copy(seatPoint);
-          // A pose sentada nasce no chão. O motorista aparece com 16 cm; o banco de trás pede um pouco mais para o rosto passar da janela.
-          root.position.y += item.spec.character === 'josue' ? 0.16 : 0.28;
-          root.rotation.y = car.root.rotation.y;
+          item.actor.sitIn(item.spec.character === 'josue' ? car.seat : car.rearSeat, car.root.rotation.y);
         } else {
           root.position.y += heightAt(root.position.x, root.position.z);
         }

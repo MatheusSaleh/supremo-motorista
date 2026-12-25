@@ -51,6 +51,7 @@ function furnish(k: RoomKit, room: PlanRoom, staffed: Set<string>): void {
     case 'recepcao':
       k.desk(cx, cz, 2.4, 0.9);
       if (!staffed.has('secretaria')) {
+        k.deskChair(cx, cz - 0.85);
         staffed.add('secretaria');
         k.npcSpots.push({ role: 'secretaria', x: cx, y: 0, z: cz - 0.85, yaw: 0, seated: true });
       }
@@ -76,7 +77,7 @@ function furnish(k: RoomKit, room: PlanRoom, staffed: Set<string>): void {
       break;
     case 'gabinete':
       k.desk(cx + outSign * 0.8, cz, room.main ? 2.6 : 2, 1);
-      k.box(0.6, 1.0, 0.6, m.chair, cx + outSign * 0.8, 0.5, cz - 1);
+      k.deskChair(cx + outSign * 0.8, cz - 1.05);
       if (room.main) {
         staffed.add('assessor');
         k.npcSpots.push({ role: 'assessor', x: cx + outSign * 0.8, y: 0, z: cz - 1.05, yaw: 0, seated: true });

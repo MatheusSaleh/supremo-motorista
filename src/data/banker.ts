@@ -1,15 +1,13 @@
 // Fase 9: o banqueiro FICTÍCIO Dr. Rubens Caixeta (Banco Confiança S.A.), seus "favores" e o Medidor de
 // Suspeição. A imprensa e a Corregedoria também são fictícias (Gazeta da Tesourinha, Corregedoria do
 // Tribunal). Textos no i18n (pt-BR.banker.ts).
-import type { Look } from '../player/outfit';
 import type { LineTrigger } from './rides';
 
 export type FavorKind = 'carona' | 'maleta';
 
 export const CAIXETA = {
+  /** Também é o id dele no elenco (terno creme, inconfundível de longe). */
   passengerId: 'caixeta',
-  /** Terno creme, inconfundível de longe. */
-  look: { suit: [1, 1, 1], skin: [1.05, 0.98, 0.92], fabric: 0xe8dcc0 } satisfies Look,
 };
 
 /** Ligações do Dr. Caixeta (no celular particular, não no rádio do Tribunal). */

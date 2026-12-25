@@ -1,6 +1,6 @@
 // Representação visual de um jogador (sem física, sem input — não depende do Rapier).
 // Qualquer fonte de PlayerState (jogador local, jogador remoto do multiplayer, visitante da vitrine,
-// NPC, replay) só chama update(dt, state). Com `look`, o mesmo esqueleto ganha outra roupa.
+// NPC, replay) só chama update(dt, state). Com `persona`, o mesmo esqueleto vira outra pessoa do elenco.
 // Origem do grupo = pés do personagem.
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -8,7 +8,7 @@ import type { Config } from '../config';
 import type { CharacterAsset } from './CharacterAsset';
 import { PlayerAnimator } from './PlayerAnimator';
 import type { PlayerState } from './PlayerState';
-import { makeDresser, type Look } from './outfit';
+import type { Persona } from '../data/elenco';
 
 export class Avatar {
   readonly root = new THREE.Group();
@@ -17,22 +17,16 @@ export class Avatar {
   /** Recursos criados aqui (os do template .glb são compartilhados e não são liberados). */
   private readonly owned: { dispose(): void }[] = [];
 
-  /** Sem asset (falha no carregamento), usa a cápsula placeholder. `look` recolore terno/pele do clone. */
-  constructor(asset: CharacterAsset | null, cfg: Config, look?: Look) {
+  /** Sem asset (falha no carregamento), usa a cápsula placeholder. sem `persona`, é o Josué. */
+  constructor(asset: CharacterAsset | null, cfg: Config, persona?: Persona) {
     const { radius, halfHeight } = cfg.player;
     if (asset) {
       const body = cloneSkinned(asset.template);
-      if (look) {
-        makeDresser(body)(look);
-        // O dresser clonou os materiais de terno/pele só para este boneco: agora são nossos.
-        body.traverse((o) => {
-          if (o instanceof THREE.Mesh && !Array.isArray(o.material) && (o.material.name === 'Suit' || o.material.name === 'maleBody')) this.owned.push(o.material);
-        });
-      }
+      if (persona) asset.dress(body, persona);
       this.root.add(body);
       this.animator = new PlayerAnimator(body, asset.clips, cfg);
     } else {
-      this.root.add(this.createPlaceholderBody(radius, halfHeight, look?.fabric));
+      this.root.add(this.createPlaceholderBody(radius, halfHeight, persona?.suit));
     }
 
     // Wireframe da cápsula de colisão (debug).

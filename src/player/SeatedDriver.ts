@@ -5,7 +5,8 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import type { Config } from '../config';
 import type { CharacterAsset } from './CharacterAsset';
 import { TwoBoneIK } from './TwoBoneIK';
-import { makeDresser, type Look } from './outfit';
+import { fitToSeat, seatedSize } from './seatFit';
+import type { Persona } from '../data/elenco';
 
 export interface Grips {
   left: THREE.Object3D;
@@ -21,12 +22,17 @@ export class SeatedDriver {
   /** Pose de base (após o clip) dos ossos mexidos pela IK; restaurada antes de cada solução. */
   private readonly basePose: { bone: THREE.Object3D; q: THREE.Quaternion }[] = [];
   private readonly head: THREE.Object3D | null;
+  private readonly body: THREE.Object3D;
+  /** Escala da cabeça neste carro (cabe no teto) e se ela está escondida pela câmera interna. */
+  private headScale = 1;
+  private hidden = false;
   private readonly tmpT = new THREE.Vector3();
   private readonly tmpP = new THREE.Vector3();
-  /** Troca terno/pele (usado pelo passageiro do banco de trás). */
-  readonly setLook: (look: Look) => void;
 
-  constructor(asset: CharacterAsset, cfg: Config) {
+  constructor(
+    private readonly asset: CharacterAsset,
+    private readonly cfg: Config,
+  ) {
     const c = cfg.character;
     const body = cloneSkinned(asset.template);
     body.scale.setScalar(c.driverScale);
@@ -34,7 +40,7 @@ export class SeatedDriver {
     body.traverse((o) => {
       if (o instanceof THREE.Mesh) o.castShadow = false;
     });
-    this.setLook = makeDresser(body);
+    this.body = body;
     const lower = c.sitClip.toLowerCase();
     const clip = asset.clips.find((cl) => cl.name.toLowerCase().includes(lower));
     if (clip) {
@@ -64,6 +70,31 @@ export class SeatedDriver {
     this.root.visible = false;
   }
 
+  /** Troca quem está sentado (usado pelo passageiro do banco de trás). */
+  setPersona(persona: Persona): void {
+    this.asset.dress(this.body, persona);
+    this.fit();
+  }
+
+  /** Senta num carro (âncora do banco): o corpo se ajusta à altura do teto dele. */
+  sitIn(seat: THREE.Object3D): void {
+    seat.add(this.root);
+    this.fit();
+  }
+
+  private fit(): void {
+    const seat = this.root.parent;
+    let mesh: THREE.SkinnedMesh | null = null;
+    this.body.traverse((o) => {
+      if (o instanceof THREE.SkinnedMesh) mesh = o;
+    });
+    if (!seat || !mesh || !this.head) return;
+    const fit = fitToSeat(seatedSize(this.body, mesh, this.head), seat, this.cfg.character.driverScale);
+    this.body.position.y = fit.y;
+    this.headScale = fit.head;
+    this.headHidden = this.hidden;
+  }
+
   set visible(v: boolean) {
     this.root.visible = v;
   }
@@ -74,7 +105,8 @@ export class SeatedDriver {
 
   /** Câmera interna: esconde a cabeça (a câmera fica no lugar dela), mantendo braços e mãos. */
   set headHidden(hidden: boolean) {
-    this.head?.scale.setScalar(hidden ? 1e-4 : 1);
+    this.hidden = hidden;
+    this.head?.scale.setScalar(hidden ? 1e-4 : this.headScale);
   }
 
   /** Leva as mãos às pegadas do volante. Chamar por frame, com as matrizes do carro atualizadas. */
