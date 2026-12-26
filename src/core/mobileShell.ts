@@ -17,12 +17,12 @@ export function installMobileShell(): void {
   // O Safari ignora user-scalable=no: a pinça só para cancelando os eventos de gesto dele.
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault());
   document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
-  // Nada na página rola, exceto os painéis com conteúdo comprido (pausa, Oficina, cartões).
+  // Nada na página rola, exceto os painéis com conteúdo comprido (pausa, Oficina, cartões, personagem).
   document.addEventListener(
     'touchmove',
     (e) => {
       const target = e.target as HTMLElement | null;
-      if (e.cancelable && !target?.closest?.('.hud-panel, .career-panel')) e.preventDefault();
+      if (e.cancelable && !target?.closest?.('.hud-panel, .career-panel, .creator-panel')) e.preventDefault();
     },
     { passive: false },
   );

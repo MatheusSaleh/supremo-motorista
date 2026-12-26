@@ -2,8 +2,22 @@
 // cores em oficina/config/elenco/). Aqui só dados; quem desenha é src/player/cabecudo.ts.
 // Mudou alguém nos vídeos? Mude aqui também, para o jogo e o canal continuarem com a mesma cara.
 
-export type HeadShape = 'comprida' | 'pera' | 'triangulo' | 'quadrada';
-export type HairStyle = 'topete' | 'curto' | 'lateral' | 'careca' | 'capacete' | 'coque' | 'rabo';
+export type HeadShape = 'comprida' | 'pera' | 'triangulo' | 'quadrada' | 'redonda' | 'ovo';
+export type HairStyle =
+  | 'topete' | 'curto' | 'lateral' | 'careca' | 'capacete' | 'coque' | 'rabo'
+  | 'franja' | 'black' | 'cacheado' | 'moicano' | 'longo' | 'mullet' | 'trancas' | 'chiquinhas';
+export type MustacheStyle = 'grosso' | 'fino' | 'guidao' | 'morsa';
+export type BeardStyle = 'rala' | 'cavanhaque' | 'barbicha' | 'cheia' | 'longa';
+export type GlassesStyle = 'redondo' | 'quadrado' | 'escuro' | 'aviador' | 'gatinho' | 'monoculo';
+export type MouthStyle = 'traco' | 'dentes' | 'aberta' | 'lingua' | 'batom';
+export type MarkStyle = 'sardas' | 'pinta' | 'cicatriz' | 'curativo';
+export type TopStyle = 'terno' | 'camisa' | 'camiseta' | 'futebol' | 'moletom' | 'jaqueta' | 'colete' | 'macacao' | 'toga';
+export type PatternStyle = 'listras' | 'faixas' | 'xadrez' | 'metade';
+export type PrintStyle = 'estrela' | 'coracao' | 'raio' | 'bola' | 'losango';
+export type BottomStyle = 'calca' | 'bermuda' | 'saia';
+export type ShoeStyle = 'sapato' | 'tenis' | 'bota' | 'chinelo';
+export type HatStyle = 'bone' | 'quepe' | 'cartola' | 'panama' | 'cangaceiro' | 'gorro' | 'obra' | 'coroa' | 'festa' | 'fone' | 'laco';
+export type AccessoryStyle = 'cracha' | 'corrente' | 'cachecol' | 'mochila' | 'bolsa' | 'capa';
 
 export interface Persona {
   id: string;
@@ -33,6 +47,56 @@ export interface Persona {
   slim?: number;
   /** Cintura marcada e quadril mais largo. */
   feminine?: boolean;
+
+  // Daqui para baixo, só o que o jogador monta na tela de personagem (src/data/visual.ts). Sem o campo, o
+  // desenho é o do elenco dos vídeos: terno, calça e sapato.
+  /** Escala do corpo inteiro (só em pé), da cabeça e da largura do rosto (1 = elenco). */
+  height?: number;
+  headSize?: number;
+  headWide?: number;
+  /** Bochecha corada (1 = elenco). */
+  blush?: number;
+  mark?: MarkStyle;
+  /** Tamanho e afastamento dos olhos (1 = elenco); pálpebra de −1 (sono) a 1 (susto). */
+  eyeSize?: number;
+  eyeGap?: number;
+  eyeOpen?: number;
+  /** Cor da pálpebra maquiada. */
+  eyeShadow?: number;
+  lashes?: boolean;
+  mustacheStyle?: MustacheStyle;
+  beard?: BeardStyle;
+  beardColor?: number;
+  glassesStyle?: GlassesStyle;
+  glassesColor?: number;
+  mouth?: MouthStyle;
+  mouthSize?: number;
+  lip?: number;
+  /** Roupa de cima (a cor é `suit`) e a segunda cor: camisa por baixo, estampa, punho. */
+  top?: TopStyle;
+  accent?: number;
+  pattern?: PatternStyle;
+  print?: PrintStyle;
+  printColor?: number;
+  /** A gravata (`tie`) é borboleta. */
+  bowtie?: boolean;
+  bottom?: BottomStyle;
+  shoeStyle?: ShoeStyle;
+  hat?: HatStyle;
+  hatColor?: number;
+  accessory?: AccessoryStyle;
+  accessoryColor?: number;
+  earring?: number;
+  watch?: number;
+  gloves?: number;
+}
+
+/** A mesma pessoa sentada num carro: tira o que não cabe entre o banco e o teto. */
+export function seatedPersona(p: Persona): Persona {
+  const tallHat = p.hat !== undefined && p.hat !== 'fone' && p.hat !== 'laco' && p.hat !== 'bone' && p.hat !== 'quepe';
+  const bulky = p.accessory === 'mochila' || p.accessory === 'capa';
+  if (!tallHat && !bulky) return p;
+  return { ...p, id: `${p.id}~sentado`, hat: tallHat ? undefined : p.hat, accessory: bulky ? undefined : p.accessory };
 }
 
 const BLACK_SHOES = 0x1c1b1d;

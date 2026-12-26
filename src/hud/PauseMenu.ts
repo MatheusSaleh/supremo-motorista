@@ -1,5 +1,4 @@
 // Menu de pausa com ajustes de qualidade. Só manipula Settings; quem aplica é o Game (via onChange).
-import { config } from '../config';
 import { desktop } from '../core/desktop';
 import { isIOS, isStandalone } from '../core/platform';
 import { t } from '../core/i18n';
@@ -15,6 +14,8 @@ export interface PauseMenuCallbacks {
   onNewGame?: () => void;
   /** Fase 12: salvar e voltar ao menu principal. */
   onToMenu?: () => void;
+  /** Abrir a tela de personagem. */
+  onEditCharacter?: () => void;
 }
 
 const DRAW_DISTANCES: [number, 'pause.draw.short' | 'pause.draw.medium' | 'pause.draw.long' | 'pause.draw.max'][] = [
@@ -50,7 +51,6 @@ export class PauseMenu {
   private readonly muted: HTMLInputElement;
   private readonly careerInfo: HTMLElement;
   private readonly volumeInputs: HTMLInputElement[];
-  private readonly online: HTMLInputElement;
   private readonly nickname: HTMLInputElement;
   private readonly onlineStatus: HTMLElement;
 
@@ -122,11 +122,11 @@ export class PauseMenu {
           <button type="button" class="hud-secondary" data-ref="newGame">${t('career.reset')}</button>
         </section>
         <section data-panel="online" hidden>
-          <label class="hud-check"><input type="checkbox" data-ref="online" /> ${t('online.enable')}</label>
           <label>${t('online.name')}
             <input type="text" data-ref="nickname" maxlength="${NAME_MAX}" autocomplete="nickname" spellcheck="false" placeholder="${t('online.namePlaceholder')}" />
           </label>
           <p class="hud-note" data-ref="onlineStatus">${t('online.status.off')}</p>
+          <button type="button" class="hud-secondary" data-ref="character">${t('creator.edit')}</button>
           <p class="hud-note">${t('online.note')}</p>
         </section>
         <section data-panel="controls" class="hud-controls-grid" hidden>${touch ? touchHelp() : `
@@ -182,15 +182,9 @@ export class PauseMenu {
     this.showFps.addEventListener('change', () => this.update({ showFps: this.showFps.checked }));
     this.minimapRotate.addEventListener('change', () => this.update({ minimapRotate: this.minimapRotate.checked }));
     this.realWorld.addEventListener('change', () => this.update({ realWorld: this.realWorld.checked }));
-    // Sem servidor no ar (build de produção sem VITE_MP_ENABLED), a aba Online nem aparece.
-    if (!config.multiplayer.enabled) {
-      el.querySelector<HTMLElement>('[data-tab="online"]')!.hidden = true;
-      el.querySelector<HTMLElement>('[data-panel="online"]')!.remove();
-    }
-    this.online = el.querySelector<HTMLInputElement>('[data-ref="online"]') ?? document.createElement('input');
-    this.nickname = el.querySelector<HTMLInputElement>('[data-ref="nickname"]') ?? document.createElement('input');
-    this.onlineStatus = el.querySelector<HTMLElement>('[data-ref="onlineStatus"]') ?? document.createElement('p');
-    this.online.addEventListener('change', () => this.update({ online: this.online.checked }));
+    this.nickname = q('nickname');
+    this.onlineStatus = q('onlineStatus');
+    q('character').addEventListener('click', () => this.cb.onEditCharacter?.());
     // O apelido só vale ao sair do campo ou apertar Enter (não renomeia a cada letra).
     const commitName = () => this.update({ nickname: cleanName(this.nickname.value) ?? '' });
     this.nickname.addEventListener('change', commitName);
@@ -236,6 +230,12 @@ export class PauseMenu {
     });
   }
 
+  /** As configurações mudaram por outro caminho (tela de personagem). */
+  setSettings(settings: Settings): void {
+    this.settings = settings;
+    this.sync();
+  }
+
   /** Situação da conexão na aba Online. */
   setOnline(info: MultiplayerInfo): void {
     this.onlineStatus.textContent =
@@ -262,7 +262,6 @@ export class PauseMenu {
     this.showFps.checked = s.showFps;
     this.minimapRotate.checked = s.minimapRotate;
     this.realWorld.checked = s.realWorld;
-    this.online.checked = s.online;
     if (document.activeElement !== this.nickname) this.nickname.value = s.nickname;
     this.draw.value = String(s.drawDistance);
     this.muted.checked = s.audio.muted;

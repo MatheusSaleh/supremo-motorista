@@ -1,16 +1,27 @@
-// Textos do multiplayer (modo livre).
+// Textos do multiplayer: aba Online da pausa, avisos da sala e tela de conexão (hud/OnlineGate.ts).
 export const netPtBR = {
   'pause.online': 'Online',
-  'online.enable': 'Jogar online',
   'online.name': 'Seu apelido',
   'online.namePlaceholder': 'Motorista',
   'online.note':
-    'Modo livre: você vê outros motoristas dirigindo pela mesma Brasília, e eles veem seu carro e seu apelido. Corridas, perseguidores e carreira continuam só seus.',
+    'O jogo é sempre online: você vê outros motoristas pela mesma Brasília, e eles veem seu carro, seu personagem e seu apelido. Corridas e carreira continuam só suas.',
   'online.status.off': 'Desligado.',
   'online.status.connecting': 'Conectando…',
   'online.status.online': 'Online: {n} motorista(s) na sala.',
   'online.status.offline': 'Servidor indisponível. Tentando de novo…',
+  'online.status.full': 'Servidor lotado. Tentando de novo…',
   'online.status.outdated': 'Esta versão do jogo está desatualizada. Recarregue a página para jogar online.',
   'online.joined': '{name} entrou na cidade.',
   'online.left': '{name} saiu.',
+  'gate.connecting.title': 'Entrando na cidade…',
+  'gate.connecting.text': 'Procurando uma sala com vaga para você.',
+  'gate.offline.title': 'Sem conexão com a cidade',
+  'gate.offline.text': 'O jogo é online. Confira sua internet: assim que o servidor responder, você volta de onde parou.',
+  'gate.full.title': 'A cidade está lotada',
+  'gate.full.text': 'Todas as vagas estão ocupadas agora. Você entra sozinho assim que alguém sair.',
+  'gate.outdated.title': 'Saiu uma versão nova do jogo',
+  'gate.outdated.text': 'Recarregue a página para continuar. Seu progresso está salvo.',
+  'gate.retry': 'Tentar agora',
+  'gate.retrying': 'Tentando…',
+  'gate.reload': 'Recarregar',
 } as const;

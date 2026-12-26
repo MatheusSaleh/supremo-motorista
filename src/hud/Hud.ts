@@ -164,6 +164,12 @@ export class Hud {
   applySettings(s: Settings): void {
     this.settings = s;
     this.fps.hidden = !s.showFps;
+    this.pauseMenu.setSettings(s);
+  }
+
+  /** Tela de personagem aberta: some com o resto do HUD. */
+  setCreating(on: boolean): void {
+    this.root.classList.toggle('creating', on);
   }
 
   update(f: HudFrame): void {

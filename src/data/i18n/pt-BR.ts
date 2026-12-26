@@ -10,6 +10,7 @@ import { interiorsPtBR } from './pt-BR.interiors';
 import { netPtBR } from './pt-BR.net';
 import { ridesPtBR } from './pt-BR.rides';
 import { vehiclesPtBR } from './pt-BR.vehicles';
+import { visualPtBR } from './pt-BR.visual';
 
 // Textos da interface em pt-BR. Para traduzir, crie outro arquivo com as mesmas chaves
 // (tipo `Strings`) e registre-o em src/core/i18n.ts.
@@ -28,6 +29,7 @@ export const ptBR = {
   ...cidadePtBR,
   ...interiorsPtBR,
   ...dispatchPtBR,
+  ...visualPtBR,
   'game.title': 'Supremo Motorista',
   'game.subtitle': 'Transporte Oficial do Tribunal',
 

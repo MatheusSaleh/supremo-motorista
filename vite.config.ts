@@ -1,9 +1,10 @@
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { defineConfig, normalizePath } from 'vite';
+import { defineConfig, normalizePath, type Plugin } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 async function convertStudioMp4(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -72,6 +73,34 @@ function runFfmpeg(input: string, output: string): Promise<void> {
   });
 }
 
+/**
+ * O jogo é sempre online: `npm run dev` sobe também o servidor do multiplayer (server/), se a porta 8787
+ * estiver livre. Com VITE_MP_URL (outro servidor), não faz nada.
+ */
+function localOnlineServer(): Plugin {
+  return {
+    name: 'supremo-servidor-online',
+    apply: 'serve',
+    configureServer(server) {
+      if (process.env.VITE_MP_URL) return;
+      const log = server.config.logger;
+      const folder = resolve(import.meta.dirname, 'server');
+      const probe = connect({ port: 8787, host: '127.0.0.1' });
+      probe.once('connect', () => probe.destroy()); // já há um servidor rodando
+      probe.once('error', () => {
+        if (!existsSync(join(folder, 'node_modules', 'ws'))) {
+          log.warn('Servidor online não instalado; sem ele o jogo não passa da tela de conexão. Rode: npm --prefix server install');
+          return;
+        }
+        const child = spawn(process.execPath, [join(folder, 'index.ts')], { stdio: 'inherit', windowsHide: true, env: { ...process.env, PORT: '8787' } });
+        const stop = () => child.kill();
+        server.httpServer?.once('close', stop);
+        process.once('exit', stop);
+      });
+    },
+  };
+}
+
 export default defineConfig(({ command, mode, isPreview }) => {
   const studio = command === 'serve' && mode === 'studio' && !isPreview;
   const studioDirectory = normalizePath(resolve(import.meta.dirname, 'src/studio'));
@@ -106,7 +135,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
         },
       }),
     },
-    plugins: [{
+    plugins: [!studio && !isPreview && localOnlineServer(), {
       name: 'supremo-studio-entry',
       configureServer(server) {
         server.middlewares.use((request, response, next) => {

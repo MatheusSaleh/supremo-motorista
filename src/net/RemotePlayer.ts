@@ -1,5 +1,5 @@
 // Outro jogador do multiplayer: o carro dele (visual + corpo cinemático, para o nosso carro bater nele)
-// ou, a pé, um avatar animado com o mesmo esqueleto do Josué e outra roupa; e o apelido em cima.
+// com o motorista ao volante ou, a pé, o personagem animado que ele montou; e o apelido em cima.
 //
 // Os estados chegam ~20x por segundo com atraso variável. O carro é desenhado um pouco no passado
 // (interpDelay) e interpolado entre os dois estados em volta desse instante: o movimento fica liso
@@ -12,7 +12,9 @@ import { FLEET, vehicleParams, type VehicleDef } from '../data/vehicles';
 import { Avatar } from '../player/Avatar';
 import type { CharacterAsset } from '../player/CharacterAsset';
 import { createPlayerState, moveStateFromSpeed, type PlayerState as WalkerState } from '../player/PlayerState';
-import { personaForPlayer } from '../data/elenco';
+import { SeatedDriver } from '../player/SeatedDriver';
+import { personaForPlayer, type PlayerPersona } from '../data/elenco';
+import { decodeLook, lookPersona } from '../data/visual';
 import { WHEEL_Y } from '../vehicle/Car';
 import { createCarModelFromAsset, type CarAsset, type CarModel } from '../vehicle/CarVisual';
 import { FLAG, type PlayerState, type SpaceId } from './protocol';
@@ -20,13 +22,17 @@ import { SnapshotBuffer, TELEPORT_DISTANCE } from './SnapshotBuffer';
 
 export const REMOTE_COLOR = '#4fd1ff';
 
-/** Cor de destaque estável deste jogador (apelido, minimapa); a roupa do avatar usa a mesma paleta. */
-export function colorForPlayer(id: number): string {
-  return personaForPlayer(id).color;
+/** O personagem que o jogador montou ou, sem um visual válido, alguém do elenco (estável pelo id). */
+function personaOf(id: number, look: string | undefined): PlayerPersona {
+  const l = decodeLook(look);
+  return l ? lookPersona(l) : personaForPlayer(id);
 }
 
 /** Apelido some de longe. */
 const NAME_DISTANCE = 300;
+/** Até onde (m) o motorista é desenhado dentro do carro, e até onde as mãos acompanham o volante. */
+const DRIVER_DISTANCE = 70;
+const HANDS_DISTANCE = 18;
 
 export interface RemoteAssets {
   carAsset(def: VehicleDef): CarAsset | null;
@@ -51,7 +57,11 @@ export class RemotePlayer {
   private readonly pedestrian: Avatar;
   /** Estado reutilizado a cada frame para alimentar o Avatar a pé. */
   private readonly walker: WalkerState;
-  readonly color: string;
+  /** Cor de destaque (apelido, minimapa), escolhida junto com o personagem. */
+  color: string;
+  private persona: PlayerPersona;
+  /** Quem está ao volante: criado na primeira vez que o jogador aparece dirigindo. */
+  private driver: SeatedDriver | null = null;
   private readonly tag: THREE.Sprite;
   private onFoot = false;
   private visible = false;
@@ -70,11 +80,13 @@ export class RemotePlayer {
     private readonly physics: RAPIER.World,
     private readonly cfg: Config,
     private readonly assets: RemoteAssets,
+    look?: string,
   ) {
     this.name = name;
-    this.color = colorForPlayer(id);
+    this.persona = personaOf(id, look);
+    this.color = this.persona.color;
     this.walker = createPlayerState(String(id), name);
-    this.pedestrian = new Avatar(assets.character, cfg, personaForPlayer(id));
+    this.pedestrian = new Avatar(assets.character, cfg, this.persona);
     this.pedestrian.root.visible = false;
     scene.add(this.pedestrian.root);
     this.tag = makeNameTag(name, this.color);
@@ -86,8 +98,23 @@ export class RemotePlayer {
     if (name === this.name) return;
     this.name = name;
     this.walker.name = name;
+    this.redrawTag();
+  }
+
+  /** O jogador trocou o personagem (menu "Meu personagem"). */
+  setLook(look: string): void {
+    const persona = personaOf(this.id, look);
+    if (persona.id === this.persona.id) return;
+    this.persona = persona;
+    this.color = persona.color;
+    this.pedestrian.setPersona(persona);
+    this.driver?.setPersona(persona);
+    this.redrawTag();
+  }
+
+  private redrawTag(): void {
     const old = this.tag.material.map;
-    this.tag.material.map = makeNameTexture(name, this.color);
+    this.tag.material.map = makeNameTexture(this.name, this.color);
     this.tag.material.needsUpdate = true;
     old?.dispose();
   }
@@ -143,6 +170,7 @@ export class RemotePlayer {
         this.model.wheelSpins[i].rotation.x = this.wheelSpin;
       }
       this.model.setLights((s.flags & FLAG.BRAKE) !== 0, (s.flags & FLAG.REVERSE) !== 0);
+      this.updateDriver(this.model, s, camera.position.distanceTo(this.pos));
     }
 
     if (!this.visible) {
@@ -150,9 +178,25 @@ export class RemotePlayer {
       return;
     }
     if (this.tag.parent !== scene) scene.add(this.tag);
-    const tagY = this.onFoot ? 2.3 : 1.9;
+    const tagY = this.onFoot ? 2.3 * (this.persona.height ?? 1) + (this.persona.hat ? 0.15 : 0) : 1.9;
     this.tag.position.set(this.pos.x, this.pos.y + tagY, this.pos.z);
     this.tag.visible = camera.position.distanceTo(this.pos) < NAME_DISTANCE;
+  }
+
+  /** Motorista no banco e mãos no volante, só de perto (pelo vidro não se vê de longe). */
+  private updateDriver(model: CarModel, s: PlayerState, distance: number): void {
+    const near = this.visible && distance < DRIVER_DISTANCE;
+    if (near && !this.driver && this.assets.character) {
+      this.driver = new SeatedDriver(this.assets.character, this.cfg);
+      this.driver.setPersona(this.persona);
+      this.driver.sitIn(model.seat);
+    }
+    if (!this.driver) return;
+    this.driver.visible = near;
+    if (!near || !model.grips || distance > HANDS_DISTANCE) return;
+    model.updateInterior(s.steer, Math.abs(s.speed) * 3.6, 0);
+    model.root.updateMatrixWorld(true);
+    this.driver.update(model.grips);
   }
 
   /**
@@ -204,6 +248,8 @@ export class RemotePlayer {
   }
 
   dispose(): void {
+    this.driver?.dispose();
+    this.driver = null;
     this.removeCar();
     this.pedestrian.dispose();
     this.tag.removeFromParent();
@@ -227,6 +273,7 @@ export class RemotePlayer {
     asset.geometry.wheels.forEach(([x, z], i) => model.wheels[i]?.position.set(x, this.wheelY, z));
     model.root.visible = this.visible && !this.onFoot;
     this.scene.add(model.root);
+    this.driver?.sitIn(model.seat);
     this.assets.addLights(model.root);
     this.model = model;
 

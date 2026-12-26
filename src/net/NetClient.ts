@@ -1,6 +1,6 @@
 // Conexão com o servidor do multiplayer: WebSocket nativo do navegador, reconexão automática e
-// tradução das mensagens do protocolo. Se o servidor estiver fora, só fica tentando de tempos em
-// tempos; o jogo continua normal (solo).
+// tradução das mensagens do protocolo. Se o servidor estiver fora ou lotado, fica tentando de tempos em
+// tempos (o jogo espera na tela de conexão: hud/OnlineGate.ts).
 import {
   PROTOCOL_VERSION,
   decodePursuers,
@@ -13,7 +13,7 @@ import {
   type ServerMessage,
 } from './protocol';
 
-export type NetStatus = 'off' | 'connecting' | 'online' | 'offline' | 'outdated';
+export type NetStatus = 'off' | 'connecting' | 'online' | 'offline' | 'full' | 'outdated';
 /** `play`: jogador (sala, garagem, manda estado). `watch`: espectador da vitrine (só recebe poses). */
 export type NetMode = 'play' | 'watch';
 
@@ -29,6 +29,8 @@ export interface NetClientEvents {
   join(peer: PeerInfo): void;
   leave(id: number): void;
   rename(peer: PeerInfo): void;
+  /** Alguém trocou o visual do personagem. */
+  look?(id: number, look: string): void;
   state(id: number, state: PlayerState): void;
   /** Perseguidores compartilhados (ver Multiplayer). */
   message(msg: Extract<ServerMessage, { type: 'want' | 'clear' | 'pev' | 'tomato' }>): void;
@@ -39,6 +41,9 @@ export class NetClient {
   private ws: WebSocket | null = null;
   private wanted = false;
   private name = '';
+  private look = '';
+  /** O servidor respondeu que está lotado: a próxima espera mostra isso em vez de "fora do ar". */
+  private refusedFull = false;
   private retryDelay: number;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private _status: NetStatus = 'off';
@@ -64,10 +69,12 @@ export class NetClient {
     return this._status === 'online';
   }
 
-  /** Liga/desliga a conexão. Trocar o apelido com a conexão aberta só renomeia. */
-  setEnabled(enabled: boolean, name: string): void {
+  /** Liga/desliga a conexão. Trocar o apelido ou o visual com a conexão aberta só avisa a sala. */
+  setEnabled(enabled: boolean, name: string, look = ''): void {
     const renamed = name !== this.name;
+    const redressed = look !== this.look;
     this.name = name;
+    this.look = look;
     if (enabled && !this.wanted) {
       this.wanted = true;
       this.retryDelay = this.retry.min;
@@ -79,9 +86,17 @@ export class NetClient {
       this.ws = null;
       this.events.reset();
       this.setStatus('off');
-    } else if (enabled && renamed && this.connected && !this.watchMode) {
-      this.sendJson({ type: 'rename', name });
+    } else if (enabled && this.connected && !this.watchMode) {
+      if (renamed) this.sendJson({ type: 'rename', name });
+      if (redressed && look) this.sendJson({ type: 'look', look });
     }
+  }
+
+  /** Tenta já, sem esperar o próximo horário (botão da tela de conexão). */
+  retryNow(): void {
+    if (!this.wanted || this.ws) return;
+    this.retryDelay = this.retry.min;
+    this.connect();
   }
 
   sendState(state: PlayerState): void {
@@ -117,7 +132,7 @@ export class NetClient {
     ws.binaryType = 'arraybuffer';
     this.ws = ws;
     ws.onopen = () =>
-      this.sendJson(this.watchMode ? { type: 'watch', version: PROTOCOL_VERSION } : { type: 'hello', version: PROTOCOL_VERSION, name: this.name });
+      this.sendJson(this.watchMode ? { type: 'watch', version: PROTOCOL_VERSION } : { type: 'hello', version: PROTOCOL_VERSION, name: this.name, look: this.look || undefined });
     ws.onmessage = (e: MessageEvent) => {
       if (e.data instanceof ArrayBuffer) {
         const s = decodeServerState(e.data);
@@ -159,12 +174,15 @@ export class NetClient {
         case 'rename':
           this.events.rename(msg.peer);
           break;
+        case 'look':
+          this.events.look?.(msg.id, msg.look);
+          break;
         case 'error':
           // Versão antiga do jogo (a página precisa recarregar): não adianta insistir.
           if (msg.reason === 'version') {
             this.wanted = false;
             this.setStatus('outdated');
-          }
+          } else if (msg.reason === 'full') this.refusedFull = true;
           break;
       }
     };
@@ -178,7 +196,8 @@ export class NetClient {
   }
 
   private scheduleRetry(): void {
-    this.setStatus('offline');
+    this.setStatus(this.refusedFull ? 'full' : 'offline');
+    this.refusedFull = false;
     this.clearRetry();
     this.retryTimer = setTimeout(() => this.connect(), this.retryDelay * 1000);
     this.retryDelay = Math.min(this.retry.max, this.retryDelay * 2);

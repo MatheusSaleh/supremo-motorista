@@ -1,4 +1,4 @@
-// Multiplayer (modo livre): liga a conexão (NetClient) aos jogadores remotos (RemotePlayer) e manda o
+// Multiplayer: liga a conexão (NetClient) aos jogadores remotos (RemotePlayer) e manda o
 // estado do jogador local. O Game só chama os ganchos: beforePhysics, update, sendLocal e os da
 // perseguição. Corridas, carreira e campanha continuam individuais.
 //
@@ -79,7 +79,7 @@ export class Multiplayer {
           this.selfId = id;
           this.hostId = host;
           this.onGarage(garage);
-          for (const p of peers) this.add(p.id, p.name);
+          for (const p of peers) this.add(p.id, p.name, p.look);
           this.updateRole();
           this.emitInfo();
         },
@@ -88,7 +88,7 @@ export class Multiplayer {
           this.updateRole();
         },
         join: (p) => {
-          this.add(p.id, p.name);
+          this.add(p.id, p.name, p.look);
           this.emitInfo();
           this.onPeer('join', p.name);
         },
@@ -102,6 +102,7 @@ export class Multiplayer {
           this.onPeer('leave', r.name);
         },
         rename: (p) => this.remotes.get(p.id)?.setName(p.name),
+        look: (id, look) => this.remotes.get(id)?.setLook(look),
         state: (id, s) => {
           // Estado de alguém cujo "join" ainda não chegou (ordem de rede): cria na hora.
           (this.remotes.get(id) ?? this.add(id, '…')).push(s, now());
@@ -133,12 +134,20 @@ export class Multiplayer {
     return { status: this.client.status, players: this.client.connected ? this.remotes.size + 1 : 0 };
   }
 
+  get status(): NetStatus {
+    return this.client.status;
+  }
+
   get role(): NetRole {
     return this._role;
   }
 
-  setEnabled(enabled: boolean, name: string): void {
-    this.client.setEnabled(enabled, name);
+  setEnabled(enabled: boolean, name: string, look = ''): void {
+    this.client.setEnabled(enabled, name, look);
+  }
+
+  retryNow(): void {
+    this.client.retryNow();
   }
 
   /** Perseguidores do jogo: o Multiplayer liga/desliga o modo réplica conforme o papel na sala. */
@@ -262,13 +271,14 @@ export class Multiplayer {
     this.pursuers?.setReplica(role === 'replica');
   }
 
-  private add(id: number, name: string): RemotePlayer {
+  private add(id: number, name: string, look?: string): RemotePlayer {
     const existing = this.remotes.get(id);
     if (existing) {
       if (name !== '…') existing.setName(name);
+      if (look) existing.setLook(look);
       return existing;
     }
-    const r = new RemotePlayer(id, name, this.scene, this.physics, this.cfg, this.assets);
+    const r = new RemotePlayer(id, name, this.scene, this.physics, this.cfg, this.assets, look);
     this.remotes.set(id, r);
     return r;
   }
