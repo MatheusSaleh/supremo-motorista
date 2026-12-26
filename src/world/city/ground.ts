@@ -56,3 +56,62 @@ export function tintGround(root: THREE.Object3D): void {
     }
   });
 }
+
+/**
+ * Divide o desenho do chão em blocos de `cell` metros, para o que está fora da câmera não ir para a GPU
+ * (o gramado inteiro tem mais de 200 mil triângulos). A malha original fica invisível, mas segue valendo
+ * para física e raycast. Os blocos usam os mesmos atributos, reordenados: não gastam memória extra.
+ * Chame depois do relevo e do tingimento, antes de o World criar colisores.
+ */
+export function splitGround(root: THREE.Object3D, cell = 400): void {
+  const grounds: THREE.Mesh[] = [];
+  root.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.userData.drape === 'ground' && !Array.isArray(o.material)) grounds.push(o);
+  });
+  for (const mesh of grounds) {
+    // O drape monta uma BVH do chão, que cria um índice; aqui os triângulos precisam estar soltos.
+    if (mesh.geometry.index) mesh.geometry = mesh.geometry.toNonIndexed();
+    const geo = mesh.geometry;
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const tris = pos.count / 3;
+    const v = new THREE.Vector3();
+    const buckets = new Map<string, number[]>();
+    for (let t = 0; t < tris; t++) {
+      v.fromBufferAttribute(pos, t * 3).applyMatrix4(mesh.matrixWorld);
+      const key = `${Math.floor(v.x / cell)},${Math.floor(v.z / cell)}`;
+      let list = buckets.get(key);
+      if (!list) buckets.set(key, (list = []));
+      list.push(t);
+    }
+    const order = [...buckets.values()].flat();
+    for (const attr of Object.values(geo.attributes) as THREE.BufferAttribute[]) {
+      const src = attr.array.slice();
+      const stride = attr.itemSize * 3;
+      order.forEach((t, i) => attr.array.set(src.subarray(t * stride, (t + 1) * stride), i * stride));
+    }
+    geo.clearGroups();
+    let start = 0;
+    for (const list of buckets.values()) {
+      const part = new THREE.BufferGeometry();
+      for (const [name, attr] of Object.entries(geo.attributes)) part.setAttribute(name, attr);
+      const count = list.length * 3;
+      part.setDrawRange(start, count);
+      const box = new THREE.Box3();
+      for (let i = start; i < start + count; i++) box.expandByPoint(v.fromBufferAttribute(pos, i));
+      part.boundingBox = box;
+      part.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      start += count;
+      const m = new THREE.Mesh(part, mesh.material);
+      m.name = 'chao-bloco';
+      m.receiveShadow = mesh.receiveShadow;
+      m.castShadow = false;
+      m.userData.noCollision = true;
+      m.userData.noBatch = true;
+      m.position.copy(mesh.position);
+      m.quaternion.copy(mesh.quaternion);
+      m.scale.copy(mesh.scale);
+      mesh.parent!.add(m);
+    }
+    mesh.visible = false; // o raycast e os colisores não olham a visibilidade
+  }
+}

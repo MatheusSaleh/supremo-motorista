@@ -282,6 +282,7 @@ export class Game {
 
     this.physics = new RAPIER.World({ x: 0, y: -cfg.physics.gravity, z: 0 });
     this.physics.timestep = cfg.physics.fixedStep;
+    skipSoftBodySync(this.physics);
 
     this.world = new World(this.physics, cfg);
     this.world.setLevel(level);
@@ -1831,6 +1832,16 @@ export class Game {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
   }
+}
+
+/**
+ * No fim de cada passo, o Rapier (0.21) percorre todos os colisores do mundo para achar os criados por
+ * corpos moles. O jogo não usa corpos moles e tem ~47 mil colisores: isso era mais de 90% do custo da
+ * física. Se um dia usar SoftBody, remova esta função. Ao atualizar o Rapier, confira se ainda é preciso.
+ */
+function skipSoftBodySync(world: RAPIER.World): void {
+  const w = world as unknown as { mapNewSoftBodies?: () => void };
+  if (typeof w.mapNewSoftBodies === 'function') w.mapNewSoftBodies = () => undefined;
 }
 
 /** Escolhe a fonte do cenário. Só este ponto conhece os geradores procedurais. */
