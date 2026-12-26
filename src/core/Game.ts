@@ -183,6 +183,8 @@ export class Game {
   private sinkTimer = 0;
   private readonly tmpForward = new THREE.Vector3();
   private readonly onResize = () => this.resize();
+  /** No iOS a área do jogo pode mudar sem o evento `resize` da janela (barra do Safari, girar o aparelho). */
+  private readonly containerObserver = new ResizeObserver(() => this.resize());
   private readonly onVisibility = () => {
     if (!document.hidden) return;
     this.setPaused(true);
@@ -455,6 +457,7 @@ export class Game {
     this.portraitQuery.addEventListener('change', this.onOrientation);
 
     window.addEventListener('resize', this.onResize);
+    this.containerObserver.observe(this.container);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.applySettings(this.settings);
 
@@ -549,6 +552,7 @@ export class Game {
   dispose(): void {
     this.stop();
     window.removeEventListener('resize', this.onResize);
+    this.containerObserver.disconnect();
     window.removeEventListener('beforeunload', this.onUnload);
     window.removeEventListener('pagehide', this.onUnload);
     this.portraitQuery.removeEventListener('change', this.onOrientation);
