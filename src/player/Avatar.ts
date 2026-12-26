@@ -13,16 +13,23 @@ import type { Persona } from '../data/elenco';
 export class Avatar {
   readonly root = new THREE.Group();
   private readonly animator: PlayerAnimator | null = null;
+  /** Clone do personagem (null na cápsula de reserva). */
+  private readonly body: THREE.Object3D | null = null;
   private readonly colliderGizmo: THREE.LineSegments;
   /** Recursos criados aqui (os do template .glb são compartilhados e não são liberados). */
   private readonly owned: { dispose(): void }[] = [];
 
   /** Sem asset (falha no carregamento), usa a cápsula placeholder. sem `persona`, é o Josué. */
-  constructor(asset: CharacterAsset | null, cfg: Config, persona?: Persona) {
+  constructor(
+    private readonly asset: CharacterAsset | null,
+    cfg: Config,
+    persona?: Persona,
+  ) {
     const { radius, halfHeight } = cfg.player;
     if (asset) {
       const body = cloneSkinned(asset.template);
-      if (persona) asset.dress(body, persona);
+      this.body = body;
+      if (persona) this.setPersona(persona);
       this.root.add(body);
       this.animator = new PlayerAnimator(body, asset.clips, cfg);
     } else {
@@ -46,6 +53,13 @@ export class Avatar {
     this.animator?.update(dt, state.moveState, state.speed);
   }
 
+  /** Troca a pessoa (rosto, corpo, roupa e altura); a animação continua de onde estava. */
+  setPersona(persona: Persona): void {
+    if (!this.asset || !this.body) return;
+    this.asset.dress(this.body, persona);
+    this.body.scale.setScalar(persona.height ?? 1);
+  }
+
   set showCollider(v: boolean) {
     this.colliderGizmo.visible = v;
   }
@@ -57,6 +71,7 @@ export class Avatar {
   dispose(): void {
     this.animator?.dispose();
     this.owned.forEach((r) => r.dispose());
+    disposeSkeletons(this.body);
     this.root.removeFromParent();
   }
 
@@ -84,4 +99,11 @@ export class Avatar {
     this.owned.push(bodyGeo, bodyMat, noseGeo, noseMat);
     return group;
   }
+}
+
+/** Libera a textura de ossos de um clone do personagem (a malha é compartilhada e fica). */
+export function disposeSkeletons(body: THREE.Object3D | null): void {
+  body?.traverse((o) => {
+    if (o instanceof THREE.SkinnedMesh) o.skeleton.dispose();
+  });
 }

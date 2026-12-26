@@ -1,6 +1,7 @@
-# Multiplayer (modo livre)
+# Multiplayer (o jogo é sempre online)
 
-Vários jogadores dirigindo pela mesma Brasília, vendo os carros uns dos outros e os mesmos perseguidores.
+Vários jogadores dirigindo pela mesma Brasília, vendo os carros e os personagens uns dos outros e os mesmos perseguidores.
+Todo mundo entra online: o jogador monta o personagem na tela de abertura e, ao confirmar, já cai numa sala.
 Corridas, polarização, Suspeição, carreira e campanha continuam individuais.
 
 ```
@@ -14,7 +15,7 @@ navegador ── https ──> matheussaleh.com.br/jogo   (Vercel: o jogo, está
   todos os clientes. Clima, hora e feriados vêm das mesmas APIs reais.
 - **Cada cliente manda no próprio carro** (*client-authoritative*) e envia o estado 20× por segundo:
   posição, rotação, velocidade, esterço, flags (freio, ré, turbo, buzina, a pé, no ar) e espaço.
-  Na versão 6 do protocolo, são 27 bytes até o servidor e 29 no repasse com o id.
+  São 27 bytes até o servidor e 29 no repasse com o id.
 - **O servidor valida e repassa:** confere o formato, a posição e o código de espaço, exige o bit
   `ON_FOOT` nos andares de bolso e carimba o id de quem mandou antes do repasse à sala (até 8 jogadores).
 - **Os carros remotos** (`src/net/RemotePlayer.ts`) são desenhados 100 ms no passado e interpolados
@@ -22,19 +23,36 @@ navegador ── https ──> matheussaleh.com.br/jogo   (Vercel: o jogo, está
   atrasam, o carro é projetado para frente por até 250 ms. Saltos grandes (tecla R, troca de carro)
   teleportam em vez de arrastar.
 - **Uma garagem para cada um:** as Garagens do Tribunal são 8, numa rua de serviço saindo da pista do
-  Eixo (`GARAGES` em `src/world/city/layout.ts`). No solo vale a garagem 1; no multiplayer o servidor dá
+  Eixo (`GARAGES` em `src/world/city/layout.ts`). O servidor dá
   a cada jogador a menor garagem livre da sala, e a frota e o Josué vão para lá. Oficina, lavagem,
-  imunidade e o começo de cada dia usam a garagem do jogador. Desligando o online, volta para a garagem 1.
+  imunidade e o começo de cada dia usam a garagem do jogador.
 - **Colisão:** cada carro remoto tem um corpo cinemático no Rapier. O seu carro bate nele e sente o
   tranco do seu lado; o outro jogador sente do lado dele.
 - **A pé:** o outro jogador é um avatar animado (`src/player/Avatar.ts`, o mesmo componente do jogador
   local, sem física — a vitrine também pode usá-lo), interpolado pelo mesmo `SnapshotBuffer` dos carros.
-  Ele clona o esqueleto e os clips do personagem já carregado (nada de baixar outro modelo), com cara e
-  terno próprios (`REMOTE_PERSONAS` em `src/data/elenco.ts`): ninguém é confundido com o Josué, e a cor é
-  estável por jogador (derivada do id, igual em todos os clientes, também no apelido e no minimapa). A
+  Ele clona o esqueleto e os clips do personagem já carregado (nada de baixar outro modelo) e veste o
+  visual que a pessoa montou (seção abaixo). A cor do apelido e do minimapa também vem do visual. Quem
+  chega sem visual válido recebe uma cara de `REMOTE_PERSONAS` (`src/data/elenco.ts`), estável pelo id. A
   animação (parado, andando, correndo, no ar) sai da velocidade recebida no estado e do bit `AIRBORNE`
   de `FLAG`, com os mesmos limiares do jogador local (`moveStateFromSpeed` em `src/player/PlayerState.ts`).
-- **Servidor fora do ar:** o jogo segue no modo solo e tenta reconectar sozinho (2 s, 4 s, 8 s… até 30 s).
+- **No carro:** o motorista aparece sentado (`SeatedDriver`), com o mesmo visual, até 70 m de distância.
+- **Servidor fora do ar ou lotado:** a cidade para e a tela de espera (`src/hud/OnlineGate.ts`) cobre o
+  jogo. Ele tenta de novo sozinho (1 s, 2 s, 4 s… até 10 s), também quando o jogador volta para a aba ou
+  aperta **Tentar agora**, e continua de onde parou. **Sem servidor no ar, ninguém joga.**
+
+## Personagem do jogador
+
+- **Tela de criação** (`src/hud/CharacterCreator.ts` + `src/player/CreatorStage.ts`): abre em toda entrada,
+  já com o último personagem montado (na primeira vez, um sorteado). Também abre pelo menu principal
+  (**Meu personagem**) e por **Pausa → Online → Mudar meu personagem**.
+- **Opções:** todas em `FIELDS`, em `src/data/visual.ts`. A tela, o sorteio e o código nascem dessa lista;
+  os nomes ficam em `src/data/i18n/pt-BR.visual.ts`. O desenho das peças é `src/player/cabecudo.ts`.
+- **Código do visual:** as escolhas viram um texto curto (`encodeLook`), salvo em `Settings.look` e enviado no
+  `hello.look`. O servidor só confere tamanho e caracteres (`cleanLook`) e repassa em `PeerInfo.look`; quem
+  recebe interpreta com `decodeLook`, que recusa código inválido.
+- **Troca durante o jogo:** mensagem `look`, no máximo uma por segundo, e a sala inteira vê na hora.
+- **Campo novo:** acrescente em `FIELDS` e troque `LOOK_VERSION`. Os códigos salvos antes disso são ignorados,
+  e cada jogador monta o personagem de novo.
 
 ## Interiores compartilhados
 
@@ -68,7 +86,7 @@ Todos veem os mesmos carros das facções e da imprensa. Polarização e suspei�
   suspeição. O anfitrião continua simulando a perseguição dos demais de dentro do andar.
 - **Troca de anfitrião:** se ele sair, o servidor avisa a sala (`host`) e o próximo assume. As
   perseguições em andamento recomeçam do zero (quem ainda estiver "quente" volta a ser perseguido).
-- **Offline:** o próprio jogo é o anfitrião de um alvo só; nada muda em relação ao solo.
+- **Sozinho na sala:** o próprio jogo é o anfitrião de um alvo só.
 
 Limitações conhecidas:
 - Com o anfitrião pausado, os perseguidores param para todos.
@@ -81,12 +99,14 @@ Limitações conhecidas:
 | `src/net/NetClient.ts` | WebSocket do navegador, reconexão |
 | `src/net/SnapshotBuffer.ts` | Fila de estados recebidos e interpolação (jogadores e perseguidores) |
 | `src/net/RemotePlayer.ts` | Carro remoto, corpo cinemático, avatar a pé, apelido |
-| `src/player/Avatar.ts` + `src/data/elenco.ts` | Avatar animado reutilizável (sem Rapier) e a cara por jogador |
+| `src/player/Avatar.ts` + `src/data/visual.ts` | Avatar animado reutilizável (sem Rapier) e o visual montado por cada jogador |
+| `src/hud/CharacterCreator.ts` + `src/player/CreatorStage.ts` | Tela de criação do personagem |
+| `src/hud/OnlineGate.ts` | Tela de espera enquanto não há conexão |
 | `src/net/Multiplayer.ts` | Liga tudo ao `Game`; papel na sala (offline, anfitrião, réplica) e perseguição |
 | `src/factions/Pursuers.ts` | Perseguidores: IA com vários alvos (anfitrião) ou réplica |
 | `server/index.ts` | Servidor: salas, repasse, limites |
 
-O jogador liga em **Pausa → Online** (desligado por padrão) e escolhe o apelido.
+O apelido é escolhido na tela de personagem e pode ser trocado em **Pausa → Online**.
 
 ## Espectadores (a vitrine)
 
@@ -143,12 +163,14 @@ teste próprio: `node tools/teste-vitrine-ao-vivo.mjs`.
 Requisito: Node.js 24 ou mais novo (roda o TypeScript do servidor direto, sem build).
 
 ```bash
-cd server && npm install && cd ..   # só na primeira vez
-npm run server                      # servidor em ws://localhost:8787 (reinicia ao salvar)
-npm run dev                         # jogo em http://localhost:5173 (usa ws://localhost:8787 em dev)
+npm --prefix server install         # só na primeira vez
+npm run dev                         # jogo em http://localhost:5173 e servidor em ws://localhost:8787
 ```
 
-Abra o jogo em duas abas (ou dois navegadores), ligue **Pausa → Online** em cada uma e entre num carro.
+O `npm run dev` sobe o servidor junto, se a porta 8787 estiver livre (`localOnlineServer` em
+`vite.config.ts`). Para mexer no servidor, rode antes `npm run server`, que reinicia ao salvar.
+
+Abra o jogo em duas abas (ou dois navegadores), monte um personagem em cada uma e entre num carro.
 
 Para conferir os interiores, leve os dois jogadores até o elevador da Repartição. Suba com um de cada
 vez e confira os avatares no mesmo andar. Troque de andar e desça com um deles para conferir a
@@ -169,7 +191,6 @@ Checagem de tipos do servidor: `npm run typecheck:server`.
 | Onde | Variável | Padrão |
 | --- | --- | --- |
 | Jogo (build) | `VITE_MP_URL` | `wss://mp.matheussaleh.com.br` (em dev: `ws://localhost:8787`) |
-| Jogo (build) | `VITE_MP_ENABLED` | ausente: a aba **Online** some no build de produção (em dev aparece sempre) |
 | Servidor | `PORT` | `8787` |
 | Servidor | `ALLOWED_ORIGINS` | site, `supremo-motorista.vercel.app`, `app://game` (desktop); localhost sempre liberado |
 | Servidor | `MAX_CLIENTS` | `200` jogadores (o `server/docker-compose.yml` de produção usa `40`) |
@@ -256,18 +277,13 @@ sudo nginx -t && sudo systemctl reload nginx
 Os limites por IP dependem de o Nginx enxergar o IP real do jogador, e não o do Cloudflare
 (`real_ip_header CF-Connecting-IP` com as faixas do Cloudflare em `set_real_ip_from`).
 
-### 4. Ligar a opção no site
-
-Na Vercel, no projeto do jogo: **Settings → Environment Variables**, crie `VITE_MP_ENABLED` = `true`
-(Production) e faça um **Redeploy**. Até isso, a aba Online não aparece no site.
-
-### 5. Testar
+### 4. Testar
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" https://mp.matheussaleh.com.br/   # 520 ou 444: sem WebSocket, fechado
 ```
 
-Abra o jogo no site em dois navegadores, ligue **Pausa → Online** nos dois e confira se um vê o carro
+Abra o jogo no site em dois navegadores, monte um personagem em cada um e confira se um vê o carro
 do outro. Logs: `cd /opt/supremo-mp/app/server && docker compose logs -f mp`.
 
 ### Atualizar
@@ -278,4 +294,8 @@ cd server && COMPOSE_PARALLEL_LIMIT=1 nice -n 19 docker compose up -d --build
 docker image prune -f
 ```
 
-Se `PROTOCOL_VERSION` mudar, quem estiver com a página antiga recebe o aviso para recarregar.
+Se `PROTOCOL_VERSION` mudar, quem estiver com a página antiga recebe o aviso para recarregar. Como o jogo
+não roda sem servidor, **atualize o servidor e o site juntos**: com versões diferentes, ninguém entra.
+
+O limite de `MAX_CLIENTS` agora vale para todo o público do jogo, e não só para quem ligava o online. Com 40
+vagas, a 41ª pessoa fica na tela de espera. Antes de divulgar, aumente o limite e acompanhe a CPU.

@@ -1,4 +1,4 @@
-// Josué sentado ao volante (visual): clona o personagem, congela a pose "sentado" do clip e usa IK
+// Alguém sentado ao volante (visual): clona o personagem, congela a pose "sentado" do clip e usa IK
 // para levar as mãos até a pegada do volante (os pontos de pegada giram com o volante).
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -6,7 +6,8 @@ import type { Config } from '../config';
 import type { CharacterAsset } from './CharacterAsset';
 import { TwoBoneIK } from './TwoBoneIK';
 import { fitToSeat, seatedSize } from './seatFit';
-import type { Persona } from '../data/elenco';
+import { seatedPersona, type Persona } from '../data/elenco';
+import { disposeSkeletons } from './Avatar';
 
 export interface Grips {
   left: THREE.Object3D;
@@ -70,9 +71,9 @@ export class SeatedDriver {
     this.root.visible = false;
   }
 
-  /** Troca quem está sentado (usado pelo passageiro do banco de trás). */
+  /** Troca quem está sentado (jogador, passageiro, outros motoristas), sem o que não cabe no carro. */
   setPersona(persona: Persona): void {
-    this.asset.dress(this.body, persona);
+    this.asset.dress(this.body, seatedPersona(persona));
     this.fit();
   }
 
@@ -121,6 +122,7 @@ export class SeatedDriver {
   }
 
   dispose(): void {
+    disposeSkeletons(this.body);
     this.root.removeFromParent();
   }
 }

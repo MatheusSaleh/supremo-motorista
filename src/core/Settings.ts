@@ -20,9 +20,10 @@ export interface Settings {
   minimapRotate: boolean;
   /** Clima, horário e feriados reais de Brasília (APIs públicas); desligado = 14h, céu limpo. */
   realWorld: boolean;
-  /** Multiplayer (modo livre) ligado e o apelido mostrado aos outros. */
-  online: boolean;
+  /** Apelido mostrado aos outros jogadores. */
   nickname: string;
+  /** Código do personagem montado na tela de criação (data/visual.ts → encodeLook); '' = ainda não montou. */
+  look: string;
   audio: Volumes;
 }
 
@@ -49,8 +50,8 @@ export function defaultSettings(): Settings {
     showFps: false,
     minimapRotate: true,
     realWorld: true,
-    online: false,
     nickname: '',
+    look: '',
     audio: { master: 0.8, vehicle: 1, sfx: 1, ambient: 0.8, ui: 0.8, music: 0.6, muted: false },
   };
 }

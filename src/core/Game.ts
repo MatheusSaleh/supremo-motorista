@@ -40,6 +40,10 @@ import { AMBIENT_DENSITY, AmbientTraffic } from '../ambient/AmbientTraffic';
 import type { TrafficObstacle } from '../ambient/trafficMotion';
 import { Pedestrians, type CarThreat } from '../ambient/Pedestrians';
 import { SeatedDriver } from '../player/SeatedDriver';
+import { CreatorStage, type StageShot } from '../player/CreatorStage';
+import { CharacterCreator } from '../hud/CharacterCreator';
+import { OnlineGate } from '../hud/OnlineGate';
+import { decodeLook, encodeLook, lookPersona, randomLook, type Look, type LookTab } from '../data/visual';
 import { World } from '../world/World';
 import { InteriorManager, type ActivePortal } from '../world/interiors/InteriorManager';
 import { InteriorNpcs } from '../world/interiors/npcs';
@@ -61,6 +65,9 @@ export type PlayMode = 'onFoot' | 'driving';
 
 /** Marca (sessionStorage) que o jogo recarregou por "Novo jogo": pula o menu e abre o capítulo 1. */
 const NEW_GAME_FLAG = 'supremo.newGame';
+
+/** Enquadramento do personagem em cada aba da tela de criação. */
+const CREATOR_SHOTS: Record<LookTab, StageShot> = { corpo: 'corpo', rosto: 'rosto', olhos: 'rosto', cabelo: 'cabeca', roupa: 'corpo', acessorios: 'corpo' };
 
 /** Distância máxima (m) do centro do carro para conseguir entrar. */
 const ENTER_DISTANCE = 3.4;
@@ -114,8 +121,20 @@ export class Game {
   /** Fase 9: Medidor de Suspeição (favores do Dr. Caixeta, imprensa, Corregedoria). */
   readonly suspicion = new Suspicion();
   private suspicionWarned = false;
-  /** Multiplayer (modo livre): outros jogadores dirigindo pela mesma cidade. */
+  /** Multiplayer: os outros jogadores da sala. O jogo é sempre online (a cidade para sem conexão). */
   readonly net: Multiplayer;
+  /** Já passou pela tela de personagem: conecta e, sem conexão, a tela de espera (gate) cobre o jogo. */
+  private entered = false;
+  private gated = false;
+  private readonly gate: OnlineGate;
+  /** Tela de personagem e o palco 3D dela (criado quando abre e liberado quando fecha). */
+  private readonly creator: CharacterCreator;
+  private creatorStage: CreatorStage | null = null;
+  private readonly createStage: () => CreatorStage;
+  /** Para onde a tela de personagem volta: entrada do jogo, menu principal ou pausa. */
+  private creatorFrom: 'start' | 'menu' | 'pause' = 'start';
+  /** Visual que o personagem local está vestindo (código). */
+  private wornLook = '';
   private readonly netState: PlayerState = { space: '', flags: 0, vehicle: 0, x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1, speed: 0, steer: 0 };
   /** O jogador deste computador como alvo dos perseguidores, e quantos ele atrai agora. */
   private readonly localTarget: PursuitTarget = { id: LOCAL_TARGET, position: new THREE.Vector3(), velocity: { x: 0, y: 0, z: 0 }, collider: null };
@@ -126,7 +145,7 @@ export class Game {
   readonly career: Career;
   private readonly careerScreens: CareerScreens;
   /** Tela da carreira aberta (contracheque ou Oficina): a simulação para, sem abrir o menu de pausa. */
-  private modal: 'summary' | 'workshop' | 'card' | null = null;
+  private modal: 'summary' | 'workshop' | 'card' | 'creator' | null = null;
   /** Fase 12: trilha, menu principal (câmera passeando), final pendente e perseguições do dia. */
   private readonly music: Music;
   private menuOrbit: number | null = null;
@@ -184,7 +203,10 @@ export class Game {
   private readonly tmpForward = new THREE.Vector3();
   private readonly onResize = () => this.resize();
   private readonly onVisibility = () => {
-    if (!document.hidden) return;
+    if (!document.hidden) {
+      this.net.retryNow(); // voltou para a aba: não espera a próxima tentativa
+      return;
+    }
     this.setPaused(true);
     // No celular o sistema pode encerrar a aba em segundo plano sem avisar (sem beforeunload).
     this.onUnload();
@@ -334,6 +356,7 @@ export class Game {
       (index) => this.setGarage(index),
     );
     this.net.attachPursuers(this.pursuers);
+    this.createStage = () => new CreatorStage(character, cfg, env);
     this.driver = character ? new SeatedDriver(character, cfg) : null;
     this.driver?.sitIn(this.car.model.seat);
     for (const c of this.cars) this.world.scene.add(c.model.root);
@@ -342,7 +365,7 @@ export class Game {
     this.input = new Input(this.renderer.domElement, c.usePointerLock && !touch);
     this.input.onPointerLockChange = (locked) => {
       // O navegador solta o pointer lock ao apertar Esc: tratamos como pausa.
-      if (!locked && !this.paused && !this.modal) this.setPaused(true);
+      if (!locked && !this.paused && !this.modal && !this.gated) this.setPaused(true);
     };
     this.cameraRig = new CameraRig(this.camera, cfg, (o, d, far) => (this.interiors.inside ? this.interiors.cameraMeshes : this.world.cameraCandidates(o, d, far)));
     this.cameraRig.yaw = level.spawnYaw + Math.PI; // começa atrás do jogador
@@ -356,6 +379,7 @@ export class Game {
         onChange: (s) => this.applySettings(s),
         onNewGame: () => this.newGame(),
         onToMenu: () => this.toMainMenu(),
+        onEditCharacter: () => this.openCreator('pause'),
       },
       touch ? new TouchControls(this.input, () => this.setPaused(!this.paused)) : null,
       () => this.acceptOffer(),
@@ -447,6 +471,15 @@ export class Game {
       },
       FLEET.map((d) => ({ id: d.id, nameKey: d.nameKey })),
     );
+    this.creator = new CharacterCreator(hudRoot, {
+      onChange: (look) => this.creatorStage?.setPersona(lookPersona(look)),
+      onTab: (tab) => this.creatorStage?.setShot(CREATOR_SHOTS[tab]),
+      onConfirm: (look, nickname) => this.closeCreator(look, nickname),
+      onCancel: () => this.closeCreator(),
+      onRotate: (dx) => this.creatorStage?.rotate(dx),
+      onZoom: (dy) => this.creatorStage?.zoomBy(dy),
+    });
+    this.gate = new OnlineGate(hudRoot, () => this.net.retryNow());
     this.applyCareer();
     this.music = new Music(audio);
     window.addEventListener('beforeunload', this.onUnload);
@@ -493,8 +526,12 @@ export class Game {
     } catch {
       /* sem storage */
     }
-    if (fresh) this.showChapter();
-    else this.showMainMenu();
+    // Todo mundo passa pela tela de personagem antes de entrar (já com o último que montou). Depois de
+    // "Novo jogo" ele acabou de passar por ela: entra direto.
+    if (fresh && decodeLook(this.settings.look)) {
+      this.enterCity();
+      this.showChapter();
+    } else this.openCreator('start');
     this.onOrientation();
     // A captura renderiza e restaura a cena no mesmo instante; só a leitura dos pixels é assíncrona,
     // então pode acontecer com o jogo já rodando (o minimapa aparece uma fração de segundo depois).
@@ -533,7 +570,8 @@ export class Game {
     this.traffic?.setDensity(density.traffic);
     this.pedestrians?.setDensity(density.peds);
     saveSettings(s);
-    this.net.setEnabled(s.online && this.cfg.multiplayer.enabled, s.nickname);
+    this.net.setEnabled(this.entered, s.nickname, s.look);
+    this.wearLook(s.look);
     this.world.setShadowMapSize(s.shadowMapSize);
     this.world.setShadowsEnabled(s.shadows);
     this.world.setShadowRange(s.shadowRange);
@@ -569,6 +607,7 @@ export class Game {
     this.rides.dispose();
     this.dispatch.dispose();
     this.net.dispose();
+    this.creatorStage?.dispose();
     this.driver?.dispose();
     this.physics.free();
     this.assets.dispose();
@@ -583,13 +622,15 @@ export class Game {
 
     // Esc alterna a pausa. Ignora um Esc logo após pausar: ao sair do pointer lock o navegador
     // às vezes também entrega o keydown, o que despausaria imediatamente.
-    if (this.modal) this.modalInput();
+    this.updateGate();
+    if (this.gated) this.input.reset();
+    else if (this.modal) this.modalInput();
     else if (this.input.consumePressed('Escape')) {
       if (!this.paused) this.setPaused(true);
       else if (performance.now() - this.pausedAt > 250) this.setPaused(false);
     }
 
-    if (!this.paused && !this.modal) this.simulate(dt);
+    if (!this.paused && !this.modal && !this.gated) this.simulate(dt);
     const scene = this.interiors.inside ? this.interiors.scene : this.world.scene;
     this.net.update(dt, this.camera, this.interiors.spaceId, scene);
     this.net.sendLocal(dt, this.localNetState(), !this.paused && !this.modal && this.menuOrbit === null);
@@ -621,8 +662,8 @@ export class Game {
       player: anchor ? { ...this.localPlayer.state, x: anchor.x, y: anchor.y, z: anchor.z } : this.localPlayer.state,
       cameraYaw: this.cameraRig.yaw,
       pointerLocked: this.input.pointerLocked,
-      paused: this.paused,
-      menu: this.modal !== null,
+      paused: this.paused && this.modal !== 'creator',
+      menu: this.modal !== null || this.gated,
       mode: this.mode,
       car: driving ? { speedKmh: this.car.speedKmh, turbo: this.car.turbo, turboActive: this.car.turboActive } : null,
       prompt: this.currentPrompt(interaction),
@@ -636,7 +677,11 @@ export class Game {
       },
       others: [...this.pursuers.actors(), ...this.net.actors()],
     });
-    this.renderer.render(scene, this.camera);
+    if (this.creatorStage) {
+      const canvas = this.renderer.domElement.getBoundingClientRect();
+      const free = this.creator.freeArea();
+      this.creatorStage.render(this.renderer, dt, { x: free.left - canvas.left, y: free.top - canvas.top, width: free.width, height: free.height });
+    } else this.renderer.render(scene, this.camera);
 
     this.input.endFrame();
     this.hooks.end?.();
@@ -1251,6 +1296,71 @@ export class Game {
   }
 
   // ---------------------------------------------------------------------------
+  // Personagem do jogador e conexão obrigatória
+
+  /** Abre a tela de personagem com o visual salvo (ou um sorteado, na primeira vez). */
+  private openCreator(from: 'start' | 'menu' | 'pause'): void {
+    this.creatorFrom = from;
+    this.creatorStage ??= this.createStage();
+    this.creatorStage.reset();
+    if (from === 'menu') this.careerScreens.hideCard();
+    this.openModal('creator');
+    this.hud.setCreating(true);
+    this.creator.open(decodeLook(this.settings.look) ?? randomLook(), this.settings.nickname, from !== 'start');
+  }
+
+  /** Fecha a tela de personagem; com `look`, salva, veste e avisa a sala. */
+  private closeCreator(look?: Look, nickname = ''): void {
+    this.creator.close();
+    this.hud.setCreating(false);
+    this.creatorStage?.dispose();
+    this.creatorStage = null;
+    this.modal = null;
+    if (look) {
+      this.entered = true;
+      this.applySettings({ ...this.settings, look: encodeLook(look), nickname });
+    }
+    this.input.reset();
+    if (this.creatorFrom === 'pause') return; // continua na pausa
+    this.setPaused(false); // trocou de aba enquanto montava: a pausa não fica por baixo do menu
+    this.showMainMenu();
+  }
+
+  /** Conecta com o personagem salvo. */
+  private enterCity(): void {
+    this.entered = true;
+    this.applySettings(this.settings);
+  }
+
+  /** Veste o jogador local (a pé e ao volante) com o visual salvo. */
+  private wearLook(code: string): void {
+    const look = decodeLook(code);
+    if (!look || code === this.wornLook) return;
+    this.wornLook = code;
+    const persona = lookPersona(look);
+    this.localPlayer.avatar.setPersona(persona);
+    this.driver?.setPersona(persona);
+  }
+
+  /** Sem conexão, a cidade para e a tela de espera cobre tudo; volta de onde estava quando reconecta. */
+  private updateGate(): void {
+    const status = this.net.status;
+    const gated = this.entered && status !== 'online' && this.modal !== 'creator';
+    this.gate.show(gated ? status : null);
+    if (gated === this.gated) return;
+    this.gated = gated;
+    this.input.reset();
+    if (gated) {
+      this.input.exitPointerLock();
+      this.audio.setDucked(true);
+      return;
+    }
+    this.accumulator = 0;
+    this.audio.setDucked(this.paused || this.modal !== null);
+    if (!this.paused && !this.modal) this.input.requestPointerLock();
+  }
+
+  // ---------------------------------------------------------------------------
   // Campanha, menu principal e música (Fase 12)
 
   private showMainMenu(): void {
@@ -1259,6 +1369,7 @@ export class Game {
     const buttons = [
       ...(saved ? [{ label: t('menu.continue', { day: c.day }), act: 'continue', primary: true }] : []),
       { label: t('menu.new'), act: 'new', primary: !saved },
+      { label: t('creator.menu'), act: 'character' },
       { label: t('dispatch.achievement.title'), act: 'dispatch-achievements' },
       { label: t('menu.credits'), act: 'credits' },
       ...(desktop ? [{ label: t('menu.quit'), act: 'quit' }] : []),
@@ -1316,6 +1427,9 @@ export class Game {
       case 'new-confirmed':
         this.newGame();
         break;
+      case 'character':
+        this.openCreator('menu');
+        break;
       case 'dispatch-achievements': {
         const body = DISPATCH_ACHIEVEMENTS.map(({ id, stat, goal }) => {
           const done = Math.min(goal, this.career.totals[stat]);
@@ -1364,7 +1478,7 @@ export class Game {
 
   /** Trilha: tema no menu e nos cartões; rádio no carro; nada a pé. */
   private updateMusic(): void {
-    if (this.modal === 'card') this.music.play('menu', 0.85);
+    if (this.modal === 'card' || this.modal === 'creator') this.music.play('menu', 0.85);
     else if (this.mode === 'driving') this.music.playList(RADIO_PLAYLIST, 0.5);
     else if (this.interiors.inside) this.music.play('saguao', 0.3);
     else if (this.music.track && this.modal !== 'summary' && this.modal !== 'workshop') this.music.stop();
@@ -1393,7 +1507,7 @@ export class Game {
     this.careerScreens.showWorkshop(this.career, this.rides.money);
   }
 
-  private openModal(kind: 'summary' | 'workshop' | 'card'): void {
+  private openModal(kind: 'summary' | 'workshop' | 'card' | 'creator'): void {
     this.modal = kind;
     this.input.reset();
     this.input.exitPointerLock();
@@ -1420,7 +1534,9 @@ export class Game {
     if (this.modal === 'card' && enter) {
       const act = this.careerScreens.cardDefaultAct;
       if (act) this.cardAct(act);
-    } else if (this.modal === 'summary' && enter) this.startNextDay();
+    } else if (this.modal === 'creator' && enter) this.creator.confirm();
+    else if (this.modal === 'creator' && this.creatorFrom !== 'start' && i.consumePressed('Escape')) this.closeCreator();
+    else if (this.modal === 'summary' && enter) this.startNextDay();
     else if (this.modal === 'workshop' && (i.consumePressed('Escape') || i.consumePressed('KeyO'))) this.closeModal();
   }
 

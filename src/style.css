@@ -1636,3 +1636,387 @@ kbd {
   width: auto;
   padding: 12px 28px;
 }
+
+/* ---------- Tela de personagem (hud/CharacterCreator.ts) ---------- */
+
+#hud.creating > *:not(.creator, .online-gate) {
+  display: none !important;
+}
+
+/* Painel de depuração (só em desenvolvimento): cobriria as opções. */
+body:has(#hud.creating) .lil-gui {
+  display: none;
+}
+
+.creator {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 460px);
+  gap: 12px;
+  padding: 14px;
+  pointer-events: auto;
+}
+
+.creator[hidden] {
+  display: none;
+}
+
+.creator [hidden] {
+  display: none !important;
+}
+
+.creator-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.creator-stage:active {
+  cursor: grabbing;
+}
+
+.creator-name {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+
+/* Igual à plaquinha com o apelido que os outros jogadores veem em cima do personagem. */
+.creator-name input {
+  width: 13em;
+  max-width: 60vw;
+  padding: 7px 14px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 12px;
+  background: rgb(10 18 30 / 0.78);
+  font: 700 18px system-ui, sans-serif;
+  text-align: center;
+}
+
+.creator-name input::placeholder {
+  color: inherit;
+  opacity: 0.45;
+}
+
+.creator-hint {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+.creator-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--hud-border);
+  border-radius: 14px;
+  background: rgb(16 22 30 / 0.94);
+  overflow: hidden;
+}
+
+.creator-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 10px;
+}
+
+.creator-panel h1 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.creator-tools {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.creator .hud-secondary {
+  margin: 0;
+}
+
+.creator button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.creator button:focus-visible,
+.creator input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.creator-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--hud-border);
+}
+
+.creator-tabs button {
+  flex: 1 1 auto;
+  padding: 9px 4px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text);
+  font: 600 13px system-ui, sans-serif;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.creator-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  opacity: 1;
+}
+
+.creator-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 16px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.creator-field {
+  display: block;
+  padding: 9px 0;
+  font-size: 14px;
+}
+
+.creator-field > span {
+  display: block;
+  margin-bottom: 7px;
+  opacity: 0.85;
+}
+
+.creator-field.level,
+.creator-field.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.creator-field.level > span,
+.creator-field.toggle > span {
+  margin: 0;
+}
+
+.creator-field.level input {
+  flex: 0 0 52%;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.creator-field.toggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.creator-options,
+.creator-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.creator-options button {
+  padding: 7px 11px;
+  border: 1px solid var(--hud-border);
+  border-radius: 8px;
+  background: #1f2a36;
+  color: var(--text);
+  font: 600 13px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.creator-options button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #1a1a1a;
+}
+
+.creator-swatches button,
+.creator-custom {
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.creator-swatches button[aria-pressed='true'],
+.creator-custom.active {
+  box-shadow: 0 0 0 2px rgb(16 22 30), 0 0 0 4px var(--accent);
+}
+
+/* Cor livre: abre o seletor de cores do sistema. */
+.creator-custom {
+  position: relative;
+  background: conic-gradient(#f55, #fd4, #5d5, #4dd, #56f, #e5e, #f55);
+  overflow: hidden;
+}
+
+.creator-custom.active {
+  overflow: visible;
+}
+
+.creator-custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.creator-panel footer {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--hud-border);
+}
+
+#hud.touch .creator-swatches button,
+#hud.touch .creator-custom {
+  width: 36px;
+  height: 36px;
+}
+
+#hud.touch .creator-options button {
+  padding: 10px 13px;
+}
+
+/* Tela em pé: personagem em cima, opções embaixo. */
+@media (max-aspect-ratio: 1/1) {
+  .creator {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 42fr) minmax(0, 58fr);
+    gap: 8px;
+    padding: 8px;
+  }
+  .creator-tabs button {
+    font-size: 12px;
+  }
+}
+
+/* Celular deitado: tudo mais baixo. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .creator {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 56vw);
+    gap: 8px;
+    padding: 6px;
+  }
+  .creator-panel header {
+    padding: 8px 12px 4px;
+  }
+  .creator-panel h1 {
+    font-size: 16px;
+  }
+  .creator-tabs button {
+    padding: 7px 2px;
+  }
+  .creator-body {
+    padding: 2px 12px 8px;
+  }
+  .creator-field {
+    padding: 6px 0;
+  }
+  .creator-panel footer {
+    padding: 6px 12px;
+  }
+  .creator-name > span {
+    display: none;
+  }
+  .creator-name input {
+    padding: 4px 10px;
+    font-size: 16px;
+  }
+}
+
+/* ---------- Espera da conexão (hud/OnlineGate.ts) ---------- */
+
+.online-gate {
+  position: absolute;
+  z-index: 20; /* acima dos menus: sem conexão não há jogo */
+  inset: calc(-1 * var(--safe-t)) calc(-1 * var(--safe-r)) calc(-1 * var(--safe-b)) calc(-1 * var(--safe-l));
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(10 14 20 / 0.82);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.online-gate[hidden],
+.online-gate [hidden] {
+  display: none;
+}
+
+.online-gate-box {
+  width: min(400px, 100%);
+}
+
+.online-gate h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.online-gate p {
+  margin: 0 0 20px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.online-gate button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.online-gate-spinner {
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 18px;
+  border: 4px solid rgb(255 255 255 / 0.2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: online-gate-spin 0.9s linear infinite;
+}
+
+@keyframes online-gate-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .online-gate-spinner {
+    animation-duration: 4s;
+  }
+}

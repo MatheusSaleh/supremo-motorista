@@ -5,7 +5,7 @@
 // segundo, vai em binário compacto. O servidor valida o estado, carimba o id de quem mandou
 // e repassa para a sala.
 
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 /** O índice é o código binário do espaço. 0 identifica a cidade, incluindo os saguões contínuos. */
 export const SPACE_IDS = ['', 'anexo-2', 'reparticao-2', 'reparticao-3', 'banco-2', 'jornal-2', 'hotel-2'] as const;
 export type SpaceId = (typeof SPACE_IDS)[number];
@@ -24,6 +24,10 @@ export const WATCH_SITE = { x: 0, z: 260 } as const;
 export const WATCH_RADIUS_M = 800;
 /** Apelido: tamanho máximo depois de limpo. */
 export const NAME_MAX = 16;
+/** Código do visual (src/data/visual.ts → encodeLook): tamanho máximo aceito. */
+export const LOOK_MAX = 200;
+/** Servidor: intervalo mínimo (ms) entre trocas de visual do mesmo jogador. */
+export const LOOK_MIN_INTERVAL_MS = 1000;
 
 /** Quem dirige um perseguidor (mesma ordem de PURSUER_SIDES). */
 export type PursuerSideName = 'vermelhos' | 'amarelos' | 'imprensa';
@@ -35,10 +39,12 @@ export type PursuitEventKind = 'spawn' | 'escape' | 'photo' | 'tomato' | 'ram';
 
 /** Cliente → servidor (JSON). As mensagens marcadas "anfitrião" só valem vindas dele. */
 export type ClientMessage =
-  | { type: 'hello'; version: number; name: string }
+  | { type: 'hello'; version: number; name: string; look?: string }
   /** Espectador (vitrine): só recebe poses perto de WATCH_SITE; não entra em sala nem manda estado. */
   | { type: 'watch'; version: number }
   | { type: 'rename'; name: string }
+  /** Troquei o visual do personagem. */
+  | { type: 'look'; look: string }
   /** Para o anfitrião: perseguidores que eu quero. */
   | { type: 'want'; w: PursuitWants }
   /** Para o anfitrião: tire os perseguidores de mim (imunidade da garagem, novo dia). */
@@ -51,6 +57,8 @@ export type ClientMessage =
 export interface PeerInfo {
   id: number;
   name: string;
+  /** Código do visual do personagem (sem ele, quem recebe usa alguém do elenco). */
+  look?: string;
 }
 
 /** Servidor → cliente (JSON). */
@@ -62,6 +70,7 @@ export type ServerMessage =
   | { type: 'join'; peer: PeerInfo }
   | { type: 'leave'; id: number }
   | { type: 'rename'; peer: PeerInfo }
+  | { type: 'look'; id: number; look: string }
   /** O anfitrião da sala mudou (o anterior saiu). */
   | { type: 'host'; id: number }
   | { type: 'want'; id: number; w: PursuitWants }
@@ -209,6 +218,11 @@ export function cleanName(raw: unknown): string | null {
     .slice(0, NAME_MAX)
     .trim();
   return name || null;
+}
+
+/** Código de visual bem formado (o conteúdo quem entende é o jogo). Null se não for. */
+export function cleanLook(raw: unknown): string | null {
+  return typeof raw === 'string' && raw.length <= LOOK_MAX && /^[A-Za-z0-9_-]+$/.test(raw) ? raw : null;
 }
 
 // ---------------------------------------------------------------------------

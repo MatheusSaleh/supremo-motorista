@@ -1,5 +1,6 @@
 // Vitrine do elenco cabeçudo: todos lado a lado, com a câmera livre. Fora do jogo.
-// Parâmetros: ?who=josue,caixeta · ?remote=1 (jogadores online) · ?clip=Walking · ?t=0.4 (congela no instante)
+// Parâmetros: ?who=josue,caixeta · ?remote=1 (jogadores online) · ?look=hat (uma pessoa por opção do campo de
+// src/data/visual.ts; ?look=random sorteia; &set=top:3,hair:2 fixa outros campos) · ?clip=Walking · ?t=0.4 (congela no instante)
 // · ?view=front|side|back|face|rest (rest = pose de repouso do esqueleto)
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -8,9 +9,22 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { config } from '../../src/config';
 import { Assets } from '../../src/core/Assets';
 import { ELENCO, REMOTE_PERSONAS, persona, type Persona } from '../../src/data/elenco';
+import { FIELDS, lookPersona, randomLook, type FieldKey, type Look } from '../../src/data/visual';
 import { loadCharacterAsset } from '../../src/player/CharacterAsset';
 
 const q = new URLSearchParams(location.search);
+
+/** Um visual por opção do campo, com o resto neutro (ou 8 sorteados). */
+function looks(field: string): Persona[] {
+  if (field === 'random') return Array.from({ length: 8 }, () => lookPersona(randomLook()));
+  const base = {} as Look;
+  for (const [key, f] of Object.entries(FIELDS) as [FieldKey, (typeof FIELDS)[FieldKey]][]) base[key] = f.kind === 'color' ? f.swatches[f.swatches.length >> 1] : f.kind === 'level' ? (['belly', 'chest', 'slim'].includes(key) ? 0 : 10) : 0;
+  Object.assign(base, { hairStyle: 1, hair: 0x3a2618, suit: 0x2f5fd0, accent: 0xf2c23a, pants: 0x4a4d55, shoes: 0x8e2424, hatColor: 0xd8442e });
+  for (const pair of q.get('set')?.split(',') ?? []) base[pair.split(':')[0] as FieldKey] = Number(pair.split(':')[1]);
+  const f = FIELDS[field as FieldKey];
+  const values = f.kind === 'choice' ? f.options.map((_, i) => i) : f.kind === 'level' ? [0, 5, 10, 15, 20] : [...f.swatches];
+  return values.map((v) => lookPersona({ ...base, [field]: v }));
+}
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.shadowMap.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -32,7 +46,7 @@ scene.add(floor);
 
 const asset = await loadCharacterAsset(new Assets(), config);
 const ids = q.get('who')?.split(',');
-const people: Persona[] = q.has('remote') ? [...REMOTE_PERSONAS] : ids ? ids.map((id) => persona(id)!) : Object.values(ELENCO);
+const people: Persona[] = q.has('look') ? looks(q.get('look')!) : q.has('remote') ? [...REMOTE_PERSONAS] : ids ? ids.map((id) => persona(id)!) : Object.values(ELENCO);
 const view = q.get('view') ?? 'front';
 const clip = asset.clips.find((c) => c.name === (q.get('clip') ?? 'Idle'))!;
 const mixers = people.map((who, i) => {
@@ -60,7 +74,7 @@ const resize = () => {
   const tall = face ? 0.95 : 2.3;
   const d = Math.max(wide / camera.aspect, tall) / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   controls.target.set(0, face ? 1.45 : 0.95, 0);
-  camera.position.set(face ? d * 0.25 : 0, controls.target.y + (face ? 0 : 0.25), d);
+  camera.position.set(face && people.length < 3 ? d * 0.25 : 0, controls.target.y + (face ? 0 : 0.25), d);
   controls.update();
 };
 addEventListener('resize', resize);

@@ -11,10 +11,12 @@
 //   SIM_LATENCY_MS=0 SIM_LOSS=0       só para testes: atraso (ms) e perda (0..1) no repasse do estado
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 import {
+  LOOK_MIN_INTERVAL_MS,
   PROTOCOL_VERSION,
   ROOM_SIZE,
   SEND_RATE,
   WATCH_RATE,
+  cleanLook,
   cleanName,
   cleanWants,
   filterPursuersPacket,
@@ -65,6 +67,9 @@ interface Client {
   ws: WebSocket;
   id: number;
   name: string;
+  /** Código do visual do personagem ('' = quem recebe escolhe alguém do elenco). */
+  look: string;
+  lastLookAt: number;
   room: Room | null;
   /** Garagem do jogador na sala (0 a ROOM_SIZE − 1). */
   garage: number;
@@ -150,7 +155,7 @@ function pickRoom(): Room {
 }
 
 function peerOf(c: Client): PeerInfo {
-  return { id: c.id, name: c.name };
+  return c.look ? { id: c.id, name: c.name, look: c.look } : { id: c.id, name: c.name };
 }
 
 function joinWatcher(c: Client): void {
@@ -165,7 +170,8 @@ function leaveWatcher(c: Client): void {
   log(`espectador saiu (${watchers.size}/${MAX_WATCHERS} espectadores)`);
 }
 
-function join(c: Client, name: string | null): void {
+function join(c: Client, name: string | null, look: string | null): void {
+  c.look = look ?? '';
   c.name = name ?? `Motorista ${c.id}`;
   const room = pickRoom();
   c.room = room;
@@ -263,7 +269,7 @@ function onMessage(c: Client, raw: RawData, isBinary: boolean): void {
       c.ws.close(1008, 'full');
       return;
     }
-    join(c, cleanName(msg.name));
+    join(c, cleanName(msg.name), cleanLook(msg.look));
   } else if (msg.type === 'watch' && !c.room) {
     if (msg.version !== PROTOCOL_VERSION) {
       send(c, { type: 'error', reason: 'version' });
@@ -279,6 +285,13 @@ function onMessage(c: Client, raw: RawData, isBinary: boolean): void {
   } else if (msg.type === 'rename' && c.room) {
     c.name = cleanName(msg.name) ?? c.name;
     broadcast(c.room, { type: 'rename', peer: peerOf(c) });
+  } else if (msg.type === 'look' && c.room) {
+    const look = cleanLook(msg.look);
+    const now = Date.now();
+    if (!look || look === c.look || now - c.lastLookAt < LOOK_MIN_INTERVAL_MS) return;
+    c.look = look;
+    c.lastLookAt = now;
+    broadcast(c.room, { type: 'look', id: c.id, look }, c);
   } else if (c.room) {
     onPursuitMessage(c, c.room, msg);
   }
@@ -318,7 +331,7 @@ const wss = new WebSocketServer({
 });
 
 wss.on('connection', (ws) => {
-  const c: Client = { ws, id: nextClientId, name: '', room: null, garage: 0, inPocket: false, alive: true, tokens: RATE_LIMIT, strikes: 0, watch: false, watchStrikes: 0, lastWatchStateAt: 0, lastWatchPursuersAt: 0 };
+  const c: Client = { ws, id: nextClientId, name: '', look: '', lastLookAt: 0, room: null, garage: 0, inPocket: false, alive: true, tokens: RATE_LIMIT, strikes: 0, watch: false, watchStrikes: 0, lastWatchStateAt: 0, lastWatchPursuersAt: 0 };
   nextClientId = (nextClientId % 65535) + 1; // o id viaja como u16
   clients.add(c);
   const helloTimer = setTimeout(() => {
