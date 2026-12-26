@@ -476,7 +476,7 @@ export class Game {
       ...this.world.minimapHidden,
       this.localPlayer.avatar.root,
       ...this.cars.map((c) => c.model.root),
-    ]);
+    ], isMobile ? 1024 : 2048);
     this.world.update(this.localPlayer.position, this.camera.position);
     paintZones(image, level.bounds, TERRITORIES.map((tr) => ({ ...tr, color: FACTIONS[tr.faction].css })));
     this.hud.setMinimapImage(image);
