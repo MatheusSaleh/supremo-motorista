@@ -4,7 +4,10 @@
   "installCommand": "ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci",
   "buildCommand": "npm run typecheck && npx vite build --base=/jogo/",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/jogo/:path*", "destination": "/:path*" }],
+  "rewrites": [
+    { "source": "/jogo/", "destination": "/index.html" },
+    { "source": "/jogo/:path*", "destination": "/:path*" }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

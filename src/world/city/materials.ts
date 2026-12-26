@@ -1,6 +1,7 @@
 // Materiais e texturas procedurais (canvas) do cenário.
 import * as THREE from 'three';
 import { t } from '../../core/i18n';
+import { isMobile } from '../../core/platform';
 import { createRng } from '../../core/random';
 import { FACTIONS, type FactionId } from '../../data/factions';
 import { ROAD } from './layout';
@@ -121,6 +122,45 @@ export function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingC
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
+  return tex;
+}
+
+/** Celular: textos com metade da resolução (1/4 da memória); na tela pequena a diferença não aparece. */
+const TEXT_SCALE = isMobile ? 0.5 : 1;
+
+/**
+ * Textura de texto (letreiros, placas) desenhada só quando a malha aparece pela primeira vez. O canvas é
+ * solto logo depois do envio à GPU e redesenhado se a textura precisar subir de novo. São centenas de
+ * letreiros: guardar o canvas de todos passava de 300 MB, e o Safari do iPhone fechava a aba.
+ * `draw` desenha em coordenadas de w × h, qualquer que seja a resolução real.
+ */
+export function textTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void): THREE.Texture {
+  let canvas: HTMLCanvasElement | null = null;
+  const tex = new THREE.Texture();
+  Object.defineProperty(tex.source, 'data', {
+    configurable: true,
+    get: () => {
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * TEXT_SCALE);
+        canvas.height = Math.round(h * TEXT_SCALE);
+        const ctx = canvas.getContext('2d')!;
+        ctx.scale(canvas.width / w, canvas.height / h);
+        draw(ctx);
+      }
+      return canvas;
+    },
+    set: () => undefined,
+  });
+  tex.onUpdate = () => {
+    // Zerar o tamanho devolve a memória na hora; no Safari, esperar o coletor de lixo não basta.
+    if (canvas) canvas.width = canvas.height = 0;
+    canvas = null;
+  };
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
   return tex;
 }
 

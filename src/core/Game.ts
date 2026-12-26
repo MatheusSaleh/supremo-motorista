@@ -202,6 +202,8 @@ export class Game {
   private sinkTimer = 0;
   private readonly tmpForward = new THREE.Vector3();
   private readonly onResize = () => this.resize();
+  /** No iOS a área do jogo pode mudar sem o evento `resize` da janela (barra do Safari, girar o aparelho). */
+  private readonly containerObserver = new ResizeObserver(() => this.resize());
   private readonly onVisibility = () => {
     if (!document.hidden) {
       this.net.retryNow(); // voltou para a aba: não espera a próxima tentativa
@@ -304,6 +306,7 @@ export class Game {
 
     this.physics = new RAPIER.World({ x: 0, y: -cfg.physics.gravity, z: 0 });
     this.physics.timestep = cfg.physics.fixedStep;
+    skipSoftBodySync(this.physics);
 
     this.world = new World(this.physics, cfg);
     this.world.setLevel(level);
@@ -487,6 +490,7 @@ export class Game {
     this.portraitQuery.addEventListener('change', this.onOrientation);
 
     window.addEventListener('resize', this.onResize);
+    this.containerObserver.observe(this.container);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.applySettings(this.settings);
 
@@ -509,7 +513,7 @@ export class Game {
       ...this.world.minimapHidden,
       this.localPlayer.avatar.root,
       ...this.cars.map((c) => c.model.root),
-    ]);
+    ], isMobile ? 1024 : 2048);
     this.world.update(this.localPlayer.position, this.camera.position);
     paintZones(image, level.bounds, TERRITORIES.map((tr) => ({ ...tr, color: FACTIONS[tr.faction].css })));
     this.hud.setMinimapImage(image);
@@ -586,6 +590,7 @@ export class Game {
   dispose(): void {
     this.stop();
     window.removeEventListener('resize', this.onResize);
+    this.containerObserver.disconnect();
     window.removeEventListener('beforeunload', this.onUnload);
     window.removeEventListener('pagehide', this.onUnload);
     this.portraitQuery.removeEventListener('change', this.onOrientation);
@@ -1947,6 +1952,16 @@ export class Game {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
   }
+}
+
+/**
+ * No fim de cada passo, o Rapier (0.21) percorre todos os colisores do mundo para achar os criados por
+ * corpos moles. O jogo não usa corpos moles e tem ~47 mil colisores: isso era mais de 90% do custo da
+ * física. Se um dia usar SoftBody, remova esta função. Ao atualizar o Rapier, confira se ainda é preciso.
+ */
+function skipSoftBodySync(world: RAPIER.World): void {
+  const w = world as unknown as { mapNewSoftBodies?: () => void };
+  if (typeof w.mapNewSoftBodies === 'function') w.mapNewSoftBodies = () => undefined;
 }
 
 /** Escolhe a fonte do cenário. Só este ponto conhece os geradores procedurais. */

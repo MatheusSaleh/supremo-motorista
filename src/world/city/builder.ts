@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { createRng } from '../../core/random';
 import type { AddressPoint, Landmark, LevelDoor, LobbyAnchors } from '../Level';
-import { canvasTexture, createMaterials, type Materials } from './materials';
+import { createMaterials, textTexture, type Materials } from './materials';
 import { ROAD } from './layout';
 
 export interface Rect {
@@ -53,6 +53,8 @@ export class CityBuilder {
   readonly root = new THREE.Group();
   readonly mats: Materials = createMaterials();
   readonly rng: () => number;
+  /** Letreiros iguais (texto, proporção e cores) dividem o mesmo material e a mesma textura. */
+  private readonly signMaterials = new Map<string, THREE.MeshStandardMaterial>();
   /** Áreas onde não se planta árvore nem poste. */
   readonly occupied: Rect[] = [];
   /** Só as pistas (postes não podem cair em cima de outra pista). */
@@ -236,22 +238,28 @@ export class CityBuilder {
     colors: { bg: string; fg: string } = { bg: '#1d2a33', fg: '#ffe9b0' },
   ): THREE.Mesh {
     const px = Math.max(256, Math.min(1024, Math.round((512 * width) / height / 4) * 4));
-    const tex = canvasTexture(px, 128, (ctx) => {
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(0, 0, px, 128);
-      ctx.fillStyle = colors.fg;
-      ctx.font = 'bold 72px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, px / 2, 68, px - 24);
-    });
-    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
+    const key = JSON.stringify([text, px, colors.bg, colors.fg]);
+    let mat = this.signMaterials.get(key);
+    if (!mat) {
+      const tex = textTexture(px, 128, (ctx) => {
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(0, 0, px, 128);
+        ctx.fillStyle = colors.fg;
+        ctx.font = 'bold 72px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, px / 2, 68, px - 24);
+      });
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 });
+      this.signMaterials.set(key, mat);
+    }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
     m.position.set(x, y, z);
     m.rotation.y = yaw;
     m.userData.noCollision = true;
     m.userData.noBatch = true;
     m.userData.cullDistance = 500;
+    m.userData.hideOnMap = true;
     parent.add(m);
     return m;
   }

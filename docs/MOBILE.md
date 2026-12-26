@@ -33,6 +33,10 @@ inspecione pelo Safari do Mac).
   opção Compartilhar → "Adicionar à Tela de Início", o jogo abre sem barras (o manifesto pede `fullscreen`).
   No app nativo (abaixo) é tela cheia de verdade.
 
+O `start_url` do manifesto é `./index.html`, não `./`: `/jogo/` (com barra) dava 404 em
+`supremo-motorista.vercel.app` e, no domínio principal, redireciona para `/jogo`, que fica fora do
+`scope` e abriria com a barra do Safari.
+
 ## Publicar nas lojas (Capacitor)
 
 O `capacitor.config.json` já está na raiz e aponta para `dist/` (o build usa caminhos relativos, então
