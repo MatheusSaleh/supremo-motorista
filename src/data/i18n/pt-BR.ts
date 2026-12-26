@@ -8,6 +8,7 @@ import { environmentPtBR } from './pt-BR.environment';
 import { factionsPtBR } from './pt-BR.factions';
 import { interiorsPtBR } from './pt-BR.interiors';
 import { netPtBR } from './pt-BR.net';
+import { operationPtBR } from './pt-BR.operation';
 import { ridesPtBR } from './pt-BR.rides';
 import { vehiclesPtBR } from './pt-BR.vehicles';
 import { visualPtBR } from './pt-BR.visual';
@@ -30,6 +31,7 @@ export const ptBR = {
   ...interiorsPtBR,
   ...dispatchPtBR,
   ...visualPtBR,
+  ...operationPtBR,
   'game.title': 'Supremo Motorista',
   'game.subtitle': 'Transporte Oficial do Tribunal',
 

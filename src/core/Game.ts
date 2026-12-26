@@ -33,6 +33,11 @@ import { Career, DISPATCH_ACHIEVEMENTS, type ShiftEvent } from '../career/Career
 import { CAR_PRICES, SHIFT, type UpgradeId } from '../data/career';
 import { CareerScreens } from '../hud/CareerScreens';
 import { CAMPAIGN, HEADLINE_VARIANTS, evaluateEnding, headlineKind, type EndingId } from '../data/campaign';
+import {
+  EVIDENCE, EVIDENCE_TO_REPORT, OPERATION_DAYS, OPERATION_MISSIONS,
+  availableChoices, currentMission, finalChoices, finishMission, finishOperation, fireFromOperation, operationDay, startOperation,
+  type FinalChoiceId, type OperationState,
+} from '../data/operation';
 import { Music, RADIO_PLAYLIST } from '../audio/Music';
 import { desktop } from './desktop';
 import { RoadGraph } from '../world/RoadGraph';
@@ -150,6 +155,9 @@ export class Game {
   private readonly music: Music;
   private menuOrbit: number | null = null;
   private pendingEnding: EndingId | null = null;
+  /** Operação (#83): demitido no fechamento do dia, e o contracheque que espera o cartão do resultado. */
+  private operationFired = false;
+  private showPendingSummary: (() => void) | null = null;
   private dayChases = 0;
   private saveTimer = 30;
   /** false depois de apagar o progresso ("Novo jogo"): a recarga da página não pode salvar de novo. */
@@ -1242,13 +1250,21 @@ export class Game {
   private endShift(): void {
     // Fim do expediente dentro de um prédio: o Josué sai sozinho antes do resumo (#27).
     this.leaveInteriorNow();
+    // Operação (#83): a escolha do dia vem antes do contracheque, para o dinheiro dela contar na meta.
+    if (this.operation) return currentMission(this.operation) ? this.showOperationChoice() : this.showOperationFinal();
+    this.closeShift();
+    this.showPendingSummary?.();
+  }
+
+  /** Fecha e salva o dia; o contracheque fica pronto em `showPendingSummary`. `headline`: manchete da campanha. */
+  private closeShift(headline?: string): void {
     const summary = this.career.closeDay(this.rides.money);
     this.rides.money = summary.balance;
     // Manchete do dia (Gazeta da Tesourinha) e, na campanha, o final (se chegou a hora).
     // Despachos contam como trabalho do dia na manchete ("dia cheio" / "dia parado").
     const kind = headlineKind({ ...summary.stats, rides: summary.stats.rides + summary.stats.dispatches, dispatches: summary.stats.dispatches, chases: this.dayChases });
     const n = 1 + Math.floor(Math.random() * HEADLINE_VARIANTS);
-    const news = { paper: t('news.paper'), title: t(`news.${kind}.${n}` as Parameters<typeof t>[0]) };
+    const news = { paper: t('news.paper'), title: headline && !summary.stats.scandals ? headline : t(`news.${kind}.${n}` as Parameters<typeof t>[0]) };
     if (!this.career.campaignDone) {
       const s = this.suspicion;
       this.pendingEnding = evaluateEnding(
@@ -1260,11 +1276,18 @@ export class Game {
         this.career.campaignDone = true;
         this.career.ending = this.pendingEnding;
       }
+    } else if (this.operation && (this.career.warnings >= SHIFT.maxWarnings || this.suspicion.scandals >= CAMPAIGN.scandalsToFire)) {
+      this.career.operation = fireFromOperation(this.operation);
+      this.operationFired = true;
     }
     this.saveCareer();
-    this.audio.play('uiConfirm');
-    this.careerScreens.showSummary(summary, news);
-    this.openModal('summary');
+    this.showPendingSummary = () => {
+      this.showPendingSummary = null;
+      this.audio.play('uiConfirm');
+      this.careerScreens.hideCard();
+      this.careerScreens.showSummary(summary, news);
+      this.openModal('summary');
+    };
   }
 
   /** Começa o dia seguinte na garagem: frota no lugar e lavada, Josué ao lado, sem perseguições. */
@@ -1297,7 +1320,10 @@ export class Game {
       const ending = this.pendingEnding;
       this.pendingEnding = null;
       this.showEnding(ending);
-    } else if (!this.career.campaignDone) this.showChapter();
+    } else if (this.operationFired) {
+      this.operationFired = false;
+      this.showOperationEnding();
+    } else this.showDayOpening();
   }
 
   // ---------------------------------------------------------------------------
@@ -1373,6 +1399,7 @@ export class Game {
     const saved = Career.exists();
     const buttons = [
       ...(saved ? [{ label: t('menu.continue', { day: c.day }), act: 'continue', primary: true }] : []),
+      ...(this.career.campaignDone && !this.operation ? [this.operationButton()] : []),
       { label: t('menu.new'), act: 'new', primary: !saved },
       { label: t('creator.menu'), act: 'character' },
       { label: t('dispatch.achievement.title'), act: 'dispatch-achievements' },
@@ -1382,6 +1409,12 @@ export class Game {
     this.careerScreens.showCard({ title: t('game.title'), kicker: t('game.subtitle'), body: t('menu.subtitle'), buttons, cover: true });
     this.openModal('card');
     this.menuOrbit = this.menuOrbit ?? 0;
+  }
+
+  /** Abertura do dia: capítulo da primeira campanha ou da operação; nada no modo livre. */
+  private showDayOpening(): void {
+    if (this.operation) this.showOperationDay();
+    else if (!this.career.campaignDone) this.showChapter();
   }
 
   /** Capítulo do dia (antes do expediente começar). */
@@ -1414,18 +1447,157 @@ export class Game {
       }),
       buttons: [
         { label: t('ending.free'), act: 'free', primary: true },
+        this.operationButton(),
         { label: t('ending.new'), act: 'new-confirmed' },
       ],
     });
     this.openModal('card');
   }
 
+  // Operação Confiança Ilimitada (#83): por enquanto em cartões. Abertura de manhã, escolha no fim do
+  // expediente. As missões dirigidas (#84 a #92) entram no lugar do cartão de escolha de cada dia.
+
+  /** Operação em andamento (null se não começou ou já terminou). */
+  private get operation(): OperationState | null {
+    const o = this.career.operation;
+    return o && !o.ending ? o : null;
+  }
+
+  private operationButton(): { label: string; act: string } {
+    return { label: t(this.career.operation?.ending ? 'op.again' : 'op.begin'), act: 'op-begin' };
+  }
+
+  private operationText(key: string): string {
+    return t(`op.${key}` as Parameters<typeof t>[0]);
+  }
+
+  private operationKicker(o: OperationState): string {
+    return t('op.day', { day: operationDay(o) - OPERATION_DAYS.first + 1, total: OPERATION_MISSIONS.length + 1 });
+  }
+
+  /** Começa (ou recomeça): advertências e escândalos zeram, senão quem foi demitido cairia de novo no 1º dia. */
+  private beginOperation(): void {
+    this.career.operation = startOperation(this.career.ending ?? 'exemplar');
+    this.career.warnings = 0;
+    this.suspicion.scandals = 0;
+    this.saveCareer();
+    this.careerScreens.showCard({
+      title: t('op.title'),
+      body: this.operationText(`prologue.${this.career.operation.from}`),
+      buttons: [{ label: t('op.next'), act: 'op-day', primary: true }],
+    });
+    this.openModal('card');
+  }
+
+  private showOperationDay(): void {
+    const o = this.operation!;
+    const mission = currentMission(o);
+    if (!mission) return this.showOperationFinal();
+    this.careerScreens.showCard({
+      kicker: this.operationKicker(o),
+      title: this.operationText(`${mission.id}.title`),
+      body: this.operationText(`${mission.id}.body`),
+      footer: `${t('shift.goal', { done: '0', goal: this.career.goal.toLocaleString('pt-BR') })} · ${t('op.evidenceCount', { n: o.evidence.length, total: EVIDENCE.length })}`,
+      buttons: [{ label: t('op.start'), act: 'start-day', primary: true }],
+    });
+    this.openModal('card');
+  }
+
+  private showOperationChoice(): void {
+    const o = this.operation!;
+    const { id } = currentMission(o)!;
+    this.careerScreens.showCard({
+      kicker: t('op.choose'),
+      title: this.operationText(`${id}.title`),
+      body: this.operationText(`${id}.ask`),
+      buttons: availableChoices(o).map((c) => ({ label: this.operationText(`${id}.${c.id}`), act: `op-pick:${c.id}` })),
+      noDefault: true,
+    });
+    this.openModal('card');
+  }
+
+  /** Aplica a escolha e já fecha e salva o dia: recarregar a página não repete a recompensa. */
+  private pickOperation(choice: string): void {
+    const o = this.operation;
+    const mission = o && currentMission(o);
+    const done = o && finishMission(o, choice);
+    if (!mission || !done) return;
+    const { money = 0, suspicion = 0, evidence } = done.effects;
+    this.career.operation = done.state;
+    this.rides.money = Math.max(0, this.rides.money + money);
+    this.suspicion.consequence(suspicion);
+    const key = `${mission.id}.${choice}`;
+    this.closeShift(this.operationText(`${key}.news`));
+    const signed = (v: number, unit = '') => `${v < 0 ? '−' : '+'}${unit}${Math.abs(v).toLocaleString('pt-BR')}`;
+    this.careerScreens.showCard({
+      kicker: this.operationText(key),
+      title: this.operationText(`${mission.id}.title`),
+      body: this.operationText(`${key}.result`),
+      footer: [
+        money ? t('op.money', { value: signed(money, 'R$ ') }) : '',
+        suspicion ? t('op.suspicion', { value: signed(suspicion) }) : '',
+        evidence ? t('op.evidence', { name: this.operationText(`evidence.${evidence}`) }) : '',
+      ].filter(Boolean).join(' · '),
+      buttons: [{ label: t('op.closeDay'), act: 'op-summary', primary: true }],
+    });
+  }
+
+  /** Último dia: sem chamados, só a decisão. */
+  private showOperationFinal(): void {
+    const o = this.operation!;
+    const options = finalChoices(o);
+    const list = o.evidence.map((e) => `<br>· ${this.operationText(`evidence.${e}`)}`).join('');
+    this.careerScreens.showCard({
+      kicker: this.operationKicker(o),
+      title: t('op.final.title'),
+      body: `${t('op.final.body')}<br><br>${t('op.evidenceCount', { n: o.evidence.length, total: EVIDENCE.length })}${list}`,
+      footer: options.includes('denunciar') ? undefined : t('op.final.missing', { n: o.evidence.length, need: EVIDENCE_TO_REPORT }),
+      buttons: options.map((c) => ({ label: this.operationText(`final.${c}`), act: `op-final:${c}` })),
+      noDefault: true,
+    });
+    this.openModal('card');
+  }
+
+  private showOperationEnding(): void {
+    const o = this.career.operation!;
+    const key = `ending.${o.ending}`;
+    this.careerScreens.showCard({
+      kicker: t('op.title'),
+      title: this.operationText(`${key}.title`),
+      body: `<div class="career-news"><div class="career-news-paper">${t('news.paper')}</div><div class="career-news-title">${this.operationText(`${key}.headline`)}</div></div>${this.operationText(`${key}.body`)}`,
+      footer: t('op.evidenceCount', { n: o.evidence.length, total: EVIDENCE.length }),
+      buttons: [{ label: t('ending.free'), act: 'free', primary: true }, this.operationButton()],
+    });
+    this.openModal('card');
+  }
+
   private cardAct(act: string): void {
-    switch (act) {
+    const [kind, choice] = act.split(':');
+    switch (kind) {
       case 'continue':
         this.closeModal();
-        if (!this.career.started && !this.career.campaignDone) this.showChapter();
+        if (!this.career.started) this.showDayOpening();
         break;
+      case 'op-begin':
+        this.beginOperation();
+        break;
+      case 'op-day':
+        this.showOperationDay();
+        break;
+      case 'op-pick':
+        this.pickOperation(choice);
+        break;
+      case 'op-summary':
+        this.showPendingSummary?.();
+        break;
+      case 'op-final': {
+        const ended = this.operation && finishOperation(this.operation, choice as FinalChoiceId);
+        if (!ended) break;
+        this.career.operation = ended;
+        this.saveCareer();
+        this.showOperationEnding();
+        break;
+      }
       case 'new':
         if (!Career.exists() || window.confirm(t('menu.newConfirm'))) this.newGame();
         break;

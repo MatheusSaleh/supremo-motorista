@@ -2,6 +2,7 @@
 // carros) e o salvamento no localStorage. Sem DOM nem Three.js: o Game aplica os efeitos.
 import { CAR_PRICES, SAVE_KEY, SHIFT, UPGRADES, UPGRADE_EFFECTS as E, dailyGoal, type UpgradeId } from '../data/career';
 import type { EndingId } from '../data/campaign';
+import type { OperationState } from '../data/operation';
 
 export const DISPATCH_ACHIEVEMENTS = [
   { id: 'first', stat: 'dispatches', goal: 1 },
@@ -36,6 +37,8 @@ interface SaveData extends SaveExtras {
   /** Fase 12 (opcionais: salvamentos antigos não têm). */
   campaignDone?: boolean;
   ending?: EndingId | null;
+  /** Operação Confiança Ilimitada (#83). */
+  operation?: OperationState | null;
   shift: { started: boolean; timeLeft: number; dayStartMoney: number; overtime: boolean; stats: DayStats };
 }
 
@@ -66,6 +69,8 @@ export class Career {
   /** Fase 12: a campanha terminou (modo livre) e com qual final. */
   campaignDone = false;
   ending: EndingId | null = null;
+  /** Segunda campanha (#83): null = nunca começou. Terminada, guarda o final. */
+  operation: OperationState | null = null;
   // Expediente atual.
   started = false;
   timeLeft = SHIFT.seconds;
@@ -89,6 +94,7 @@ export class Career {
       c.totals = { ...c.totals, ...d.totals };
       c.campaignDone = d.campaignDone ?? false;
       c.ending = d.ending ?? null;
+      c.operation = d.operation ?? null;
       Object.assign(c, { started: d.shift.started, timeLeft: d.shift.timeLeft, overtime: d.shift.overtime, dayStartMoney: d.shift.dayStartMoney });
       c.stats = { ...emptyStats(), ...d.shift.stats };
       c.warned = c.timeLeft <= SHIFT.warnAt;
@@ -125,6 +131,7 @@ export class Career {
       totals: this.totals,
       campaignDone: this.campaignDone,
       ending: this.ending,
+      operation: this.operation,
       shift: { started: this.started, timeLeft: this.timeLeft, dayStartMoney: this.dayStartMoney, overtime: this.overtime, stats: this.stats },
       ...extras,
     };

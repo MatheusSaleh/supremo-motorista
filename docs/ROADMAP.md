@@ -262,6 +262,12 @@ falas e a conta:
   aceita esqueletos no padrão Renderpeople/Unreal.
 - **Garagem à noite:** a luminária central acende.
 
+### Segunda campanha: Operação Confiança Ilimitada (#47)
+- **Roteiro e regras prontos (#83):** dias 11 a 20, nove missões, sete provas e quatro finais, em
+  [CAMPANHA-CONFIANCA.md](CAMPANHA-CONFIANCA.md). Já dá para jogar do começo ao fim em cartões: abertura de
+  manhã, expediente normal e a escolha no fim do dia.
+- **Falta:** as missões dirigidas (#84 a #92), a decisão final ao volante (#93) e o balanceamento (#94).
+
 ### Pendências e ideias
 - **Mais rostos:** gente nova entra com uma ficha em `src/data/elenco.ts`.
 - **Carros:** o gerador aceita novos desenhos (ver ASSETS.md); dá para ampliar a frota ou dar mais detalhes

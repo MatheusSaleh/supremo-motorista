@@ -23,6 +23,8 @@ export interface CardSpec {
   buttons: { label: string; act: string; primary?: boolean }[];
   /** Estilo de capa (menu principal): título grande. */
   cover?: boolean;
+  /** Escolha que pesa: nenhum botão vem focado nem responde ao Enter (quem estava dirigindo não escolhe sem querer). */
+  noDefault?: boolean;
 }
 
 export interface CareerScreenCallbacks {
@@ -39,6 +41,7 @@ export class CareerScreens {
   private readonly workshop: HTMLElement;
   private readonly card: HTMLElement;
   private lastBadge = '';
+  private cardNoDefault = false;
 
   constructor(
     root: HTMLElement,
@@ -107,7 +110,8 @@ export class CareerScreens {
         ${c.buttons.map((b) => `<button type="button" class="${b.primary ? 'hud-primary' : 'hud-secondary'}" data-act="${b.act}">${b.label}</button>`).join('')}
       </div>`;
     this.card.hidden = false;
-    this.card.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+    this.cardNoDefault = c.noDefault ?? false;
+    if (!this.cardNoDefault) this.card.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
 
   hideCard(): void {
@@ -116,6 +120,7 @@ export class CareerScreens {
 
   /** Primeiro botão do cartão (Enter). */
   get cardDefaultAct(): string | null {
+    if (this.cardNoDefault) return null;
     return this.card.querySelector<HTMLButtonElement>('button[data-act]')?.dataset.act ?? null;
   }
 
