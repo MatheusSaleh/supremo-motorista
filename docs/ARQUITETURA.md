@@ -248,6 +248,20 @@ em [ASSETS.md](ASSETS.md).
   troca suave e lista em sequência. `Game.updateMusic()` escolhe: tema nos cartões, rádio dirigindo,
   silêncio a pé.
 
+### Segunda campanha (`src/data/operation.ts`)
+
+- Lógica pura e sem estado próprio: cada função recebe um `OperationState` (JSON) e devolve outro. O fluxo é
+  `startOperation` → `currentMission`/`availableChoices` → `finishMission` (repete) → `finalChoices` →
+  `finishOperation`. `fireFromOperation` encerra em qualquer dia.
+- `finishMission` devolve também os efeitos em dinheiro e suspeição. `Game.pickOperation` aplica, fecha e salva
+  o dia na mesma hora, antes do cartão do resultado: recarregar a página não repete a recompensa.
+- O `Career` guarda o estado no campo opcional `operation` do salvamento. `campaignDone` continua `true`.
+- A escolha aparece em `Game.endShift`, antes do contracheque, então o dinheiro dela conta na meta do dia. Esses
+  cartões usam `noDefault`: o Enter não escolhe nada.
+- Falhar uma missão é um resultado como os outros (`FAILED`): a história segue, então não há beco sem saída.
+- Roteiro e como trocar cada cartão por uma missão dirigida:
+  [CAMPANHA-CONFIANCA.md](CAMPANHA-CONFIANCA.md). Teste: `node tools/teste-campanha-confianca.mjs`.
+
 ## Ambiente real (`src/env/`)
 
 | Arquivo | Papel |

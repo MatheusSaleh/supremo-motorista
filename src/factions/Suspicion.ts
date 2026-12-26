@@ -46,6 +46,11 @@ export class Suspicion {
     this.add((favorAboard ? S.photoFavor : S.photoClean) * mul);
   }
 
+  /** Consequência de uma escolha da campanha (#83): sobe ou desce de uma vez. */
+  consequence(points: number): void {
+    this.add(points);
+  }
+
   /** Carros da imprensa desejados agora. */
   wantedPress(): number {
     return S.pressThresholds.filter((t) => this.value >= t).length;

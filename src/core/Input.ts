@@ -15,6 +15,8 @@ export class Input {
   private wheel = 0;
   private dragging = false;
   private _pointerLocked = false;
+  /** O jogo quer o mouse preso agora? O navegador prende com atraso: se um menu abriu nesse meio-tempo, solta. */
+  private wantLock = false;
   /** Filtro de picos do mouse: tamanho do último movimento aceito e descarte do primeiro evento. */
   private lastMoveMag = 0;
   private skipNextMove = false;
@@ -78,6 +80,7 @@ export class Input {
     element.addEventListener('contextmenu', (e) => e.preventDefault(), opts);
     document.addEventListener('pointerlockchange', () => {
       const locked = document.pointerLockElement === this.element;
+      if (locked && !this.wantLock) return document.exitPointerLock();
       if (locked === this._pointerLocked) return;
       this._pointerLocked = locked;
       this.resetMoveFilter();
@@ -116,6 +119,7 @@ export class Input {
   }
 
   exitPointerLock(): void {
+    this.wantLock = false;
     if (this._pointerLocked) document.exitPointerLock();
   }
 
@@ -158,7 +162,9 @@ export class Input {
   }
 
   requestPointerLock(): void {
-    if (!this.usePointerLock || this._pointerLocked) return;
+    if (!this.usePointerLock) return;
+    this.wantLock = true;
+    if (this._pointerLocked) return;
     try {
       // unadjustedMovement: movimento bruto do mouse, sem a aceleração do sistema operacional (a mesma
       // distância da mão gira sempre o mesmo ângulo) e sem os saltos do lock comum. Onde não há suporte,
@@ -170,7 +176,7 @@ export class Input {
         result.catch((err: unknown) => {
           if (this.rawMovement && err instanceof DOMException && err.name === 'NotSupportedError') {
             this.rawMovement = false;
-            this.requestPointerLock();
+            if (this.wantLock) this.requestPointerLock();
           }
         });
     } catch {
