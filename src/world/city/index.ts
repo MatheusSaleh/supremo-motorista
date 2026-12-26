@@ -19,7 +19,7 @@ import { buildPonte } from './ponte';
 import { buildPraca, garageSpawns } from './praca';
 import { buildBounds, buildFactionFlags, buildSigns, buildStreetLights, buildTrees } from './props';
 import { drapeOnTerrain } from './drape';
-import { tintGround } from './ground';
+import { splitGround, tintGround } from './ground';
 import { CityKit } from './quadras';
 import { createTerrain } from './terrain';
 import { measureOccupancy } from './occupancy';
@@ -82,6 +82,7 @@ export function createCity(seed = 1960, month = new Date().getMonth()): Level {
   const heightAt = (x: number, z: number) => terrain.heightAt(x, z);
   drapeOnTerrain(b.root, heightAt);
   tintGround(b.root);
+  splitGround(b.root);
   const officeAccess = office.place(heightAt);
   if (import.meta.env.DEV) console.info(`[cidade] relevo: escala vertical ${terrain.verticalScale.toFixed(2)}, Praça ${heightAt(0, -1150).toFixed(1)} m, Rodoviária ${heightAt(0, 960).toFixed(1)} m, Torre ${heightAt(0, 1620).toFixed(1)} m`);
 

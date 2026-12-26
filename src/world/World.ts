@@ -10,6 +10,7 @@
 //   collider: 'box'    → cuboide da caixa envolvente da geometria (peças compostas pequenas, ex.: carros parados)
 //   surface: 'grass' | 'asphalt' | 'wood' | 'concrete' → tipo de piso (som dos passos, aderência)
 //   breakKind + breakIds (InstancedMesh) / breakId (malha) → prop quebrável (ver Breakables)
+//   hideOnMap: true → fora da captura do minimapa (letreiros e placas)
 //   cullDistance: m → some além dessa distância × qualidade (distância de desenho)
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
@@ -32,6 +33,8 @@ export class World {
   private shadowRange: number;
   private drawDistance = 1;
   private readonly detail: { obj: THREE.Object3D; center: THREE.Vector3; radius: number; distance: number }[] = [];
+  /** Letreiros e placas (userData.hideOnMap): de cima não se veem, e desenhá-los subiria todas as texturas de texto. */
+  private readonly mapHidden: THREE.Object3D[] = [];
   level: Level | null = null;
   readonly breakables: Breakables;
 
@@ -84,6 +87,7 @@ export class World {
     root.updateMatrixWorld(true);
     root.traverse((obj) => {
       if (obj instanceof THREE.Mesh) this.registerBreakable(obj);
+      if (obj.userData.hideOnMap) this.mapHidden.push(obj);
       if (obj instanceof THREE.Mesh && typeof obj.userData.cullDistance === 'number') {
         if (!obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere();
         if (obj instanceof THREE.InstancedMesh) obj.computeBoundingSphere(); // abrange todas as instâncias
@@ -206,7 +210,7 @@ export class World {
 
   /** Objetos que não devem aparecer na captura do minimapa. */
   get minimapHidden(): THREE.Object3D[] {
-    return [this.sky];
+    return [this.sky, ...this.mapHidden];
   }
 
   /** Multiplicador da distância de desenho dos detalhes (qualidade gráfica). */

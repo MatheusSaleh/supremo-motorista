@@ -3,7 +3,7 @@
 // espaço para o "bolso" fora do mapa e cria os colisores a partir das caixas registradas aqui.
 import * as THREE from 'three';
 import { t, type StringKey } from '../../core/i18n';
-import { canvasTexture } from '../city/materials';
+import { canvasTexture, textTexture } from '../city/materials';
 
 /** Caixa de colisão (meias-dimensões e centro, locais ao espaço). */
 export interface BoxCollider {
@@ -305,7 +305,7 @@ export class RoomKit {
   /** Como `sign`, com o texto já resolvido (plaquetas numeradas dos andares gerados por seed). */
   signText(text: string, x: number, y: number, z: number, yaw: number, width = 2, opts: { sub?: string; bg?: string; fg?: string } = {}): void {
     const h = width / 4;
-    const tex = canvasTexture(512, 128, (ctx) => {
+    const tex = textTexture(512, 128, (ctx) => {
       ctx.fillStyle = opts.bg ?? '#1f3b5a';
       ctx.fillRect(0, 0, 512, 128);
       ctx.fillStyle = opts.fg ?? '#ffffff';

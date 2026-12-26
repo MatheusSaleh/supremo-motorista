@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { inRect, instancedChunked, placeMatrix, type CityBuilder, type Rect } from './builder';
-import { canvasTexture, factionFlagMaterial } from './materials';
+import { factionFlagMaterial, textTexture } from './materials';
 import { TERRITORIES, type FactionId } from '../../data/factions';
 
 /** Distâncias de desenho (m, na qualidade média; ver World.cullDetail). */
@@ -142,7 +142,7 @@ export function buildSigns(b: CityBuilder): void {
   const g = b.group('placas');
   const posts: THREE.Matrix4[] = [];
   for (const s of b.signs) {
-    const tex = canvasTexture(512, 200, (ctx) => {
+    const tex = textTexture(512, 200, (ctx) => {
       ctx.fillStyle = '#0f6b3a';
       ctx.fillRect(0, 0, 512, 200);
       ctx.strokeStyle = '#ffffff';
@@ -158,12 +158,12 @@ export function buildSigns(b: CityBuilder): void {
         ctx.fillText(s.subtitle, 256, 150, 470);
       }
     });
-    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     const board = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.95), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
     board.position.set(s.x, 4.2, s.z);
     board.rotation.y = s.yaw;
     board.userData.noCollision = true;
     board.userData.cullDistance = DRAW.signs;
+    board.userData.hideOnMap = true;
     board.userData.breakKind = 'sign';
     board.userData.breakId = `placa-${b.signs.indexOf(s)}`;
     g.add(board);
